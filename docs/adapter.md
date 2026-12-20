@@ -2,18 +2,18 @@
 
 ## 解决什么
 
-`src/enhance.js` 早期把博客园平台私有选择器硬编码在逻辑里：`#cnblogs_post_body`、`#header`、
+`src/enhance.js` 若把博客园平台私有选择器硬编码在逻辑里（`#cnblogs_post_body`、`#header`、
 `#sideBar`、`#navList a.menu`、`#blogLogo`、`#lnkBlogLogo`、`.catListTag`、`.entrylistItem`、
-`.day > .postTitle`、`table.hljs-ln`、`.cnblogs-toc-button`。这些名字来自 SimpleMemory 的 DOM 骨架，
-一旦平台换骨架、换皮肤、或某些节点由脚本运行时才生成，写死的选择器就会整体失效。
+`.day > .postTitle`、`table.hljs-ln`、`.cnblogs-toc-button`），一旦平台换骨架、换皮肤、
+或某些节点改为运行时生成，写死的选择器就会整体失效。
 
 适配层把这些私有名字收进一张 **`XM_SELECTORS` 注册表**，对外只暴露一个 **`pick(key)`**：
 组件不再关心「节点叫什么」，只问「有没有这个组件」。
 
-> 进度说明：第二批已完成接入 —— `enhance.js` 内所有从 `document` 出发的平台节点查询
-> 均收敛到 `window.XM_ADAPTER.pick(key)` / `pickAll(key)`；组件内部的元素级查询
-> （如 `pre.querySelector("code")`）与动态 id 查重仍保留原样，不属于平台私有选择器。
-> 适配器只暴露单一句柄 `window.XM_ADAPTER`，注册表结构未变。
+> 接入范围：`enhance.js` 内所有从 `document` 出发的平台节点查询
+> 均通过 `window.XM_ADAPTER.pick(key)` / `pickAll(key)` 完成；组件内部的元素级查询
+> （如 `pre.querySelector("code")`）与动态 id 查重不属于平台私有选择器，不经过适配层。
+> 适配器只暴露单一句柄 `window.XM_ADAPTER`。
 
 ## 结构：分组 + 候选数组
 
@@ -115,6 +115,6 @@ window.XM = {
 ## 全局暴露
 
 `window.XM_ADAPTER` 提供 `SELECTORS`（注册表）、`pick()`、`pickAll()`，供 `enhance.js` 与控制台查看。
-**只暴露这一个句柄**：第二个全局别名会与「按 key 合并后的注册表」脱节，故第二批删除了多余的
-`window.XM_SELECTORS`。适配层是独立 IIFE、零依赖，由 `build.js` 的 `JS_ORDER` 排在
+**只暴露这一个句柄**：多余的全局别名会与「按 key 合并后的注册表」脱节，因此不提供
+第二个全局变量。适配层是独立 IIFE、零依赖，由 `build.js` 的 `JS_ORDER` 排在
 `enhance.js` **之前**拼进页脚，两者作用域互不干扰。

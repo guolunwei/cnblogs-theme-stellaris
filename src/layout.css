@@ -1,7 +1,7 @@
 /* ==========================================================================
    星轨 Stellaris · 布局层
-   页面骨架：页头 / 导航 / 主体双栏 / 侧栏 / 页脚
-   方向：一条 56px 吸顶工具条 + 1180px 居中双栏，全部靠 1px 发丝线分区。
+   页面骨架：悬浮玻璃页头 / 导航 / 主体双栏 / 侧栏 / 页脚
+   方向：一条悬浮的玻璃胶囊工具条 + 1200px 居中双栏。
    ========================================================================== */
 
 #home {
@@ -12,31 +12,33 @@
   padding: 0 var(--xm-s8) var(--xm-s18);
 }
 
-/* One-line toolbar: brand + navigator share one compact sticky row (~56px). */
+/* Floating glass capsule toolbar: brand + navigator share one compact row. */
 #header {
   position: sticky;
-  top: 0;
+  top: var(--xm-s3);
   z-index: var(--xm-z-sticky);
   display: flex;
   align-items: center;
   gap: var(--xm-s6);
-  margin: 0 calc(-1 * var(--xm-s8));
-  padding: var(--xm-s3) var(--xm-s8);
-  background: color-mix(in srgb, var(--xm-bg) 82%, transparent);
-  border-bottom: var(--xm-bw) solid var(--xm-border);
-  backdrop-filter: blur(18px) saturate(140%);
-  -webkit-backdrop-filter: blur(18px) saturate(140%);
-  transition: background-color var(--xm-dur) var(--xm-ease);
+  margin: var(--xm-s4) 0 0;
+  padding: var(--xm-s2) var(--xm-s2) var(--xm-s2) var(--xm-s5);
+  background: var(--xm-card-bg);
+  border: var(--xm-bw) solid transparent;
+  border-radius: var(--xm-r-card);
+  box-shadow: var(--xm-shadow-card);
+  backdrop-filter: blur(22px) saturate(160%);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  transition: box-shadow var(--xm-dur) var(--xm-ease);
 }
 
-/* Scrolled state: denser fill so the hairline stays legible over content. */
+/* Scrolled state: a slightly deeper shadow so the capsule lifts off content. */
 #header.is-stuck {
-  background: color-mix(in srgb, var(--xm-bg) 72%, transparent);
+  box-shadow: var(--xm-shadow-header-stuck);
 }
 
 #lnkBlogLogo {
   display: inline-block;
-  margin-bottom: var(--xm-s3);
+  margin-bottom: 0;
 }
 #blogLogo {
   width: 32px;
@@ -55,11 +57,10 @@
   display: none;
 }
 
-/* Brand block: a double-sparkle mark — echoes 「星月梦微」. ::before is the
-   main 4-point star (clip-path polygon, gradient fill), ::after is the
-   smaller companion star at its upper right. Pure CSS, no images; both
-   pseudo elements are absolute so the decoration cannot grow the 56px
-   toolbar; padding-left reserves room. */
+/* Brand block: a double-sparkle mark in the aurora gradient. ::before is the
+   main 4-point star, ::after is the smaller companion star at its upper right.
+   Pure CSS, no images; both pseudo elements are absolute so the decoration
+   cannot grow the toolbar; padding-left reserves room. */
 #blogTitle {
   position: relative;
   flex: 0 0 auto;
@@ -67,7 +68,7 @@
   display: flex;
   align-items: center;
   gap: var(--xm-s2);
-  padding-left: 24px;
+  padding-left: 26px;
 }
 #blogTitle::before {
   content: "";
@@ -75,14 +76,9 @@
   pointer-events: none;
   left: 0;
   top: 50%;
-  width: 13px;
-  height: 13px;
-  background: linear-gradient(
-    135deg,
-    var(--xm-accent-text),
-    var(--xm-accent) 55%,
-    var(--xm-accent-deep)
-  );
+  width: 15px;
+  height: 15px;
+  background: var(--xm-accent-grad);
   clip-path: polygon(
     50% 0%,
     61% 39%,
@@ -94,17 +90,18 @@
     39% 39%
   );
   transform: translateY(-50%);
+  filter: var(--xm-brand-glow);
 }
 #blogTitle::after {
   content: "";
   position: absolute;
   pointer-events: none;
-  left: 11px;
-  top: calc(50% - 10px);
-  width: 8px;
-  height: 8px;
-  background: var(--xm-accent);
-  opacity: 0.75;
+  left: 13px;
+  top: calc(50% - 11px);
+  width: 9px;
+  height: 9px;
+  background: var(--xm-brand-spark);
+  opacity: 0.9;
   clip-path: polygon(
     50% 0%,
     61% 39%,
@@ -120,9 +117,9 @@
 #blogTitle h1 {
   margin: 0;
   font-size: var(--xm-fs-display);
-  font-weight: 590;
+  font-weight: 650;
   line-height: var(--xm-lh-display);
-  letter-spacing: -0.01em;
+  letter-spacing: -0.012em;
   white-space: nowrap;
 }
 
@@ -152,6 +149,11 @@
 #blogTitle h2:not(:empty) {
   display: block;
 }
+#blogTitle h2:not(:empty)::before {
+  content: "/";
+  margin-right: var(--xm-s2);
+  opacity: 0.55;
+}
 
 /* ---------- 导航 ---------- */
 #navigator {
@@ -178,24 +180,26 @@
 
 #navList a.menu {
   display: block;
-  padding: 6px 10px;
-  border-radius: var(--xm-r-button);
+  padding: 7px 13px;
+  border-radius: var(--xm-r-chip);
   font-size: 13px;
   line-height: 1.5;
   color: var(--xm-text-muted);
   transition:
     color var(--xm-dur-fast) var(--xm-ease),
-    background-color var(--xm-dur-fast) var(--xm-ease);
+    background-color var(--xm-dur-fast) var(--xm-ease),
+    box-shadow var(--xm-dur-fast) var(--xm-ease);
 }
 
 #navList a.menu:hover {
   color: var(--xm-text);
-  background: color-mix(in srgb, var(--xm-text) 6%, transparent);
+  background: var(--xm-surface-inset);
 }
-/* Current item: the only filled pill in the bar. */
+/* Current item: the only tinted pill in the bar. */
 #navList a.menu.is-current {
-  color: var(--xm-text);
-  background: color-mix(in srgb, var(--xm-text) 8%, transparent);
+  color: var(--xm-accent-text);
+  background: var(--xm-accent-soft);
+  box-shadow: var(--xm-ring-accent-soft);
 }
 
 /* ---------- 统计 ---------- */
@@ -209,14 +213,13 @@
 #main {
   display: grid;
   grid-template-columns: minmax(0, 1fr) var(--xm-sidebar-w);
-  gap: var(--xm-s10);
+  gap: 36px;
   align-items: start;
-  margin-top: var(--xm-s8);
+  margin-top: var(--xm-s6);
 }
 
 /* 平台在 #main 末尾有一个 <div class="clear">。它作为 grid 的第三项会落到
-   第二行，即使高度为 0 也会多吃一个 gap（实测 40px 的底部空白）。
-   grid 布局不需要清浮动，直接移出布局。 */
+   第二行，即使高度为 0 也会多吃一个 gap。grid 布局不需要清浮动，直接移出布局。 */
 #main > .clear {
   display: none;
 }
@@ -233,14 +236,14 @@
 #sideBar {
   position: sticky;
   /* 与 components.css 的 scroll-margin-top 共用同一运行时变量 */
-  top: var(--xm-header-offset, var(--xm-s6));
+  top: var(--xm-header-offset, var(--xm-s18));
   min-width: 0;
 }
 
 #sideBarMain {
   display: flex;
   flex-direction: column;
-  gap: 0;
+  gap: var(--xm-s3);
 }
 
 /* ---------- 页脚 ---------- */
@@ -248,8 +251,10 @@
   margin-top: var(--xm-s14);
   padding-top: var(--xm-s5);
   border-top: var(--xm-bw) solid var(--xm-border);
+  font-family: var(--xm-font-mono);
   font-size: var(--xm-fs-caption);
   line-height: var(--xm-lh-caption);
+  letter-spacing: 0.02em;
   color: var(--xm-text-muted);
   text-align: center;
 }
@@ -258,17 +263,17 @@
   color: var(--xm-text-secondary);
 }
 #footer a:hover {
-  color: var(--xm-text);
+  color: var(--xm-accent-text);
 }
 
 /* ---------- 响应式：≤1200 收窄侧栏，≤900 单栏，≤640 收紧 ---------- */
 @media (max-width: 1200px) {
   :root {
     --xm-page-w: 100%;
-    --xm-sidebar-w: 240px;
+    --xm-sidebar-w: 264px;
   }
   #main {
-    gap: var(--xm-s8);
+    gap: var(--xm-s6);
   }
 }
 
@@ -289,11 +294,12 @@
     /* Keep ONE row on phones. nowrap forces the navigator to shrink
        (min-width:0) and scroll its own menu horizontally instead. */
     flex-wrap: nowrap;
-    margin: 0 calc(-1 * var(--xm-s4));
-    padding: var(--xm-s2) var(--xm-s4);
+    margin-top: var(--xm-s3);
+    top: var(--xm-s2);
+    padding: var(--xm-s1) var(--xm-s2) var(--xm-s1) var(--xm-s4);
   }
   /* The navigator scrolls horizontally instead of wrapping, so the sticky
-     header stays ~52px and the page never overflows sideways. */
+     header stays compact and the page never overflows sideways. */
   #navigator {
     flex-wrap: nowrap;
     justify-content: flex-start;
@@ -313,16 +319,16 @@
     flex: 0 0 auto;
   }
   #navList a.menu {
+    padding: 6px 10px;
     white-space: nowrap;
   }
   :root {
-    --xm-fs-display: 15px;
-    --xm-fs-h1: 22px;
-    --xm-fs-h2: 19px;
-    --xm-fs-h3: 16px;
-    --xm-fs-body: 14.5px;
+    --xm-fs-display: 16px;
+    --xm-fs-h1: 23px;
+    --xm-fs-h2: 20px;
+    --xm-fs-h3: 16.5px;
+    --xm-fs-body: 15px;
     --xm-fs-small: 13px;
-    /* Keep the 12px caption floor: smaller meta text breaks readability. */
-    --xm-lh-body: 1.7;
+    --xm-lh-body: 1.75;
   }
 }

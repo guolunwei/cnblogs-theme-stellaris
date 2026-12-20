@@ -1,6 +1,8 @@
-# 配置说明（window.XM）
+# 配置参考（window.XM）
 
-## 三个框分别贴什么
+主题的全部可调项集中在「页脚HTML代码」框最前面的 `window.XM` 配置段。修改配置不需要重新构建，也不需要重贴 CSS 或页首框。
+
+## 三个输入框分别贴什么
 
 | 后台输入框 | 文件 | 内容 |
 |---|---|---|
@@ -15,7 +17,7 @@
   ④ 增强主脚本（`adapter.js` + `enhance.js`，整段内联）。
 - **精简版**（`dist/page-end.cdn.paste.html`）：**3 段内联 + 1 个同步外链**——前 3 段同上，
   第 4 段换成 `<script src="https://cdn.jsdelivr.net/gh/guolunwei/cnblogs-theme-stellaris@main/dist/stellaris.js"></script>`。
-  `dist/stellaris.js` 即 `adapter.js` + `enhance.js` 拼接产物（约 50KB），由 jsDelivr 下发；
+  `dist/stellaris.js` 即 `adapter.js` + `enhance.js` 拼接产物（约 58 KB），由 jsDelivr 下发；
   仓库无 tag，URL 用 `@main`。两种装法的 CSS 都仍整框内联，不能外链。
 
 配置段必须排在最前：两个注入器要先读到 `window.XM`，才能决定要不要加载资源。
@@ -33,7 +35,7 @@
 <script>
 window.XM = {
   theme: "auto",   // "auto" 跟随系统 | "dark" 常驻深色 | "light" 常驻浅色
-  accent: null,    // 例："#FF7A59"，留 null 用默认靛蓝 #8b93ff（浅色套 #5e6ad2）
+  accent: null,    // 例："#FF7A59"，留 null 用默认靛紫（深色 #8f90ff / 浅色 #5a55d6）
   logo: null,      // 例："https://.../avatar.png"，留 null 用平台默认（占位图隐藏）
   analyticsId: null,   // 百度统计 ID；留 null 完全不加载
   cursorEffects: "https://blog-static.cnblogs.com/files/home/cursor-effects.js", // 换博客请替换或置 null
@@ -51,17 +53,17 @@ window.XM = {
 
 ## 配置字段表
 
-| 字段 | 类型 | 默认 | 当前状态 | 说明 |
-|---|---|---|---|---|
-| `theme` | `"auto" \| "dark" \| "light"` | `"auto"` | 已生效 | 三态主题；优先级 `localStorage > XM.theme > auto` |
-| `accent` | 十六进制字符串 / `null` | `null` | 已生效 | 覆盖主强调色，同步写 `--xm-accent` 等令牌 |
-| `logo` | URL 字符串 / `null` | `null` | 已生效 | 头像；内存预加载成功才改 DOM，失败静默回退 |
-| `analyticsId` | 32 位十六进制字符串 / `null` | `null` | 已生效 | 百度统计 ID；**默认关闭**，注入器只接受合法 ID，否则不创建脚本、不发请求 |
-| `cursorEffects` | `http(s)://` URL 字符串 / `null` | 原作者博客路径 | 已生效 | 光标特效脚本；**首次使用请替换成自己的 URL 或置 `null` 关闭**，只接受 `^https?://` |
-| `cursorUrl` | `http(s)://` 或 `data:image/` URL / `null` | `null` | 已生效 | 运行时写 `--xm-cursor`；留 `null` 用 CSS 默认，见 `docs/tokens.md` |
-| `selectors` | object | 内置映射表 | 已生效 | 按 key **合并**进 `XM_ADAPTER.SELECTORS`（非替换），见 `docs/adapter.md` |
-| `features` | object | 全部开启 | 已生效 | `toc` / `copy` / `lineNumbers` / `lightbox` / `readingTime` / `progress`；设为 `false` 时组件 DOM 完全不生成、监听不注册 |
-| `debug` | boolean | `false` | 已生效 | 组件抛异常时输出一条 `console.warn`，默认静默 |
+| 字段 | 类型 | 默认 | 说明 |
+|---|---|---|---|
+| `theme` | `"auto" \| "dark" \| "light"` | `"auto"` | 三态主题；优先级 `localStorage > XM.theme > auto` |
+| `accent` | 十六进制字符串 / `null` | `null` | 覆盖主强调色，同步写 `--xm-accent` 等令牌 |
+| `logo` | URL 字符串 / `null` | `null` | 头像；内存预加载成功才改 DOM，失败静默回退平台默认 |
+| `analyticsId` | 32 位十六进制字符串 / `null` | `null` | 百度统计 ID；**默认关闭**，注入器只接受合法 ID，否则不创建脚本、不发请求 |
+| `cursorEffects` | `http(s)://` URL 字符串 / `null` | 作者博客路径 | 光标特效脚本；**换博客请替换为自有 URL 或置 `null` 关闭**，只接受 `^https?://` |
+| `cursorUrl` | `http(s)://` 或 `data:image/` URL / `null` | `null` | 运行时写 `--xm-cursor`；留 `null` 用 CSS 默认，见 [tokens.md](tokens.md) |
+| `selectors` | object | 内置映射表 | 按 key **合并**进 `XM_ADAPTER.SELECTORS`（非替换），见 [adapter.md](adapter.md) |
+| `features` | object | 全部开启 | `toc` / `copy` / `lineNumbers` / `lightbox` / `readingTime` / `progress` / `metaText`；设为 `false` 时组件 DOM 完全不生成、监听不注册 |
+| `debug` | boolean | `false` | 组件抛异常时输出一条 `console.warn`，默认静默 |
 
 页脚配置块暴露上表常用字段；`analyticsId` / `cursorEffects` / `cursorUrl` 三项是**可选资源**配置，
 其中 `cursorEffects` 默认值仍指向原作者博客 `/home/` 路径（线上体验不变），换博客务必替换或置 `null`。
@@ -74,9 +76,9 @@ window.XM = {
 
 - `theme`：只有 `"auto" / "dark" / "light"` 合法；其它值（含 `null`、数字、拼错的字符串）
   等同未设置，回落 `"auto"`。
-- `accent`：非十六进制字符串在解析时回落到默认靛蓝，不会写入坏掉的 CSS 变量。
-  只写 `--xm-accent / --xm-accent-text / --xm-accent-soft / --xm-glow-color` 四项，
-  不会连带改掉 `--xm-accent-deep`（主按钮底色，需自证 4.5:1）与 `--xm-accent-2`（同色浅阶）。
+- `accent`：非十六进制字符串在解析时回落到默认靛紫，不会写入坏掉的 CSS 变量。
+  只写 `--xm-accent / --xm-accent-text / --xm-accent-soft / --xm-glow-color` 四项（`--xm-glow-color` 被深色 `--xm-aurora-1` 引用，换主色时左上极光跟随），
+  不会连带改掉 `--xm-accent-grad` / `--xm-accent-grad-deep` / `--xm-accent-deep`（实心控件底色，需自证 ≥4.5:1）与 `--xm-accent-2`（同色浅阶）。
 - `logo`：非字符串、空串、非法 URL、非 http/https/data 协议、或图片加载失败/超时，
   一律静默回退平台默认头像，不改动 DOM、不抛错（参考 `initLogo` 的独立 try/catch）。
 - `selectors`：非法选择器字符串被 try/catch 丢弃并回落默认候选（见 `docs/adapter.md`）。
@@ -95,4 +97,4 @@ window.XM = {
 
 ## 部署相关
 
-粘贴手法、二次 `Ctrl+A`、CDN 缓存戳与保存后读回确认，见 `docs/deployment.md`。
+粘贴流程、二次 `Ctrl+A`、CDN 缓存戳与保存后读回确认，见 [deployment.md](deployment.md)。

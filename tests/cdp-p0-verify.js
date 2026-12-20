@@ -59,8 +59,17 @@ const probe = String.raw`(async function(){
     var s = c.map(function(v){ v = v/255; return v <= 0.03928 ? v/12.92 : Math.pow((v+0.055)/1.055, 2.4); });
     return 0.2126*s[0] + 0.7152*s[1] + 0.0722*s[2];
   }
-  function ratio(a, b){
-    var l1 = lum(hex2rgb(a)), l2 = lum(hex2rgb(b));
+  /* Tokens may be hex OR rgba(); translucent surfaces are composited over the canvas. */
+  function rgbOf(c, base){
+    c = String(c).trim();
+    var m = c.match(/^rgba?\(([^)]+)\)$/);
+    if (!m) return hex2rgb(c);
+    var p = m[1].split(",").map(function(v){ return parseFloat(v); });
+    var a = p.length > 3 ? p[3] : 1;
+    return [0,1,2].map(function(i){ return Math.round(p[i]*a + base[i]*(1-a)); });
+  }
+  function ratio(a, b, base){
+    var l1 = lum(rgbOf(a, base)), l2 = lum(rgbOf(b, base));
     var hi = Math.max(l1,l2), lo = Math.min(l1,l2);
     return (hi+0.05)/(lo+0.05);
   }
@@ -85,9 +94,10 @@ const probe = String.raw`(async function(){
     m.contrast = { muted: {}, borderStrong: {} };
     var surf = { "--xm-bg": t["--xm-bg"], "--xm-bg-elevated": t["--xm-bg-elevated"],
       "--xm-surface": t["--xm-surface"], "--xm-surface-hover": t["--xm-surface-hover"] };
+    var canvas = rgbOf(t["--xm-bg"], [0,0,0]);
     Object.keys(surf).forEach(function(k){
-      try { m.contrast.muted[k] = +ratio(t["--xm-text-muted"], surf[k]).toFixed(2); } catch(e){ m.contrast.muted[k] = "ERR"; }
-      try { m.contrast.borderStrong[k] = +ratio(t["--xm-border-strong"], surf[k]).toFixed(2); } catch(e){ m.contrast.borderStrong[k] = "ERR"; }
+      try { m.contrast.muted[k] = +ratio(t["--xm-text-muted"], surf[k], canvas).toFixed(2); } catch(e){ m.contrast.muted[k] = "ERR"; }
+      try { m.contrast.borderStrong[k] = +ratio(t["--xm-border-strong"], surf[k], canvas).toFixed(2); } catch(e){ m.contrast.borderStrong[k] = "ERR"; }
     });
 
     var img = document.getElementById("blogLogo");

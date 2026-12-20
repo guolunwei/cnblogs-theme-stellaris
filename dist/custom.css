@@ -3,7 +3,7 @@
    星轨 Stellaris · 保留块（用户要求原样保留，不得修改）
    1) 广告位隐藏
    2) 自定义光标 mouse.ico
-   3) 3D 旋转 loading 动画（与页首 spinner-box 配套）
+   3) 3D 旋转 loading 动画（与页首 spinner-box 配套；几何/时序不变，配色取 tokens 的极光轨道）
    ========================================================================== */
 #ad_t2, #ad_c1, #under_post_news, #ad_c2, #under_post_kb, #cnblogs_c1, #cnblogs_c2, #cnblogs_ch {
   display: none;
@@ -11,13 +11,14 @@
 
 *{ cursor:var(--xm-cursor, auto);}
 
-@keyframes spin3D{from{transform:rotate3d(0.5,0.5,0.5,360deg)}to{transform:rotate3d(0deg)}}#loading{height:100%;background-color:#1d2630;display:flex;justify-content:center;align-items:center;position:fixed;top:0;left:0;right:0;overflow:hidden;z-index:99999999}.spinner-box{width:300px;height:300px;display:flex;justify-content:center;align-items:center;background-color:transparent}.leo{position:absolute;display:flex;justify-content:center;align-items:center;border-radius:50%}.blue-orbit{width:165px;height:165px;border:1px solid #91daffa5;animation:spin3D 3s linear .2s infinite}.green-orbit{width:120px;height:120px;border:1px solid #91ffbfa5;animation:spin3D 2s linear 0s infinite}.red-orbit{width:90px;height:90px;border:1px solid #ffca91a5;animation:spin3D 1s linear 0s infinite}.white-orbit{width:60px;height:60px;border:2px solid #fff;animation:spin3D 10s linear 0s infinite}.w1{transform:rotate3D(1,1,1,90deg)}.w2{transform:rotate3D(1,2,0.5,90deg)}.w3{transform:rotate3D(0.5,1,2,90deg)}
+@keyframes spin3D{from{transform:rotate3d(0.5,0.5,0.5,360deg)}to{transform:rotate3d(0deg)}}#loading{height:100%;background-color:var(--xm-bg,#05060f);background-image:radial-gradient(58% 44% at 10% -8%,var(--xm-aurora-1,rgba(124,92,255,.24)) 0%,transparent 68%),radial-gradient(50% 40% at 92% -10%,var(--xm-aurora-2,rgba(34,211,238,.16)) 0%,transparent 70%),radial-gradient(72% 46% at 50% 112%,var(--xm-aurora-3,rgba(79,70,229,.2)) 0%,transparent 72%);display:flex;justify-content:center;align-items:center;position:fixed;top:0;left:0;right:0;overflow:hidden;z-index:99999999}.spinner-box{width:300px;height:300px;display:flex;justify-content:center;align-items:center;background-color:transparent}.leo{position:absolute;display:flex;justify-content:center;align-items:center;border-radius:50%}.blue-orbit{width:165px;height:165px;border:1px solid var(--xm-loader-ring-1,#8f90ff);box-shadow:var(--xm-loader-glow,0 0 18px rgba(124,92,255,.45));animation:spin3D 3s linear .2s infinite}.green-orbit{width:120px;height:120px;border:1px solid var(--xm-loader-ring-2,#38bdf8);animation:spin3D 2s linear 0s infinite}.red-orbit{width:90px;height:90px;border:1px solid var(--xm-loader-ring-3,#6159dd);animation:spin3D 1s linear 0s infinite}.white-orbit{width:60px;height:60px;border:2px solid var(--xm-loader-ring-soft,rgba(226,232,255,.55));animation:spin3D 10s linear 0s infinite}.w1{transform:rotate3D(1,1,1,90deg)}.w2{transform:rotate3D(1,2,0.5,90deg)}.w3{transform:rotate3D(0.5,1,2,90deg)}
 
 /* ==== tokens.css ==== */
 /* ==========================================================================
    星轨 Stellaris · 设计令牌
-   方向：Linear 式工程极简 —— 近黑画布、1px 发丝线、紧凑字号、靛蓝单点强调。
-   dark-first：:root 直接写深色；浅色由 prefers-color-scheme 覆写；
+   方向：深空极光 · 玻璃质感 —— 深空靛蓝画布上的极光光晕、半透明玻璃卡片、
+   渐变描边与顶部高光、靛紫到天青的极光单点强调。
+   dark-first：:root 直接写深色；浅色（晨雾白）由 prefers-color-scheme 覆写；
    手动切换由 JS 写 html[data-theme] 覆盖（优先级最高）。
    自定义入口：改这一份文件即可整体换肤，不需要碰其它 CSS。
    ========================================================================== */
@@ -30,45 +31,93 @@
   --xm-cursor: url("https://blog-static.cnblogs.com/files/home/mouse.ico"), auto;
 
   /* ---------- 画布 ---------- */
-  --xm-bg: #08090a;
-  --xm-bg-elevated: #0f1011;
+  --xm-bg: #05060f;
+  --xm-bg-elevated: #0e1126;
 
-  /* ---------- 表面 ---------- */
-  --xm-surface: #0f1011;
-  --xm-surface-hover: #16181a;
-  --xm-border: #1c1e21;          /* 1px 发丝线，仅装饰 */
-  --xm-border-strong: #6b7079;   /* 强调分隔 / 输入框边，≥3:1 */
+  /* ---------- 表面（玻璃） ---------- */
+  --xm-surface: rgba(17, 21, 46, 0.62);
+  --xm-surface-hover: rgba(140, 150, 255, 0.09);
+  --xm-surface-inset: rgba(255, 255, 255, 0.035);
+  --xm-border: rgba(150, 160, 255, 0.17);       /* 发丝边，仅装饰 */
+  --xm-border-strong: #7c86b8;                  /* 控件边界，≥3:1 */
+  --xm-border-hi: rgba(196, 200, 255, 0.36);    /* 渐变描边亮端 */
+  --xm-border-lo: rgba(120, 200, 255, 0.07);    /* 渐变描边暗端 */
+
+  /* ---------- 玻璃卡片：三层背景一次成型 ----------
+     fill(padding-box) + surface(padding-box) + gradient border(border-box)。 */
+  --xm-card-bg:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.062), rgba(255, 255, 255, 0.014)) padding-box,
+    linear-gradient(var(--xm-surface), var(--xm-surface)) padding-box,
+    linear-gradient(155deg, var(--xm-border-hi) 0%, rgba(150, 160, 255, 0.10) 34%, rgba(120, 130, 220, 0.05) 62%, var(--xm-border-lo) 100%) border-box;
+  --xm-card-bg-hover:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.085), rgba(255, 255, 255, 0.022)) padding-box,
+    linear-gradient(var(--xm-surface), var(--xm-surface)) padding-box,
+    linear-gradient(155deg, rgba(196, 200, 255, 0.56) 0%, rgba(150, 160, 255, 0.20) 36%, rgba(120, 130, 220, 0.10) 62%, rgba(120, 200, 255, 0.22) 100%) border-box;
 
   /* ---------- 文字 ---------- */
-  --xm-text: #f7f8f8;
-  --xm-text-secondary: #b4bcc6;
-  --xm-text-muted: #8a8f98;
+  --xm-text: #f2f4ff;
+  --xm-text-secondary: #b8c0e0;
+  --xm-text-muted: #8b93bd;
 
-  /* ---------- 强调：靛蓝单点，不做双色 ---------- */
-  --xm-accent: #8b93ff;
-  --xm-accent-2: #c7cbff;
-  --xm-accent-deep: #5e6ad2;        /* 必须放白字时的底色 */
-  --xm-accent-contrast: #ffffff;    /* 压在主按钮上的文字 */
-  --xm-accent-soft: rgba(94, 106, 210, 0.16);
-  --xm-accent-text: #8b93ff;        /* 作为文字/链接出现 */
+  /* ---------- 极光强调：靛紫 → 天青，仅用于交互态与少数装饰 ---------- */
+  --xm-accent: #8f90ff;
+  --xm-accent-2: #b9baff;
+  --xm-accent-deep: #5a55d6;          /* 必须压白字时的实心底色（5.67:1） */
+  --xm-accent-contrast: #ffffff;
+  --xm-accent-soft: rgba(139, 140, 255, 0.15);
+  --xm-accent-text: #a6a8ff;
+  --xm-accent-grad: linear-gradient(120deg, #a78bfa 0%, #818cf8 46%, #38bdf8 100%);
+  --xm-accent-grad-deep: linear-gradient(135deg, #6159dd 0%, #4a45c0 100%);
+
+  /* ---------- 极光氛围 ---------- */
+  --xm-aurora-1: var(--xm-glow-color);          /* 左上：紫，跟随 XM.accent */
+  --xm-aurora-2: rgba(34, 211, 238, 0.16);      /* 右上：青 */
+  --xm-aurora-3: rgba(79, 70, 229, 0.20);       /* 底部：靛 */
+  --xm-star: rgba(226, 232, 255, 0.55);         /* 星点 */
+  --xm-hero-line: linear-gradient(90deg, transparent, rgba(196, 200, 255, 0.55) 30%, rgba(103, 232, 249, 0.45) 70%, transparent);
+  --xm-brand-spark: linear-gradient(135deg, #bae6fd, #38bdf8);
+  --xm-brand-glow: drop-shadow(0 0 8px rgba(139, 140, 255, 0.55));
+
+  /* ---------- 交互件阴影与描边（随模式变化） ---------- */
+  --xm-shadow-cta: 0 10px 24px -12px rgba(97, 89, 221, 0.9);
+  --xm-shadow-cta-lg: 0 12px 28px -14px rgba(97, 89, 221, 0.95), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  --xm-shadow-header-stuck: 0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 24px 48px -22px rgba(2, 4, 16, 0.92), 0 6px 18px -8px rgba(2, 4, 16, 0.65);
+  --xm-shadow-dot: 0 0 8px rgba(139, 140, 255, 0.65);
+  --xm-shadow-progress: 0 0 14px rgba(139, 140, 255, 0.75);
+  --xm-ring-accent-soft: inset 0 0 0 1px rgba(139, 140, 255, 0.24);
+  --xm-accent-line: rgba(139, 140, 255, 0.35);
+  --xm-avatar-ring: 0 0 0 2px var(--xm-accent-soft), 0 0 0 3px rgba(139, 140, 255, 0.4);
+
+  /* ---------- 代码块描边与投影（跨模式常量，代码块恒为深色） ---------- */
+  --xm-code-block-border: rgba(150, 160, 255, 0.2);
+  --xm-code-block-shadow: 0 1px 0 rgba(255, 255, 255, 0.05) inset, 0 24px 48px -28px rgba(2, 4, 16, 0.95), 0 0 0 1px rgba(139, 140, 255, 0.06);
 
   /* ---------- 代码 ---------- */
-  --xm-code-bg: #0b0c0d;
-  --xm-code-border: #1c1e21;
+  --xm-code-bg: rgba(140, 150, 255, 0.11);
+  --xm-code-border: rgba(140, 150, 255, 0.2);
 
   /* ---------- 效果 ---------- */
-  --xm-selection: rgba(94, 106, 210, 0.3);
-  --xm-glow-color: rgba(94, 106, 210, 0.1);
-  --xm-shadow-card: none;
-  --xm-shadow-popover: 0 12px 32px -8px rgba(0, 0, 0, 0.7);
-  --xm-glow-accent: none;
+  --xm-selection: rgba(129, 140, 248, 0.34);
+  --xm-glow-color: rgba(124, 92, 255, 0.24);
+  --xm-shadow-card: 0 1px 0 rgba(255, 255, 255, 0.05) inset, 0 22px 48px -28px rgba(2, 4, 16, 0.9), 0 4px 14px -8px rgba(2, 4, 16, 0.6);
+  --xm-shadow-card-hover: 0 1px 0 rgba(255, 255, 255, 0.07) inset, 0 28px 56px -28px rgba(2, 4, 16, 0.95), 0 10px 26px -14px rgba(97, 89, 221, 0.35);
+  --xm-shadow-popover: 0 24px 60px -16px rgba(0, 0, 0, 0.78), 0 0 0 1px rgba(196, 200, 255, 0.08);
+  --xm-glow-accent: 0 0 0 1px var(--xm-accent-soft), 0 8px 24px -10px rgba(129, 140, 248, 0.55);
+  --xm-glass-blur: 18px;
+
+  /* ---------- 页面过渡 loading（极光轨道，keep.css 消费） ---------- */
+  --xm-loader-ring-1: #8f90ff;                  /* 外圈：紫 */
+  --xm-loader-ring-2: #38bdf8;                  /* 中圈：青 */
+  --xm-loader-ring-3: #6159dd;                  /* 内圈：靛 */
+  --xm-loader-ring-soft: rgba(226, 232, 255, 0.55);
+  --xm-loader-glow: 0 0 18px rgba(124, 92, 255, 0.45), 0 0 46px rgba(56, 189, 248, 0.18);
 
   /* ---------- 代码块常量（跨模式，浅色块禁止覆写） ---------- */
-  --xm-code-block-bg:  #0b0c0d;
+  --xm-code-block-bg:  #070912;
   --xm-code-block-fg:  #dce6f2;
-  --xm-code-ln-fg:     rgba(139, 143, 152, 0.8);
-  --xm-code-copy-bg:           rgba(11, 12, 13, 0.85);
-  --xm-code-copy-border:       rgba(107, 112, 121, 0.45);
+  --xm-code-ln-fg:     rgba(139, 147, 189, 0.8);
+  --xm-code-copy-bg:           rgba(9, 11, 24, 0.85);
+  --xm-code-copy-border:       rgba(150, 160, 255, 0.34);
   --xm-code-copy-fg:           #cdd9e8;
   --xm-code-copy-done:         #7ee0a6;
   --xm-code-copy-done-border:  rgba(126, 224, 166, 0.6);
@@ -77,7 +126,7 @@
   --xm-code-dot-1: #ff5f57;  /* close  · red   */
   --xm-code-dot-2: #febc2e;  /* fold   · amber */
   --xm-code-dot-3: #28c840;  /* zoom   · green */
-  --xm-lightbox-scrim: rgba(5, 6, 7, 0.9);
+  --xm-lightbox-scrim: rgba(4, 6, 15, 0.86);
 
   /* ---------- 字体 ---------- */
   --xm-font-sans: "Inter", "PingFang SC", "HarmonyOS Sans SC", "Source Han Sans SC",
@@ -87,20 +136,20 @@
     Consolas, "Courier New", "Sarasa Mono SC", "Noto Sans Mono CJK SC",
     "Source Han Mono SC", "PingFang SC", "Microsoft YaHei", monospace;
 
-  --xm-fs-display: 16px;
-  --xm-fs-h1: 26px;
-  --xm-fs-h2: 21px;
-  --xm-fs-h3: 16.5px;
-  --xm-fs-body: 15px;
+  --xm-fs-display: 17px;
+  --xm-fs-h1: 27px;
+  --xm-fs-h2: 22px;
+  --xm-fs-h3: 17px;
+  --xm-fs-body: 15.5px;
   --xm-fs-small: 13.5px;
   --xm-fs-caption: 11.5px;
 
   --xm-lh-display: 1.2;
   --xm-lh-h1: 1.32;
-  --xm-lh-h2: 1.4;
+  --xm-lh-h2: 1.42;
   --xm-lh-h3: 1.5;
-  --xm-lh-body: 1.75;
-  --xm-lh-small: 1.6;
+  --xm-lh-body: 1.8;
+  --xm-lh-small: 1.62;
   --xm-lh-caption: 1.5;
 
   /* ---------- 间距 ---------- */
@@ -116,11 +165,11 @@
   --xm-s18: 72px;
 
   /* ---------- 圆角 ---------- */
-  --xm-r-card: 10px;
-  --xm-r-button: 6px;
-  --xm-r-input: 6px;
+  --xm-r-card: 18px;
+  --xm-r-button: 10px;
+  --xm-r-input: 10px;
   --xm-r-chip: 999px;
-  --xm-r-code: 8px;
+  --xm-r-code: 14px;
 
   /* ---------- 描边 ---------- */
   --xm-bw: 1px;
@@ -128,8 +177,8 @@
 
   /* ---------- 动效 ---------- */
   --xm-dur-fast: 140ms;
-  --xm-dur: 180ms;
-  --xm-dur-slow: 260ms;
+  --xm-dur: 200ms;
+  --xm-dur-slow: 320ms;
   --xm-ease: cubic-bezier(0.2, 0.7, 0.3, 1);
 
   /* ---------- 层级（#loading 的 99999999 不动） ---------- */
@@ -146,80 +195,163 @@
   --xm-bp-xl: 1440px;
 
   /* ---------- 布局 ---------- */
-  --xm-page-w: 1180px;
-  --xm-sidebar-w: 264px;
+  --xm-page-w: 1200px;
+  --xm-sidebar-w: 284px;
 }
 
 /* ==========================================================================
-   浅色平行套：跟随系统
+   浅色平行套：晨雾白（跟随系统）
+   与深色逐项平行，两处覆写必须保持一致（媒体查询 + 手动属性）。
    ========================================================================== */
 @media (prefers-color-scheme: light) {
   :root:not([data-theme="dark"]) {
     color-scheme: light;
 
-    --xm-bg: #fbfbfc;
+    --xm-bg: #f3f5fc;
     --xm-bg-elevated: #ffffff;
-    --xm-surface: #ffffff;
-    --xm-surface-hover: #f2f3f5;
-    --xm-border: #e6e8eb;
-    --xm-border-strong: #6b7079;
 
-    --xm-text: #08090a;
-    --xm-text-secondary: #40454d;
-    --xm-text-muted: #6b7079;
+    --xm-surface: rgba(255, 255, 255, 0.72);
+    --xm-surface-hover: rgba(91, 87, 214, 0.07);
+    --xm-surface-inset: rgba(15, 23, 64, 0.03);
+    --xm-border: rgba(70, 84, 160, 0.16);
+    --xm-border-strong: #6b7396;
+    --xm-border-hi: rgba(255, 255, 255, 0.95);
+    --xm-border-lo: rgba(120, 140, 210, 0.16);
 
-    --xm-accent: #5e6ad2;
-    --xm-accent-2: #4b55b8;
-    --xm-accent-deep: #4b55b8;
+    --xm-card-bg:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.1)) padding-box,
+      linear-gradient(var(--xm-surface), var(--xm-surface)) padding-box,
+      linear-gradient(155deg, var(--xm-border-hi) 0%, rgba(160, 170, 225, 0.34) 38%, rgba(150, 160, 215, 0.16) 100%) border-box;
+    --xm-card-bg-hover:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0.16)) padding-box,
+      linear-gradient(var(--xm-surface), var(--xm-surface)) padding-box,
+      linear-gradient(155deg, rgba(129, 120, 255, 0.55) 0%, rgba(150, 160, 225, 0.32) 44%, rgba(56, 189, 248, 0.36) 100%) border-box;
+
+    --xm-text: #0b1024;
+    --xm-text-secondary: #3c4463;
+    --xm-text-muted: #5b648a;
+
+    --xm-accent: #5a55d6;
+    --xm-accent-2: #4038b8;
+    --xm-accent-deep: #514dcf;
     --xm-accent-contrast: #ffffff;
-    --xm-accent-soft: rgba(94, 106, 210, 0.1);
-    --xm-accent-text: #4b55b8;
+    --xm-accent-soft: rgba(91, 87, 214, 0.10);
+    --xm-accent-text: #4d49c4;
+    --xm-accent-grad: linear-gradient(120deg, #7c5cff 0%, #5a55d6 48%, #0ea5e9 100%);
+    --xm-accent-grad-deep: linear-gradient(135deg, #5b53d8 0%, #4741bb 100%);
 
-    --xm-code-bg: #f4f5f7;
-    --xm-code-border: #e6e8eb;
+    --xm-aurora-1: rgba(139, 124, 255, 0.20);
+    --xm-aurora-2: rgba(56, 189, 248, 0.16);
+    --xm-aurora-3: rgba(129, 140, 248, 0.12);
+    --xm-star: rgba(91, 87, 214, 0.28);
+    --xm-hero-line: linear-gradient(90deg, transparent, rgba(124, 92, 255, 0.55) 30%, rgba(14, 165, 233, 0.5) 70%, transparent);
+    --xm-brand-spark: linear-gradient(135deg, #7dd3fc, #0ea5e9);
+    --xm-brand-glow: drop-shadow(0 0 6px rgba(124, 92, 255, 0.3));
 
-    --xm-selection: rgba(94, 106, 210, 0.18);
-    --xm-glow-color: rgba(94, 106, 210, 0.06);
-    --xm-shadow-popover: 0 12px 32px -12px rgba(8, 9, 10, 0.18);
+    --xm-shadow-cta: 0 10px 24px -12px rgba(91, 87, 214, 0.55);
+    --xm-shadow-cta-lg: 0 12px 28px -14px rgba(91, 87, 214, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    --xm-shadow-header-stuck: 0 1px 0 rgba(255, 255, 255, 0.95) inset, 0 24px 48px -24px rgba(40, 52, 120, 0.38), 0 6px 18px -8px rgba(40, 52, 120, 0.18);
+    --xm-shadow-dot: 0 0 8px rgba(91, 87, 214, 0.4);
+    --xm-shadow-progress: 0 0 14px rgba(91, 87, 214, 0.45);
+    --xm-ring-accent-soft: inset 0 0 0 1px rgba(91, 87, 214, 0.2);
+    --xm-accent-line: rgba(91, 87, 214, 0.34);
+    --xm-avatar-ring: 0 0 0 2px var(--xm-accent-soft), 0 0 0 3px rgba(91, 87, 214, 0.3);
+
+    --xm-code-bg: rgba(91, 87, 214, 0.08);
+    --xm-code-border: rgba(91, 87, 214, 0.18);
+
+    --xm-selection: rgba(91, 87, 214, 0.2);
+    --xm-glow-color: rgba(124, 92, 255, 0.12);
+    --xm-shadow-card: 0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 18px 40px -26px rgba(40, 52, 120, 0.32), 0 3px 10px -6px rgba(40, 52, 120, 0.12);
+    --xm-shadow-card-hover: 0 1px 0 rgba(255, 255, 255, 0.95) inset, 0 26px 52px -28px rgba(40, 52, 120, 0.42), 0 8px 22px -12px rgba(91, 87, 214, 0.28);
+    --xm-shadow-popover: 0 24px 56px -16px rgba(30, 38, 96, 0.28), 0 0 0 1px rgba(255, 255, 255, 0.6);
+    --xm-glow-accent: 0 0 0 1px rgba(91, 87, 214, 0.16), 0 8px 22px -12px rgba(91, 87, 214, 0.45);
+
+    --xm-loader-ring-1: #5a55d6;
+    --xm-loader-ring-2: #0ea5e9;
+    --xm-loader-ring-3: #7c6bff;
+    --xm-loader-ring-soft: rgba(70, 84, 160, 0.34);
+    --xm-loader-glow: 0 0 16px rgba(91, 87, 214, 0.25), 0 0 42px rgba(14, 165, 233, 0.12);
   }
 }
 
 /* ==========================================================================
-   浅色平行套：手动指定（JS 写入，优先级最高）
+   浅色平行套：晨雾白（手动指定，优先级最高）
    ========================================================================== */
 html[data-theme="light"] {
   color-scheme: light;
 
-  --xm-bg: #fbfbfc;
+  --xm-bg: #f3f5fc;
   --xm-bg-elevated: #ffffff;
-  --xm-surface: #ffffff;
-  --xm-surface-hover: #f2f3f5;
-  --xm-border: #e6e8eb;
-  --xm-border-strong: #6b7079;
 
-  --xm-text: #08090a;
-  --xm-text-secondary: #40454d;
-  --xm-text-muted: #6b7079;
+  --xm-surface: rgba(255, 255, 255, 0.72);
+  --xm-surface-hover: rgba(91, 87, 214, 0.07);
+  --xm-surface-inset: rgba(15, 23, 64, 0.03);
+  --xm-border: rgba(70, 84, 160, 0.16);
+  --xm-border-strong: #6b7396;
+  --xm-border-hi: rgba(255, 255, 255, 0.95);
+  --xm-border-lo: rgba(120, 140, 210, 0.16);
 
-  --xm-accent: #5e6ad2;
-  --xm-accent-2: #4b55b8;
-  --xm-accent-deep: #4b55b8;
+  --xm-card-bg:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.1)) padding-box,
+    linear-gradient(var(--xm-surface), var(--xm-surface)) padding-box,
+    linear-gradient(155deg, var(--xm-border-hi) 0%, rgba(160, 170, 225, 0.34) 38%, rgba(150, 160, 215, 0.16) 100%) border-box;
+  --xm-card-bg-hover:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0.16)) padding-box,
+    linear-gradient(var(--xm-surface), var(--xm-surface)) padding-box,
+    linear-gradient(155deg, rgba(129, 120, 255, 0.55) 0%, rgba(150, 160, 225, 0.32) 44%, rgba(56, 189, 248, 0.36) 100%) border-box;
+
+  --xm-text: #0b1024;
+  --xm-text-secondary: #3c4463;
+  --xm-text-muted: #5b648a;
+
+  --xm-accent: #5a55d6;
+  --xm-accent-2: #4038b8;
+  --xm-accent-deep: #514dcf;
   --xm-accent-contrast: #ffffff;
-  --xm-accent-soft: rgba(94, 106, 210, 0.1);
-  --xm-accent-text: #4b55b8;
+  --xm-accent-soft: rgba(91, 87, 214, 0.10);
+  --xm-accent-text: #4d49c4;
+  --xm-accent-grad: linear-gradient(120deg, #7c5cff 0%, #5a55d6 48%, #0ea5e9 100%);
+  --xm-accent-grad-deep: linear-gradient(135deg, #5b53d8 0%, #4741bb 100%);
 
-  --xm-code-bg: #f4f5f7;
-  --xm-code-border: #e6e8eb;
+  --xm-aurora-1: rgba(139, 124, 255, 0.20);
+  --xm-aurora-2: rgba(56, 189, 248, 0.16);
+  --xm-aurora-3: rgba(129, 140, 248, 0.12);
+  --xm-star: rgba(91, 87, 214, 0.28);
+  --xm-hero-line: linear-gradient(90deg, transparent, rgba(124, 92, 255, 0.55) 30%, rgba(14, 165, 233, 0.5) 70%, transparent);
+  --xm-brand-spark: linear-gradient(135deg, #7dd3fc, #0ea5e9);
+  --xm-brand-glow: drop-shadow(0 0 6px rgba(124, 92, 255, 0.3));
 
-  --xm-selection: rgba(94, 106, 210, 0.18);
-  --xm-glow-color: rgba(94, 106, 210, 0.06);
-  --xm-shadow-popover: 0 12px 32px -12px rgba(8, 9, 10, 0.18);
+  --xm-shadow-cta: 0 10px 24px -12px rgba(91, 87, 214, 0.55);
+  --xm-shadow-cta-lg: 0 12px 28px -14px rgba(91, 87, 214, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  --xm-shadow-header-stuck: 0 1px 0 rgba(255, 255, 255, 0.95) inset, 0 24px 48px -24px rgba(40, 52, 120, 0.38), 0 6px 18px -8px rgba(40, 52, 120, 0.18);
+  --xm-shadow-dot: 0 0 8px rgba(91, 87, 214, 0.4);
+  --xm-shadow-progress: 0 0 14px rgba(91, 87, 214, 0.45);
+  --xm-ring-accent-soft: inset 0 0 0 1px rgba(91, 87, 214, 0.2);
+  --xm-accent-line: rgba(91, 87, 214, 0.34);
+  --xm-avatar-ring: 0 0 0 2px var(--xm-accent-soft), 0 0 0 3px rgba(91, 87, 214, 0.3);
+
+  --xm-code-bg: rgba(91, 87, 214, 0.08);
+  --xm-code-border: rgba(91, 87, 214, 0.18);
+
+  --xm-selection: rgba(91, 87, 214, 0.2);
+  --xm-glow-color: rgba(124, 92, 255, 0.12);
+  --xm-shadow-card: 0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 18px 40px -26px rgba(40, 52, 120, 0.32), 0 3px 10px -6px rgba(40, 52, 120, 0.12);
+  --xm-shadow-card-hover: 0 1px 0 rgba(255, 255, 255, 0.95) inset, 0 26px 52px -28px rgba(40, 52, 120, 0.42), 0 8px 22px -12px rgba(91, 87, 214, 0.28);
+  --xm-shadow-popover: 0 24px 56px -16px rgba(30, 38, 96, 0.28), 0 0 0 1px rgba(255, 255, 255, 0.6);
+  --xm-glow-accent: 0 0 0 1px rgba(91, 87, 214, 0.16), 0 8px 22px -12px rgba(91, 87, 214, 0.45);
+
+  --xm-loader-ring-1: #5a55d6;
+  --xm-loader-ring-2: #0ea5e9;
+  --xm-loader-ring-3: #7c6bff;
+  --xm-loader-ring-soft: rgba(70, 84, 160, 0.34);
+  --xm-loader-glow: 0 0 16px rgba(91, 87, 214, 0.25), 0 0 42px rgba(14, 165, 233, 0.12);
 }
 
 /* ==== base.css ==== */
 /* ==========================================================================
    星轨 Stellaris · 基础层
-   画布、排版、选中、滚动条、链接、入场
+   深空画布、极光氛围、星点、排版、选中、滚动条、链接、入场
    ========================================================================== */
 
 html {
@@ -244,20 +376,42 @@ body {
   overflow-x: hidden;
 }
 
-/* ---------- 单一顶部光晕：不做纹理、不做网点，画布保持干净 ----------
-   Linear 式做法是把注意力交给排版，背景只留一层极淡的靛蓝，越往下越干净。 */
+/* ---------- 极光氛围：三层径向光晕，固定在视口 ----------
+   左上紫、右上青、底部靛；卡片是半透明玻璃，光晕会从卡片下方透出来。 */
 body::before {
   content: "";
   position: fixed;
-  inset: 0 0 auto 0;
-  height: 460px;
+  inset: 0;
   z-index: var(--xm-z-base);
   pointer-events: none;
-  background: radial-gradient(
-    58% 100% at 50% -18%,
-    var(--xm-glow-color) 0%,
-    transparent 72%
-  );
+  background:
+    radial-gradient(58% 44% at 10% -8%, var(--xm-aurora-1) 0%, transparent 68%),
+    radial-gradient(50% 40% at 92% -10%, var(--xm-aurora-2) 0%, transparent 70%),
+    radial-gradient(72% 46% at 50% 112%, var(--xm-aurora-3) 0%, transparent 72%);
+}
+
+/* ---------- 星点：顶部稀疏散落的星尘，向下渐隐 ---------- */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: var(--xm-z-base);
+  pointer-events: none;
+  background-image:
+    radial-gradient(1.4px 1.4px at 18% 14%, var(--xm-star) 50%, transparent 51%),
+    radial-gradient(1px 1px at 31% 26%, var(--xm-star) 50%, transparent 51%),
+    radial-gradient(1.6px 1.6px at 46% 9%, var(--xm-star) 50%, transparent 51%),
+    radial-gradient(1px 1px at 58% 22%, var(--xm-star) 50%, transparent 51%),
+    radial-gradient(1.2px 1.2px at 71% 13%, var(--xm-star) 50%, transparent 51%),
+    radial-gradient(1px 1px at 83% 28%, var(--xm-star) 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 91% 8%, var(--xm-star) 50%, transparent 51%),
+    radial-gradient(1px 1px at 8% 34%, var(--xm-star) 50%, transparent 51%),
+    radial-gradient(1px 1px at 64% 40%, var(--xm-star) 50%, transparent 51%),
+    radial-gradient(1.3px 1.3px at 38% 44%, var(--xm-star) 50%, transparent 51%);
+  background-repeat: no-repeat;
+  opacity: 0.75;
+  -webkit-mask-image: linear-gradient(180deg, black 0%, color-mix(in srgb, black 55%, transparent) 46%, transparent 78%);
+  mask-image: linear-gradient(180deg, black 0%, color-mix(in srgb, black 55%, transparent) 46%, transparent 78%);
 }
 
 /* ---------- 选中 ---------- */
@@ -319,10 +473,13 @@ img {
   height: auto;
 }
 
-/* ---------- 入场：页头轻落 ---------- */
+/* ---------- 入场：页头轻落 + 主体淡入 ---------- */
 @media (prefers-reduced-motion: no-preference) {
   #header {
     animation: xm-rise var(--xm-dur-slow) var(--xm-ease) both;
+  }
+  #main {
+    animation: xm-fade var(--xm-dur-slow) var(--xm-ease) both;
   }
 }
 
@@ -334,6 +491,15 @@ img {
   to {
     opacity: 1;
     transform: none;
+  }
+}
+
+@keyframes xm-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
   }
 }
 
@@ -353,8 +519,8 @@ img {
 /* ==== layout.css ==== */
 /* ==========================================================================
    星轨 Stellaris · 布局层
-   页面骨架：页头 / 导航 / 主体双栏 / 侧栏 / 页脚
-   方向：一条 56px 吸顶工具条 + 1180px 居中双栏，全部靠 1px 发丝线分区。
+   页面骨架：悬浮玻璃页头 / 导航 / 主体双栏 / 侧栏 / 页脚
+   方向：一条悬浮的玻璃胶囊工具条 + 1200px 居中双栏。
    ========================================================================== */
 
 #home {
@@ -365,31 +531,33 @@ img {
   padding: 0 var(--xm-s8) var(--xm-s18);
 }
 
-/* One-line toolbar: brand + navigator share one compact sticky row (~56px). */
+/* Floating glass capsule toolbar: brand + navigator share one compact row. */
 #header {
   position: sticky;
-  top: 0;
+  top: var(--xm-s3);
   z-index: var(--xm-z-sticky);
   display: flex;
   align-items: center;
   gap: var(--xm-s6);
-  margin: 0 calc(-1 * var(--xm-s8));
-  padding: var(--xm-s3) var(--xm-s8);
-  background: color-mix(in srgb, var(--xm-bg) 82%, transparent);
-  border-bottom: var(--xm-bw) solid var(--xm-border);
-  backdrop-filter: blur(18px) saturate(140%);
-  -webkit-backdrop-filter: blur(18px) saturate(140%);
-  transition: background-color var(--xm-dur) var(--xm-ease);
+  margin: var(--xm-s4) 0 0;
+  padding: var(--xm-s2) var(--xm-s2) var(--xm-s2) var(--xm-s5);
+  background: var(--xm-card-bg);
+  border: var(--xm-bw) solid transparent;
+  border-radius: var(--xm-r-card);
+  box-shadow: var(--xm-shadow-card);
+  backdrop-filter: blur(22px) saturate(160%);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  transition: box-shadow var(--xm-dur) var(--xm-ease);
 }
 
-/* Scrolled state: denser fill so the hairline stays legible over content. */
+/* Scrolled state: a slightly deeper shadow so the capsule lifts off content. */
 #header.is-stuck {
-  background: color-mix(in srgb, var(--xm-bg) 72%, transparent);
+  box-shadow: var(--xm-shadow-header-stuck);
 }
 
 #lnkBlogLogo {
   display: inline-block;
-  margin-bottom: var(--xm-s3);
+  margin-bottom: 0;
 }
 #blogLogo {
   width: 32px;
@@ -408,11 +576,10 @@ img {
   display: none;
 }
 
-/* Brand block: a double-sparkle mark — echoes 「星月梦微」. ::before is the
-   main 4-point star (clip-path polygon, gradient fill), ::after is the
-   smaller companion star at its upper right. Pure CSS, no images; both
-   pseudo elements are absolute so the decoration cannot grow the 56px
-   toolbar; padding-left reserves room. */
+/* Brand block: a double-sparkle mark in the aurora gradient. ::before is the
+   main 4-point star, ::after is the smaller companion star at its upper right.
+   Pure CSS, no images; both pseudo elements are absolute so the decoration
+   cannot grow the toolbar; padding-left reserves room. */
 #blogTitle {
   position: relative;
   flex: 0 0 auto;
@@ -420,7 +587,7 @@ img {
   display: flex;
   align-items: center;
   gap: var(--xm-s2);
-  padding-left: 24px;
+  padding-left: 26px;
 }
 #blogTitle::before {
   content: "";
@@ -428,14 +595,9 @@ img {
   pointer-events: none;
   left: 0;
   top: 50%;
-  width: 13px;
-  height: 13px;
-  background: linear-gradient(
-    135deg,
-    var(--xm-accent-text),
-    var(--xm-accent) 55%,
-    var(--xm-accent-deep)
-  );
+  width: 15px;
+  height: 15px;
+  background: var(--xm-accent-grad);
   clip-path: polygon(
     50% 0%,
     61% 39%,
@@ -447,17 +609,18 @@ img {
     39% 39%
   );
   transform: translateY(-50%);
+  filter: var(--xm-brand-glow);
 }
 #blogTitle::after {
   content: "";
   position: absolute;
   pointer-events: none;
-  left: 11px;
-  top: calc(50% - 10px);
-  width: 8px;
-  height: 8px;
-  background: var(--xm-accent);
-  opacity: 0.75;
+  left: 13px;
+  top: calc(50% - 11px);
+  width: 9px;
+  height: 9px;
+  background: var(--xm-brand-spark);
+  opacity: 0.9;
   clip-path: polygon(
     50% 0%,
     61% 39%,
@@ -473,9 +636,9 @@ img {
 #blogTitle h1 {
   margin: 0;
   font-size: var(--xm-fs-display);
-  font-weight: 590;
+  font-weight: 650;
   line-height: var(--xm-lh-display);
-  letter-spacing: -0.01em;
+  letter-spacing: -0.012em;
   white-space: nowrap;
 }
 
@@ -505,6 +668,11 @@ img {
 #blogTitle h2:not(:empty) {
   display: block;
 }
+#blogTitle h2:not(:empty)::before {
+  content: "/";
+  margin-right: var(--xm-s2);
+  opacity: 0.55;
+}
 
 /* ---------- 导航 ---------- */
 #navigator {
@@ -531,24 +699,26 @@ img {
 
 #navList a.menu {
   display: block;
-  padding: 6px 10px;
-  border-radius: var(--xm-r-button);
+  padding: 7px 13px;
+  border-radius: var(--xm-r-chip);
   font-size: 13px;
   line-height: 1.5;
   color: var(--xm-text-muted);
   transition:
     color var(--xm-dur-fast) var(--xm-ease),
-    background-color var(--xm-dur-fast) var(--xm-ease);
+    background-color var(--xm-dur-fast) var(--xm-ease),
+    box-shadow var(--xm-dur-fast) var(--xm-ease);
 }
 
 #navList a.menu:hover {
   color: var(--xm-text);
-  background: color-mix(in srgb, var(--xm-text) 6%, transparent);
+  background: var(--xm-surface-inset);
 }
-/* Current item: the only filled pill in the bar. */
+/* Current item: the only tinted pill in the bar. */
 #navList a.menu.is-current {
-  color: var(--xm-text);
-  background: color-mix(in srgb, var(--xm-text) 8%, transparent);
+  color: var(--xm-accent-text);
+  background: var(--xm-accent-soft);
+  box-shadow: var(--xm-ring-accent-soft);
 }
 
 /* ---------- 统计 ---------- */
@@ -562,14 +732,13 @@ img {
 #main {
   display: grid;
   grid-template-columns: minmax(0, 1fr) var(--xm-sidebar-w);
-  gap: var(--xm-s10);
+  gap: 36px;
   align-items: start;
-  margin-top: var(--xm-s8);
+  margin-top: var(--xm-s6);
 }
 
 /* 平台在 #main 末尾有一个 <div class="clear">。它作为 grid 的第三项会落到
-   第二行，即使高度为 0 也会多吃一个 gap（实测 40px 的底部空白）。
-   grid 布局不需要清浮动，直接移出布局。 */
+   第二行，即使高度为 0 也会多吃一个 gap。grid 布局不需要清浮动，直接移出布局。 */
 #main > .clear {
   display: none;
 }
@@ -586,14 +755,14 @@ img {
 #sideBar {
   position: sticky;
   /* 与 components.css 的 scroll-margin-top 共用同一运行时变量 */
-  top: var(--xm-header-offset, var(--xm-s6));
+  top: var(--xm-header-offset, var(--xm-s18));
   min-width: 0;
 }
 
 #sideBarMain {
   display: flex;
   flex-direction: column;
-  gap: 0;
+  gap: var(--xm-s3);
 }
 
 /* ---------- 页脚 ---------- */
@@ -601,8 +770,10 @@ img {
   margin-top: var(--xm-s14);
   padding-top: var(--xm-s5);
   border-top: var(--xm-bw) solid var(--xm-border);
+  font-family: var(--xm-font-mono);
   font-size: var(--xm-fs-caption);
   line-height: var(--xm-lh-caption);
+  letter-spacing: 0.02em;
   color: var(--xm-text-muted);
   text-align: center;
 }
@@ -611,17 +782,17 @@ img {
   color: var(--xm-text-secondary);
 }
 #footer a:hover {
-  color: var(--xm-text);
+  color: var(--xm-accent-text);
 }
 
 /* ---------- 响应式：≤1200 收窄侧栏，≤900 单栏，≤640 收紧 ---------- */
 @media (max-width: 1200px) {
   :root {
     --xm-page-w: 100%;
-    --xm-sidebar-w: 240px;
+    --xm-sidebar-w: 264px;
   }
   #main {
-    gap: var(--xm-s8);
+    gap: var(--xm-s6);
   }
 }
 
@@ -642,11 +813,12 @@ img {
     /* Keep ONE row on phones. nowrap forces the navigator to shrink
        (min-width:0) and scroll its own menu horizontally instead. */
     flex-wrap: nowrap;
-    margin: 0 calc(-1 * var(--xm-s4));
-    padding: var(--xm-s2) var(--xm-s4);
+    margin-top: var(--xm-s3);
+    top: var(--xm-s2);
+    padding: var(--xm-s1) var(--xm-s2) var(--xm-s1) var(--xm-s4);
   }
   /* The navigator scrolls horizontally instead of wrapping, so the sticky
-     header stays ~52px and the page never overflows sideways. */
+     header stays compact and the page never overflows sideways. */
   #navigator {
     flex-wrap: nowrap;
     justify-content: flex-start;
@@ -666,17 +838,17 @@ img {
     flex: 0 0 auto;
   }
   #navList a.menu {
+    padding: 6px 10px;
     white-space: nowrap;
   }
   :root {
-    --xm-fs-display: 15px;
-    --xm-fs-h1: 22px;
-    --xm-fs-h2: 19px;
-    --xm-fs-h3: 16px;
-    --xm-fs-body: 14.5px;
+    --xm-fs-display: 16px;
+    --xm-fs-h1: 23px;
+    --xm-fs-h2: 20px;
+    --xm-fs-h3: 16.5px;
+    --xm-fs-body: 15px;
     --xm-fs-small: 13px;
-    /* Keep the 12px caption floor: smaller meta text breaks readability. */
-    --xm-lh-body: 1.7;
+    --xm-lh-body: 1.75;
   }
 }
 
@@ -688,17 +860,24 @@ img {
 
 /* ==========================================================================
    1. 首页文章卡片（.day）
-   一块平面卡片：1px 发丝边 + 10px 圆角，没有渐变、没有阴影、没有位移。
-   hover 只把描边提亮一档 —— 层级靠排版，不靠特效。
+   半透明玻璃卡片：渐变描边 + 顶部高光 + 向下投射的柔影。
+   首篇卡片（.forFlow 下第一个 .day）升格为 Hero：更大字号、更宽留白、
+   右上角一缕极光与实心渐变「阅读全文」按钮。
    ========================================================================== */
 .day {
   position: relative;
-  margin: 0 0 var(--xm-s4);
-  padding: var(--xm-s5) var(--xm-s6);
-  background: var(--xm-surface);
-  border: var(--xm-bw) solid var(--xm-border);
+  margin: 0 0 var(--xm-s3);
+  padding: var(--xm-s6) 28px;
+  background: var(--xm-card-bg);
+  border: var(--xm-bw) solid transparent;
   border-radius: var(--xm-r-card);
-  transition: border-color var(--xm-dur) var(--xm-ease);
+  box-shadow: var(--xm-shadow-card);
+  backdrop-filter: blur(var(--xm-glass-blur)) saturate(140%);
+  -webkit-backdrop-filter: blur(var(--xm-glass-blur)) saturate(140%);
+  transition:
+    background var(--xm-dur) var(--xm-ease),
+    box-shadow var(--xm-dur) var(--xm-ease),
+    transform var(--xm-dur) var(--xm-ease);
 }
 
 .day::before,
@@ -707,39 +886,91 @@ img {
 }
 
 .day:hover {
-  border-color: color-mix(in srgb, var(--xm-text) 20%, transparent);
+  background: var(--xm-card-bg-hover);
+  transform: translateY(-2px);
+  box-shadow: var(--xm-shadow-card-hover);
+}
+
+/* ---------- Hero：首页首篇 ---------- */
+#mainContent .forFlow > .day:first-of-type {
+  padding: var(--xm-s8) 36px var(--xm-s6);
+  border-radius: 24px;
+  /* 右上角一缕极光：叠在玻璃填充层的 padding-box 上 */
+  background:
+    radial-gradient(52% 120% at 100% 0%, var(--xm-accent-soft) 0%, transparent 62%) padding-box,
+    var(--xm-card-bg);
+}
+#mainContent .forFlow > .day:first-of-type::before {
+  content: "";
+  display: block;
+  position: absolute;
+  top: 0;
+  left: 36px;
+  right: 36px;
+  height: 1px;
+  background: var(--xm-hero-line);
+  pointer-events: none;
+}
+#mainContent .forFlow > .day:first-of-type:hover {
+  transform: translateY(-2px);
 }
 
 /* 日期：等宽小字本身就是节奏，不再挂装饰点。
    position/padding 显式归零，避免继承平台的缩进；::before 兜底关掉任何继承装饰。 */
 .dayTitle {
   position: relative;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--xm-s2);
   padding-left: 0;
-  margin: 0 0 var(--xm-s2);
+  margin: 0 0 var(--xm-s3);
   font-family: var(--xm-font-mono);
   font-size: var(--xm-fs-caption);
   font-weight: 400;
   line-height: var(--xm-lh-caption);
-  letter-spacing: 0.04em;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
   color: var(--xm-text-muted);
 }
 .dayTitle::before {
   display: none;
 }
+/* Hero 独有：「最新」徽标 */
+#mainContent .forFlow > .day:first-of-type .dayTitle::before {
+  content: "最新";
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 10px;
+  border-radius: var(--xm-r-chip);
+  background: var(--xm-accent-grad-deep);
+  box-shadow: var(--xm-shadow-cta);
+  color: var(--xm-accent-contrast);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
 .dayTitle a {
   color: var(--xm-text-muted);
 }
 .dayTitle a:hover {
-  color: var(--xm-text-secondary);
+  color: var(--xm-accent-text);
 }
 
 .postTitle {
-  margin: 0 0 var(--xm-s2);
+  margin: 0 0 var(--xm-s3);
   font-size: var(--xm-fs-h2);
-  font-weight: 590;
+  font-weight: 620;
   line-height: var(--xm-lh-h2);
-  letter-spacing: -0.012em;
+  letter-spacing: -0.016em;
   color: var(--xm-text);
+}
+#mainContent .forFlow > .day:first-of-type .postTitle {
+  margin-bottom: var(--xm-s4);
+  font-size: clamp(25px, 2.4vw, 32px);
+  font-weight: 660;
+  line-height: 1.3;
+  letter-spacing: -0.024em;
 }
 
 .postTitle a,
@@ -754,30 +985,61 @@ img {
 }
 
 .postCon {
-  font-size: 14px;
-  line-height: 1.75;
+  font-size: 14.5px;
+  line-height: 1.8;
   color: var(--xm-text-secondary);
 }
+#mainContent .forFlow > .day:first-of-type .postCon {
+  font-size: var(--xm-fs-body);
+  line-height: 1.85;
+}
 
-/* 摘要固定 2 行 —— 卡片是索引，不是正文 */
+/* 摘要固定 2 行 —— 卡片是索引，不是正文；Hero 放宽到 3 行 */
 .postCon .c_b_p_desc {
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
+#mainContent .forFlow > .day:first-of-type .postCon .c_b_p_desc {
+  -webkit-line-clamp: 3;
+}
 
-/* 「阅读全文」由 enhance.js 移出被截断的摘要，单独成行 */
+/* 「阅读全文」由 enhance.js 移出被截断的摘要，单独成行：浅底胶囊，hover 实心 */
 .xm-more {
-  display: inline-block;
-  margin-top: var(--xm-s3);
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin-top: var(--xm-s4);
+  padding: 7px 16px;
+  border-radius: var(--xm-r-chip);
+  background: var(--xm-accent-soft);
+  box-shadow: var(--xm-ring-accent-soft);
   font-size: var(--xm-fs-small);
   font-weight: 500;
+  line-height: 1.5;
   color: var(--xm-accent-text);
-  transition: color var(--xm-dur-fast) var(--xm-ease);
+  transition:
+    color var(--xm-dur-fast) var(--xm-ease),
+    background var(--xm-dur) var(--xm-ease),
+    box-shadow var(--xm-dur) var(--xm-ease);
 }
 .xm-more:hover {
-  color: var(--xm-accent);
+  background: var(--xm-accent-deep);
+  box-shadow: var(--xm-shadow-cta);
+  color: var(--xm-accent-contrast);
+}
+#mainContent .forFlow > .day:first-of-type .xm-more {
+  margin-top: var(--xm-s5);
+  padding: 10px 22px;
+  background: var(--xm-accent-grad-deep);
+  box-shadow: var(--xm-shadow-cta-lg);
+  color: var(--xm-accent-contrast);
+  font-weight: 600;
+}
+#mainContent .forFlow > .day:first-of-type .xm-more:hover {
+  filter: brightness(1.1);
+  color: var(--xm-accent-contrast);
 }
 
 .postCon img {
@@ -787,12 +1049,13 @@ img {
 }
 
 .postDesc {
-  margin-top: var(--xm-s4);
+  margin-top: var(--xm-s5);
   padding-top: var(--xm-s3);
   border-top: var(--xm-bw) solid var(--xm-border);
   font-family: var(--xm-font-mono);
   font-size: var(--xm-fs-caption);
   line-height: var(--xm-lh-caption);
+  letter-spacing: 0.02em;
   color: var(--xm-text-muted);
 }
 .postDesc a {
@@ -831,32 +1094,80 @@ img {
 #cnblogs_post_body {
   position: relative;
   margin: 0 0 var(--xm-s8);
-  padding: var(--xm-s10);
-  background: var(--xm-surface);
-  border: var(--xm-bw) solid var(--xm-border);
-  border-radius: var(--xm-r-card);
+  padding: var(--xm-s10) 48px 40px;
+  background: var(--xm-card-bg);
+  border: var(--xm-bw) solid transparent;
+  border-radius: 24px;
+  box-shadow: var(--xm-shadow-card);
+  backdrop-filter: blur(var(--xm-glass-blur)) saturate(140%);
+  -webkit-backdrop-filter: blur(var(--xm-glass-blur)) saturate(140%);
 }
 
 #cb_post_title_url {
+  position: relative;
   display: block;
-  margin: 0 0 var(--xm-s6);
-  padding-bottom: var(--xm-s4);
+  margin: 0 0 var(--xm-s5);
+  padding-bottom: var(--xm-s5);
   border-bottom: var(--xm-bw) solid var(--xm-border);
-  font-size: 30px;
-  font-weight: 640;
-  line-height: 1.28;
-  letter-spacing: -0.02em;
+  font-size: 32px;
+  font-weight: 680;
+  line-height: 1.3;
+  letter-spacing: -0.024em;
   color: var(--xm-text);
+}
+/* 标题下的极光短线：给长文一个起点 */
+#cb_post_title_url::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  width: 68px;
+  height: 3px;
+  border-radius: 3px;
+  background: var(--xm-accent-grad);
 }
 
 /* 文章页平台结构是 #topics > .post > #cnblogs_post_body，两层都带卡片会套盒。
    有外层时只保留外层卡片，正文层退成纯排版容器。 */
+/* 层里的阴影/滤镜也要一起清掉：只清 background/border 会留下残留的
+   白色内高光与投影，浅色拍平后在正文顶部显出一条"幽灵卡片边"。 */
 #topics #cnblogs_post_body {
   margin: 0;
   padding: 0;
   background: none;
   border: 0;
   border-radius: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+/* 晨雾白阅读态：去掉文章大卡的白色底板与左右内边距，正文直接落在画布上。
+   浅色下近白卡片 + 墨蓝字 + 48px 白边像一张生硬的白纸；深色仍保留玻璃卡。
+   两条选择器分别覆盖自动浅色（属性为 auto / 无属性）与手动 light。 */
+@media (prefers-color-scheme: light) {
+  html:not([data-theme="dark"]) #topics {
+    margin-bottom: var(--xm-s6);
+    padding-left: 0;
+    padding-right: 0;
+    background: none;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+html[data-theme="light"] #topics {
+  margin-bottom: var(--xm-s6);
+  padding-left: 0;
+  padding-right: 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
 }
 
 #cnblogs_post_body {
@@ -883,11 +1194,23 @@ img {
   font-weight: 700;
 }
 #cnblogs_post_body h2 {
+  position: relative;
   font-size: var(--xm-fs-h2);
   line-height: var(--xm-lh-h2);
-  letter-spacing: -0.01em;
-  padding-left: 0;
+  letter-spacing: -0.014em;
+  padding-left: 16px;
   border-left: 0;
+}
+/* 二级标题：左侧极光短柱 */
+#cnblogs_post_body h2::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.24em;
+  bottom: 0.24em;
+  width: 4px;
+  border-radius: 4px;
+  background: var(--xm-accent-grad);
 }
 #cnblogs_post_body h3 {
   font-size: var(--xm-fs-h3);
@@ -923,27 +1246,25 @@ img {
   color: var(--xm-accent-text);
 }
 
-/* 引用块：一条 2px 靛蓝竖线 + 极浅底，不做渐变扫过 */
+/* 引用块：玻璃内嵌面板 + 3px 极光竖条 */
 #cnblogs_post_body blockquote {
   position: relative;
-  margin: var(--xm-s5) 0;
-  padding: var(--xm-s3) var(--xm-s4);
+  margin: var(--xm-s6) 0;
+  padding: var(--xm-s4) var(--xm-s5);
   border-left: 0;
-  background: var(--xm-surface-hover);
+  background: var(--xm-surface-inset);
   border-radius: 0 var(--xm-r-code) var(--xm-r-code) 0;
   color: var(--xm-text-secondary);
 }
-/* 引用块：2px 中性竖线 + 极浅底。竖线刻意用 border-strong 而非强调色——
-   强调色只允许出现在链接/光晕/焦点环/日历今日/当前导航/FAB hover 六处。 */
 #cnblogs_post_body blockquote::before {
   content: "";
   position: absolute;
   left: 0;
   top: 0;
   bottom: 0;
-  width: 2px;
-  border-radius: 2px;
-  background: var(--xm-border-strong);
+  width: 3px;
+  border-radius: 3px;
+  background: var(--xm-accent-grad);
 }
 #cnblogs_post_body blockquote p:last-child {
   margin-bottom: 0;
@@ -963,12 +1284,12 @@ img {
 
 /* 行内代码 */
 #cnblogs_post_body :not(pre) > code {
-  padding: 2px 6px;
+  padding: 2px 7px;
   background: var(--xm-code-bg);
   border: var(--xm-bw) solid var(--xm-code-border);
-  border-radius: var(--xm-r-code);
+  border-radius: 7px;
   font-family: var(--xm-font-mono);
-  font-size: var(--xm-fs-small);
+  font-size: 0.9em;
   color: var(--xm-accent-text);
 }
 
@@ -988,15 +1309,16 @@ img {
   padding-top: 34px;
 }
 
-/* 代码块：两套模式都固定深色，保证对比度 */
+/* 代码块：两套模式都固定深色，保证对比度；外圈一圈极光微光 */
 #cnblogs_post_body pre,
 .postCon pre {
   position: relative; /* 让 .xm-copy 锚定到各自代码块，而非整篇正文 */
-  margin: var(--xm-s5) 0;
+  margin: var(--xm-s6) 0;
   padding: var(--xm-s4) var(--xm-s5);
   background: var(--xm-code-block-bg);
-  border: var(--xm-bw) solid var(--xm-code-border);
+  border: var(--xm-bw) solid var(--xm-code-block-border);
   border-radius: var(--xm-r-code);
+  box-shadow: var(--xm-code-block-shadow);
   overflow-x: auto;
   font-size: var(--xm-fs-small);
   line-height: var(--xm-lh-small);
@@ -1073,22 +1395,25 @@ img {
 #blog_post_info_block,
 .blog-post-info-block {
   margin-top: var(--xm-s4);
-  padding: var(--xm-s4);
-  background: var(--xm-surface);
-  border: var(--xm-bw) solid var(--xm-border);
+  padding: var(--xm-s5) var(--xm-s6);
+  background: var(--xm-card-bg);
+  border: var(--xm-bw) solid transparent;
   border-radius: var(--xm-r-card);
+  box-shadow: var(--xm-shadow-card);
   font-size: var(--xm-fs-small);
   color: var(--xm-text-secondary);
 }
 
 /* 文章页里它已经在 #topics 卡片内部，再画一次边框就是双层套盒 */
-#topics #blog_post_info_block {
+#topics #blog_post_info_block,
+#topics .blog-post-info-block {
   margin-top: var(--xm-s6);
   padding: var(--xm-s5) 0 0;
   background: none;
   border: 0;
   border-top: var(--xm-bw) solid var(--xm-border);
   border-radius: 0;
+  box-shadow: none;
 }
 
 /* Platform blog-common.min.css wins with:
@@ -1124,19 +1449,21 @@ img {
   align-items: center;
   gap: var(--xm-s2);
   margin: 0 var(--xm-s2) var(--xm-s2) 0;
-  padding: var(--xm-s2) var(--xm-s4);
-  background: transparent !important;
-  border: var(--xm-bw) solid var(--xm-border-strong) !important;
-  border-radius: var(--xm-r-button) !important;
+  padding: 8px 18px;
+  background: var(--xm-surface-inset) !important;
+  border: var(--xm-bw) solid var(--xm-border) !important;
+  border-radius: var(--xm-r-chip) !important;
   box-shadow: none !important;
   text-shadow: none !important;
   color: var(--xm-text-secondary) !important;
   -webkit-text-fill-color: currentColor !important;
   font-family: var(--xm-font-mono);
   font-size: var(--xm-fs-caption);
+  letter-spacing: 0.04em;
   cursor: pointer;
   transition:
     color var(--xm-dur-fast) var(--xm-ease),
+    background var(--xm-dur-fast) var(--xm-ease),
     border-color var(--xm-dur-fast) var(--xm-ease),
     box-shadow var(--xm-dur-fast) var(--xm-ease);
 }
@@ -1146,6 +1473,7 @@ img {
 #green_channel #green_channel_wechat:hover,
 #green_channel #green_channel_share:hover {
   color: var(--xm-accent-text) !important;
+  background: var(--xm-accent-soft) !important;
   border-color: var(--xm-accent) !important;
   box-shadow: var(--xm-glow-accent) !important;
 }
@@ -1156,9 +1484,10 @@ img {
    in our favour. The generic :hover rule above is [2,1,0] and already supplies
    accent text/border/glow, so digg keeps its soft fill on hover too. */
 #green_channel #green_channel_digg {
-  background: var(--xm-accent-soft) !important;
-  color: var(--xm-accent-text) !important;
-  border-color: var(--xm-accent) !important;
+  background: var(--xm-accent-grad-deep) !important;
+  color: var(--xm-accent-contrast) !important;
+  border-color: transparent !important;
+  box-shadow: var(--xm-shadow-cta) !important;
 }
 
 /* ---------- 推荐 / 反对（#div_digg）----------
@@ -1194,14 +1523,15 @@ img {
   min-width: 0;
   min-height: 0;
   white-space: nowrap;
-  background: transparent !important;
+  background: var(--xm-surface-inset) !important;
   background-image: none !important;
-  border: var(--xm-bw) solid var(--xm-border-strong) !important;
-  border-radius: var(--xm-r-button) !important;
+  border: var(--xm-bw) solid var(--xm-border) !important;
+  border-radius: var(--xm-r-chip) !important;
   box-shadow: none !important;
   cursor: pointer;
   transition:
     color var(--xm-dur-fast) var(--xm-ease),
+    background var(--xm-dur-fast) var(--xm-ease),
     border-color var(--xm-dur-fast) var(--xm-ease),
     box-shadow var(--xm-dur-fast) var(--xm-ease);
 }
@@ -1221,12 +1551,14 @@ img {
 #div_digg .diggit:hover,
 #div_digg .buryit:hover {
   color: var(--xm-accent-text);
+  background: var(--xm-accent-soft) !important;
   border-color: var(--xm-accent) !important;
   box-shadow: var(--xm-glow-accent);
 }
 #div_digg .diggit.diggit_on {
-  background: var(--xm-accent-soft) !important;
-  border-color: var(--xm-accent) !important;
+  background: var(--xm-accent-grad-deep) !important;
+  border-color: transparent !important;
+  box-shadow: var(--xm-shadow-cta);
 }
 /* 数字：平台给 .diggnum/.burynum 配了黄/灰底色块和绝对定位，全部拍平 */
 #div_digg .diggnum,
@@ -1260,7 +1592,9 @@ img {
   text-indent: 0 !important;
 }
 #div_digg .diggit {
-  color: var(--xm-text-secondary);
+  color: var(--xm-accent-text);
+  background: var(--xm-accent-soft) !important;
+  border-color: var(--xm-accent-line) !important;
 }
 #div_digg .buryit {
   color: var(--xm-text-muted);
@@ -1268,7 +1602,7 @@ img {
 #div_digg .diggit_on,
 #div_digg .diggit_on .diggnum,
 #div_digg .diggit_on .diggword {
-  color: var(--xm-accent-text) !important;
+  color: var(--xm-accent-contrast) !important;
 }
 #div_digg .clear {
   display: none;
@@ -1276,30 +1610,46 @@ img {
 
 /* ==========================================================================
    4. 侧栏模块
-   侧栏不做卡片：一条 1px 发丝线切一节，等宽小标签管标题。
-   与正文卡片形成对比：正文有边，侧栏只有线。
+   每个模块是一张小玻璃卡片（与正文卡片同一材质、更小圆角与内边距），
+   模块标题是带极光小点的等宽小标签。
    ========================================================================== */
 #sideBarMain .newsItem,
 #sideBarMain .sidebar-block,
 #sideBarMain #blog-calendar,
 #sideBarMain #sidebar_categories {
   margin: 0;
-  padding: var(--xm-s5) 0;
-  background: none;
-  border: 0;
-  border-top: var(--xm-bw) solid var(--xm-border);
-  border-radius: 0;
-  box-shadow: none;
+  padding: var(--xm-s5) 18px;
+  background: var(--xm-card-bg);
+  border: var(--xm-bw) solid transparent;
+  border-radius: 16px;
+  box-shadow: var(--xm-shadow-card);
+  backdrop-filter: blur(var(--xm-glass-blur)) saturate(140%);
+  -webkit-backdrop-filter: blur(var(--xm-glass-blur)) saturate(140%);
 }
 
-/* 第一节（公告）不画顶线，避免和页头重复 */
-#sideBarMain > .newsItem:first-child {
-  padding-top: 0;
-  border-top: 0;
+/* #leftcontentcontainer / #blog-sidecolumn are plain wrappers; make them
+   transparent flex columns so each .sidebar-block renders as its own card. */
+#sideBarMain #leftcontentcontainer,
+#sideBarMain #blog-sidecolumn {
+  display: flex;
+  flex-direction: column;
+  gap: var(--xm-s3);
+  margin: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+#sideBarMain #leftcontentcontainer:empty,
+#sideBarMain #blog-sidecolumn:empty {
+  display: none;
 }
 
 .catListTitle,
 .newsItem .catListTitle {
+  display: flex;
+  align-items: center;
+  gap: var(--xm-s2);
   margin: 0 0 var(--xm-s3);
   padding: 0;
   border: 0;
@@ -1307,11 +1657,21 @@ img {
   font-size: 11px;
   font-weight: 500;
   line-height: 1.5;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--xm-text-muted);
 }
-.catListTitle::before,
+/* 模块标题前的极光小点 */
+.catListTitle::before {
+  content: "";
+  display: inline-block;
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--xm-accent-grad);
+  box-shadow: var(--xm-shadow-dot);
+}
 .newsItem .catListTitle::after {
   display: none;
 }
@@ -1351,8 +1711,34 @@ img {
 #sideBarMain .sidebar-news,
 #sideBarMain #profile_block {
   font-size: var(--xm-fs-small);
-  line-height: 1.7;
+  line-height: 1.95;
+  color: var(--xm-text-muted);
+}
+#sideBarMain #profile_block a {
   color: var(--xm-text-secondary);
+}
+#sideBarMain #profile_block a:hover {
+  color: var(--xm-accent-text);
+}
+#sideBarMain #p_b_follow a {
+  display: inline-flex;
+  align-items: center;
+  margin-top: var(--xm-s2);
+  padding: 5px 14px;
+  border-radius: var(--xm-r-chip);
+  background: var(--xm-accent-soft);
+  box-shadow: var(--xm-ring-accent-soft);
+  font-family: var(--xm-font-mono);
+  font-size: var(--xm-fs-caption);
+  line-height: 1.5;
+  color: var(--xm-accent-text);
+  transition:
+    color var(--xm-dur-fast) var(--xm-ease),
+    background var(--xm-dur) var(--xm-ease);
+}
+#sideBarMain #p_b_follow a:hover {
+  background: var(--xm-accent-deep);
+  color: var(--xm-accent-contrast);
 }
 
 /* 标签云 */
@@ -1368,11 +1754,25 @@ img {
 
 /* 分类/档案是嵌套结构，内外都加 padding 会凭空多出一截 */
 #sideBarMain #sidebar_categories {
-  padding: var(--xm-s5) 0;
+  padding: var(--xm-s5) 18px;
 }
 #sideBarMain #sidebar_categories > div {
   padding: 0;
   border: 0;
+}
+/* 外层 #sidebar_categories 已是玻璃卡；内嵌的 .sidebar-block（如 #sidebar_postarchive）
+   不再画第二张卡。只清 padding/border 会残留白色内高光与投影，在浅色卡面上显出一圈
+   幽灵白框，所以背景、圆角、阴影、毛玻璃也一并清空，退回纯排版容器。 */
+#sideBarMain #sidebar_categories > .sidebar-block,
+#sideBarMain .sidebar-block .sidebar-block {
+  margin: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
 }
 
 /* 空模块：平台异步渲染（sidebar-lists）会吐出只有空白的分节
@@ -1426,9 +1826,9 @@ img {
   border: 0;
 }
 #blogCalendar td {
-  padding: 2px 0;
+  padding: 3px 0;
   border: 0;
-  font-size: 11px;
+  font-size: 11.5px;
   line-height: 1.6;
   color: var(--xm-text-secondary);
   text-align: center;
@@ -1437,15 +1837,16 @@ img {
   color: var(--xm-text-muted);
 }
 #blogCalendar td.CalOtherMonthDay {
-  color: color-mix(in srgb, var(--xm-text-muted) 55%, transparent);
+  color: color-mix(in srgb, var(--xm-text-muted) 50%, transparent);
 }
 #blogCalendar td.CalToday,
 #blogCalendar td.CalTodayDay {
   color: var(--xm-accent-contrast);
   /* 同主按钮：白字必须落在 accent-deep 上，bg 用 --xm-accent 只有 1.73:1 */
-  background: var(--xm-accent-deep);
-  border-radius: var(--xm-r-button);
+  background: var(--xm-accent-grad-deep);
+  border-radius: 9px;
   font-weight: 600;
+  box-shadow: var(--xm-shadow-cta);
 }
 #blogCalendar td a {
   color: var(--xm-accent-text);
@@ -1473,13 +1874,14 @@ img {
   box-sizing: border-box;
   height: 40px;
   line-height: 1.4;
-  padding: 0 10px;
-  background: var(--xm-bg);
+  padding: 0 12px;
+  background: var(--xm-surface-inset);
   border: var(--xm-bw) solid var(--xm-border);
   border-radius: var(--xm-r-input);
   color: var(--xm-text);
   font-family: inherit;
   font-size: var(--xm-fs-small);
+  transition: border-color var(--xm-dur-fast) var(--xm-ease), box-shadow var(--xm-dur-fast) var(--xm-ease);
 }
 .div_my_zzk .input_my_zzk::placeholder {
   color: var(--xm-text-muted);
@@ -1487,6 +1889,7 @@ img {
 .div_my_zzk .input_my_zzk:focus {
   outline: none;
   border-color: var(--xm-accent);
+  box-shadow: 0 0 0 3px var(--xm-accent-soft);
 }
 .div_my_zzk #btnZzk,
 .div_my_zzk .btn_my_zzk,
@@ -1498,20 +1901,23 @@ img {
   box-sizing: border-box;
   height: 40px;
   line-height: 1;
-  padding: 0 14px;
-  background: var(--xm-surface-hover);
-  border: var(--xm-bw) solid var(--xm-border);
+  padding: 0 16px;
+  background: var(--xm-accent-grad-deep);
+  border: var(--xm-bw) solid transparent;
   border-radius: var(--xm-r-input);
-  color: var(--xm-text-secondary);
+  box-shadow: var(--xm-shadow-cta);
+  color: var(--xm-accent-contrast);
   font-family: inherit;
   font-size: var(--xm-fs-small);
+  font-weight: 500;
   cursor: pointer;
-  transition: color var(--xm-dur-fast) var(--xm-ease), border-color var(--xm-dur-fast) var(--xm-ease);
+  transition: filter var(--xm-dur-fast) var(--xm-ease), box-shadow var(--xm-dur-fast) var(--xm-ease);
 }
 .div_my_zzk #btnZzk:hover,
 .div_my_zzk input[type="button"]:hover {
-  color: var(--xm-text);
-  border-color: var(--xm-border-strong);
+  color: var(--xm-accent-contrast);
+  filter: brightness(1.08);
+  box-shadow: var(--xm-shadow-cta);
 }
 
 /* ---------- 互动条 + 作者卡 ----------
@@ -1542,6 +1948,10 @@ img {
   flex-wrap: wrap;
   align-items: center;
   gap: var(--xm-s2);
+  /* 平台给 #green_channel 锁了 width:350px，四颗按钮的 max-content 约 356px，
+     第四颗「微信分享」必被单独挤到第二行。放开宽度，让按钮按可用空间自然排布。 */
+  width: auto !important;
+  max-width: 100%;
 }
 #blog_post_info #green_channel a {
   margin: 0;
@@ -1558,13 +1968,18 @@ img {
   /* 平台是 float:left + width:280px，必须连宽高一起重置 */
   float: none !important;
   width: auto !important;
+  /* 平台把它留在 content-box：880px 内容 + 32px 内边距 + 2px 描边 = 914px，
+     整张作者卡会探出正文栏 34px。 */
+  box-sizing: border-box;
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: var(--xm-s3) var(--xm-s5);
   margin: var(--xm-s5) 0 0 !important;
-  padding-top: var(--xm-s4);
-  border-top: var(--xm-bw) solid var(--xm-border);
+  padding: var(--xm-s4);
+  background: var(--xm-surface-inset);
+  border: var(--xm-bw) solid var(--xm-border);
+  border-radius: var(--xm-r-code);
   color: var(--xm-text-secondary);
   font-size: var(--xm-fs-small);
 }
@@ -1588,8 +2003,9 @@ img {
   padding: 0 !important;
   margin: 0 !important;
   aspect-ratio: 1 / 1;
-  border: var(--xm-bw) solid var(--xm-border);
+  border: var(--xm-bw) solid transparent;
   border-radius: 50% !important;
+  box-shadow: var(--xm-avatar-ring);
   object-fit: cover;
   vertical-align: middle;
 }
@@ -1633,16 +2049,18 @@ img {
 #author_profile_follow a {
   display: inline-flex;
   align-items: center;
-  padding: var(--xm-s1) var(--xm-s3);
-  border: var(--xm-bw) solid var(--xm-border);
-  border-radius: var(--xm-r-button);
+  padding: 5px 14px;
+  border: var(--xm-bw) solid var(--xm-accent-line);
+  border-radius: var(--xm-r-chip);
+  background: var(--xm-accent-soft);
+  font-family: var(--xm-font-mono);
   font-size: var(--xm-fs-caption);
-  color: var(--xm-text-secondary);
-  transition: color var(--xm-dur-fast) var(--xm-ease), border-color var(--xm-dur-fast) var(--xm-ease);
+  color: var(--xm-accent-text);
+  transition: color var(--xm-dur-fast) var(--xm-ease), background var(--xm-dur) var(--xm-ease);
 }
 #author_profile_follow a:hover {
-  color: var(--xm-text);
-  border-color: var(--xm-border-strong);
+  background: var(--xm-accent-deep);
+  color: var(--xm-accent-contrast);
 }
 
 /* ---------- 下一篇 / 上一篇 ---------- */
@@ -1677,19 +2095,20 @@ button.xm-primary {
   align-items: center;
   justify-content: center;
   gap: var(--xm-s2);
-  padding: var(--xm-s2) var(--xm-s4);
+  padding: 9px 22px;
   border: 0;
-  border-radius: var(--xm-r-button);
-  /* 实心主按钮必须用 accent-deep：accent（浅阶）上压白字只有 1.73:1，
-     accent-deep 上是 4.70:1（浅色套 6.38:1）。详见 docs/visual-spec.md §5。 */
-  background: var(--xm-accent-deep);
+  border-radius: var(--xm-r-chip);
+  /* 实心主按钮必须用 accent-deep 起阶：accent（浅阶）上压白字只有 2.76:1，
+     deep 阶上是 5.67:1（浅色套 6.34:1）。详见 docs/visual-spec.md §5。 */
+  background: var(--xm-accent-grad-deep);
+  box-shadow: var(--xm-shadow-cta-lg);
   color: var(--xm-accent-contrast);
   font-family: var(--xm-font-mono);
   font-size: var(--xm-fs-small);
   font-weight: 500;
   line-height: var(--xm-lh-small);
   cursor: pointer;
-  transition: filter var(--xm-dur-fast) var(--xm-ease);
+  transition: filter var(--xm-dur-fast) var(--xm-ease), box-shadow var(--xm-dur) var(--xm-ease);
 }
 .xm-btn:hover,
 .comment_btn:hover,
@@ -1704,12 +2123,14 @@ input[type="submit"]:active {
 }
 
 .xm-btn--ghost {
-  background: transparent;
-  border: var(--xm-bw) solid var(--xm-border-strong);
+  background: var(--xm-surface-inset);
+  border: var(--xm-bw) solid var(--xm-border);
+  box-shadow: none;
   color: var(--xm-text-secondary);
 }
 .xm-btn--ghost:hover {
   color: var(--xm-accent-text);
+  background: var(--xm-accent-soft);
   border-color: var(--xm-accent);
   filter: none;
   box-shadow: var(--xm-glow-accent);
@@ -1718,20 +2139,23 @@ input[type="submit"]:active {
 .xm-chip {
   display: inline-flex;
   align-items: center;
-  padding: var(--xm-s1) var(--xm-s3);
+  padding: 4px 12px;
   border: var(--xm-bw) solid var(--xm-border);
   border-radius: var(--xm-r-chip);
-  background: var(--xm-surface-hover);
+  background: var(--xm-surface-inset);
   font-family: var(--xm-font-mono);
   font-size: var(--xm-fs-caption);
+  letter-spacing: 0.03em;
   color: var(--xm-text-secondary);
   transition:
     color var(--xm-dur-fast) var(--xm-ease),
     border-color var(--xm-dur-fast) var(--xm-ease),
+    background var(--xm-dur-fast) var(--xm-ease),
     box-shadow var(--xm-dur-fast) var(--xm-ease);
 }
 .xm-chip:hover {
   color: var(--xm-accent-text);
+  background: var(--xm-accent-soft);
   border-color: var(--xm-accent);
   box-shadow: var(--xm-glow-accent);
 }
@@ -1742,11 +2166,14 @@ input[type="submit"]:active {
    ========================================================================== */
 .feedbackItem,
 .feedbackListSubtitle + .feedbackItem {
-  margin: 0 0 var(--xm-s4);
+  margin: 0 0 var(--xm-s3);
   padding: var(--xm-s5) var(--xm-s6);
-  background: var(--xm-surface);
-  border: var(--xm-bw) solid var(--xm-border);
+  background: var(--xm-card-bg);
+  border: var(--xm-bw) solid transparent;
   border-radius: var(--xm-r-card);
+  box-shadow: var(--xm-shadow-card);
+  backdrop-filter: blur(var(--xm-glass-blur)) saturate(140%);
+  -webkit-backdrop-filter: blur(var(--xm-glass-blur)) saturate(140%);
   font-size: var(--xm-fs-small);
 }
 
@@ -1771,10 +2198,12 @@ input[type="submit"]:active {
 
 #comment_form_container {
   padding: var(--xm-s5) var(--xm-s6);
-  background: var(--xm-surface);
-  border: var(--xm-bw) solid var(--xm-border);
+  background: var(--xm-card-bg);
+  border: var(--xm-bw) solid transparent;
   border-radius: var(--xm-r-card);
   box-shadow: var(--xm-shadow-card);
+  backdrop-filter: blur(var(--xm-glass-blur)) saturate(140%);
+  -webkit-backdrop-filter: blur(var(--xm-glass-blur)) saturate(140%);
   /* 「[Ctrl+Enter快捷键提交]」是服务端渲染的裸文本节点，CSS 无法直接命中，
      只能靠容器继承把它的字体收敛到主题语言。 */
   font-family: var(--xm-font-mono);
@@ -1828,10 +2257,11 @@ input[type="submit"]:active {
 #under_post_card1:not(:empty),
 #under_post_card2:not(:empty) {
   margin: var(--xm-s4) 0;
-  padding: var(--xm-s4) var(--xm-s5);
-  background: var(--xm-surface);
-  border: var(--xm-bw) solid var(--xm-border);
+  padding: var(--xm-s5) var(--xm-s6);
+  background: var(--xm-card-bg);
+  border: var(--xm-bw) solid transparent;
   border-radius: var(--xm-r-card);
+  box-shadow: var(--xm-shadow-card);
   font-family: var(--xm-font-mono);
   font-size: var(--xm-fs-caption);
   line-height: var(--xm-lh-small);
@@ -1968,15 +2398,25 @@ input[type="password"],
 textarea,
 select {
   padding: var(--xm-s2) var(--xm-s3);
-  background: var(--xm-surface);
-  border: var(--xm-bw) solid var(--xm-border-strong);
+  background: var(--xm-surface-inset);
+  border: var(--xm-bw) solid var(--xm-border);
   border-radius: var(--xm-r-input);
   color: var(--xm-text);
   font-family: inherit;
   font-size: var(--xm-fs-small);
   transition:
     border-color var(--xm-dur-fast) var(--xm-ease),
-    box-shadow var(--xm-dur-fast) var(--xm-ease);
+    box-shadow var(--xm-dur-fast) var(--xm-ease),
+    background var(--xm-dur-fast) var(--xm-ease);
+}
+input[type="text"]:focus,
+input[type="email"]:focus,
+input[type="url"]:focus,
+input[type="password"]:focus,
+textarea:focus,
+select:focus {
+  background: var(--xm-surface-inset);
+  box-shadow: 0 0 0 3px var(--xm-accent-soft);
 }
 textarea {
   width: 100%;
@@ -2006,20 +2446,23 @@ select:focus {
 
 #nav_next_page a {
   display: inline-block;
-  padding: var(--xm-s2) var(--xm-s5);
-  border: var(--xm-bw) solid var(--xm-border-strong);
-  border-radius: var(--xm-r-button);
-  background: var(--xm-surface);
+  padding: 9px 24px;
+  border: var(--xm-bw) solid var(--xm-border);
+  border-radius: var(--xm-r-chip);
+  background: var(--xm-card-bg);
+  box-shadow: var(--xm-shadow-card);
   font-family: var(--xm-font-mono);
   font-size: var(--xm-fs-small);
   color: var(--xm-text-secondary);
   transition:
     color var(--xm-dur-fast) var(--xm-ease),
+    background var(--xm-dur-fast) var(--xm-ease),
     border-color var(--xm-dur-fast) var(--xm-ease),
     box-shadow var(--xm-dur-fast) var(--xm-ease);
 }
 #nav_next_page a:hover {
   color: var(--xm-accent-text);
+  background: var(--xm-accent-soft);
   border-color: var(--xm-accent);
   box-shadow: var(--xm-glow-accent);
 }
@@ -2033,8 +2476,10 @@ select:focus {
   left: 0;
   z-index: var(--xm-z-toast);
   width: 0%;
-  height: 1px;
-  background: var(--xm-accent);
+  height: 2px;
+  border-radius: 0 2px 2px 0;
+  background: var(--xm-accent-grad);
+  box-shadow: var(--xm-shadow-progress);
   transition: width 80ms linear;
 }
 
@@ -2055,9 +2500,12 @@ select:focus {
   align-items: center;
   justify-content: center;
   padding: 0;
-  border: var(--xm-bw) solid var(--xm-border);
-  border-radius: var(--xm-r-button);
-  background: var(--xm-bg-elevated);
+  border: var(--xm-bw) solid transparent;
+  border-radius: var(--xm-r-chip);
+  background: var(--xm-card-bg);
+  box-shadow: var(--xm-shadow-card);
+  backdrop-filter: blur(16px) saturate(150%);
+  -webkit-backdrop-filter: blur(16px) saturate(150%);
   color: var(--xm-text-secondary);
   cursor: pointer;
   opacity: 0;
@@ -2067,7 +2515,7 @@ select:focus {
     opacity var(--xm-dur) var(--xm-ease),
     transform var(--xm-dur) var(--xm-ease),
     color var(--xm-dur-fast) var(--xm-ease),
-    border-color var(--xm-dur-fast) var(--xm-ease),
+    background var(--xm-dur) var(--xm-ease),
     box-shadow var(--xm-dur-fast) var(--xm-ease);
 }
 .xm-fab__btn.is-visible {
@@ -2076,8 +2524,9 @@ select:focus {
   pointer-events: auto;
 }
 .xm-fab__btn:hover {
-  color: var(--xm-text);
-  border-color: var(--xm-border-strong);
+  color: var(--xm-accent-text);
+  background: var(--xm-card-bg-hover);
+  box-shadow: var(--xm-glow-accent);
 }
 
 .xm-copy {
@@ -2168,10 +2617,12 @@ select:focus {
   width: 272px;
   max-width: calc(100vw - var(--xm-s5) - 42px - var(--xm-s3) - var(--xm-s4));
   padding: var(--xm-s4);
-  background: var(--xm-bg-elevated);
-  border: var(--xm-bw) solid var(--xm-border-strong);
-  border-radius: var(--xm-r-card);
+  background: var(--xm-card-bg);
+  border: var(--xm-bw) solid transparent;
+  border-radius: 16px;
   box-shadow: var(--xm-shadow-popover);
+  backdrop-filter: blur(24px) saturate(150%);
+  -webkit-backdrop-filter: blur(24px) saturate(150%);
   color: var(--xm-text);
 }
 /* [hidden] 必须显式压过 .xm-toc 的 display:flex，收起时真正移出 Tab 序列 */
@@ -2384,8 +2835,8 @@ select:focus {
 .catListTitle {
   padding-left: 0;
 }
-.entrylistTitle::before,
-.catListTitle::before {
+/* Archive group titles stay plain text; sidebar module titles keep their aurora dot. */
+.entrylistTitle::before {
   display: none;
 }
 
@@ -2409,16 +2860,18 @@ select:focus {
 #EntryTag a {
   display: inline-flex;
   align-items: center;
-  padding: var(--xm-s1) var(--xm-s3);
+  padding: 4px 12px;
   border: var(--xm-bw) solid var(--xm-border);
   border-radius: var(--xm-r-chip);
-  background: var(--xm-surface-hover);
+  background: var(--xm-surface-inset);
   font-family: var(--xm-font-mono);
   font-size: var(--xm-fs-caption);
+  letter-spacing: 0.03em;
   color: var(--xm-text-secondary);
   text-decoration: none;
   transition:
     color var(--xm-dur-fast) var(--xm-ease),
+    background var(--xm-dur-fast) var(--xm-ease),
     border-color var(--xm-dur-fast) var(--xm-ease),
     box-shadow var(--xm-dur-fast) var(--xm-ease);
 }
@@ -2428,6 +2881,7 @@ select:focus {
 #MyTag1_dtTagList a:hover,
 #EntryTag a:hover {
   color: var(--xm-accent-text);
+  background: var(--xm-accent-soft);
   border-color: var(--xm-accent);
   box-shadow: var(--xm-glow-accent);
 }
@@ -2527,9 +2981,38 @@ select:focus {
   #topics,
   #cnblogs_post_body {
     padding: var(--xm-s6) var(--xm-s4);
+    border-radius: var(--xm-r-card);
   }
   .day {
-    padding: var(--xm-s4);
+    padding: var(--xm-s5) var(--xm-s4);
+  }
+  #mainContent .forFlow > .day:first-of-type {
+    padding: var(--xm-s6) var(--xm-s4) var(--xm-s5);
+    border-radius: 20px;
+  }
+  #mainContent .forFlow > .day:first-of-type::before {
+    left: var(--xm-s4);
+    right: var(--xm-s4);
+  }
+  #mainContent .forFlow > .day:first-of-type .postTitle {
+    font-size: 24px;
+  }
+  /* 互动条：窄屏 4 颗动作按钮自然流会折成 3+1，「微信分享」孤零零掉到第二行。
+     改成等宽 2×2，推荐/反对独占下一行右对齐。 */
+  #blog_post_info #green_channel {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100% !important;
+  }
+  #green_channel #green_channel_digg,
+  #green_channel #green_channel_follow,
+  #green_channel #green_channel_favorite,
+  #green_channel #green_channel_wechat {
+    justify-content: center;
+  }
+  #blog_post_info #div_digg {
+    flex: 1 0 100%;
+    margin-top: var(--xm-s2) !important;
   }
 }
 
@@ -2537,6 +3020,17 @@ select:focus {
    16. Phase 3 · reduced-motion 局部终态兜底（不改上面 728–737 全局规则）
    ========================================================================== */
 @media (prefers-reduced-motion: reduce) {
+  .day,
+  .day:hover,
+  #mainContent .forFlow > .day:first-of-type:hover {
+    transform: none;
+  }
+  .xm-btn:active,
+  .comment_btn:active,
+  input[type="submit"]:active,
+  .xm-fab__btn.is-visible:active {
+    transform: none;
+  }
   .xm-fab__btn.is-visible {
     opacity: 1;
     transform: none;
@@ -2689,17 +3183,41 @@ body.xm-lb-open {
   overflow: hidden;
 }
 
-/* 阅读时长 */
+/* 阅读时长：文章页是一枚浅底胶囊，列表卡片里退成纯文字接在日期后 */
 .xm-readmeta {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
   margin: 0 0 var(--xm-s5);
+  padding: 4px 12px;
+  border-radius: var(--xm-r-chip);
+  background: var(--xm-accent-soft);
+  box-shadow: var(--xm-ring-accent-soft);
   font-family: var(--xm-font-mono);
   font-size: var(--xm-fs-caption);
-  letter-spacing: 0.04em;
-  color: var(--xm-text-muted);
+  letter-spacing: 0.05em;
+  line-height: 1.5;
+  color: var(--xm-accent-text);
+}
+.xm-readmeta::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--xm-accent-grad);
 }
 /* 列表卡片：跟在日期后面，不占一整行 */
 .xm-readmeta--inline {
+  display: inline;
   margin: 0;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
   font-size: inherit;
   letter-spacing: 0.04em;
+  color: inherit;
+}
+.xm-readmeta--inline::before {
+  display: none;
 }

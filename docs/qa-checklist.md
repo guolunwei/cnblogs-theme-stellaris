@@ -1,9 +1,11 @@
 # 星轨 Stellaris · 验收断言清单
 
-> 本文是第二批代码改动与 `tests/` 用例的唯一断言源，由体验设计侧产出、主理人汇编落盘。
-> 目的：把「证据充分度」从代码级判断提升到可复跑的结构化验证。
+> 本文是 `tests/` 回归用例与人工验收的断言依据，把「看起来正常」转换为可复跑的结构化验证。
 > 约定：`q(s)` = `document.querySelector`，`cs(e,p)` = `getComputedStyle(e)[p]`，`n(s)` = 匹配数量。
-> 每条断言必须可判定为 yes / no，不接受「看起来正常」这类主观结论。
+> 每条断言必须可判定为 yes / no。
+
+相关文档：[visual-spec.md](visual-spec.md)（视觉规范）、[components.md](components.md)（组件契约）、
+[tests/README.md](../tests/README.md)（回归套件）。
 
 ## 1. 环境矩阵
 

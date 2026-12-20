@@ -1,6 +1,6 @@
 /* ==========================================================================
    星轨 Stellaris · 基础层
-   画布、排版、选中、滚动条、链接、入场
+   深空画布、极光氛围、星点、排版、选中、滚动条、链接、入场
    ========================================================================== */
 
 html {
@@ -25,20 +25,42 @@ body {
   overflow-x: hidden;
 }
 
-/* ---------- 单一顶部光晕：不做纹理、不做网点，画布保持干净 ----------
-   Linear 式做法是把注意力交给排版，背景只留一层极淡的靛蓝，越往下越干净。 */
+/* ---------- 极光氛围：三层径向光晕，固定在视口 ----------
+   左上紫、右上青、底部靛；卡片是半透明玻璃，光晕会从卡片下方透出来。 */
 body::before {
   content: "";
   position: fixed;
-  inset: 0 0 auto 0;
-  height: 460px;
+  inset: 0;
   z-index: var(--xm-z-base);
   pointer-events: none;
-  background: radial-gradient(
-    58% 100% at 50% -18%,
-    var(--xm-glow-color) 0%,
-    transparent 72%
-  );
+  background:
+    radial-gradient(58% 44% at 10% -8%, var(--xm-aurora-1) 0%, transparent 68%),
+    radial-gradient(50% 40% at 92% -10%, var(--xm-aurora-2) 0%, transparent 70%),
+    radial-gradient(72% 46% at 50% 112%, var(--xm-aurora-3) 0%, transparent 72%);
+}
+
+/* ---------- 星点：顶部稀疏散落的星尘，向下渐隐 ---------- */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: var(--xm-z-base);
+  pointer-events: none;
+  background-image:
+    radial-gradient(1.4px 1.4px at 18% 14%, var(--xm-star) 50%, transparent 51%),
+    radial-gradient(1px 1px at 31% 26%, var(--xm-star) 50%, transparent 51%),
+    radial-gradient(1.6px 1.6px at 46% 9%, var(--xm-star) 50%, transparent 51%),
+    radial-gradient(1px 1px at 58% 22%, var(--xm-star) 50%, transparent 51%),
+    radial-gradient(1.2px 1.2px at 71% 13%, var(--xm-star) 50%, transparent 51%),
+    radial-gradient(1px 1px at 83% 28%, var(--xm-star) 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 91% 8%, var(--xm-star) 50%, transparent 51%),
+    radial-gradient(1px 1px at 8% 34%, var(--xm-star) 50%, transparent 51%),
+    radial-gradient(1px 1px at 64% 40%, var(--xm-star) 50%, transparent 51%),
+    radial-gradient(1.3px 1.3px at 38% 44%, var(--xm-star) 50%, transparent 51%);
+  background-repeat: no-repeat;
+  opacity: 0.75;
+  -webkit-mask-image: linear-gradient(180deg, black 0%, color-mix(in srgb, black 55%, transparent) 46%, transparent 78%);
+  mask-image: linear-gradient(180deg, black 0%, color-mix(in srgb, black 55%, transparent) 46%, transparent 78%);
 }
 
 /* ---------- 选中 ---------- */
@@ -100,10 +122,13 @@ img {
   height: auto;
 }
 
-/* ---------- 入场：页头轻落 ---------- */
+/* ---------- 入场：页头轻落 + 主体淡入 ---------- */
 @media (prefers-reduced-motion: no-preference) {
   #header {
     animation: xm-rise var(--xm-dur-slow) var(--xm-ease) both;
+  }
+  #main {
+    animation: xm-fade var(--xm-dur-slow) var(--xm-ease) both;
   }
 }
 
@@ -115,6 +140,15 @@ img {
   to {
     opacity: 1;
     transform: none;
+  }
+}
+
+@keyframes xm-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
   }
 }
 

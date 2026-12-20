@@ -82,7 +82,7 @@ const js = JS_ORDER.map((f) => {
    lives in this template constant so every rebuild keeps it. Brand-level color
    changes must be synced in three places: the SVG file, this URI, og-cover.
    Mark = orbit ring + centre node, single indigo family, no star burst. */
-const spinner = `<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cellipse cx='12' cy='12' rx='10' ry='4.6' transform='rotate(-32 12 12)' fill='none' stroke='%235E6AD2' stroke-width='1.7'/%3E%3Ccircle cx='12' cy='12' r='2.6' fill='%238B93FF'/%3E%3C/svg%3E">
+const spinner = `<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cellipse cx='12' cy='12' rx='10' ry='4.6' transform='rotate(-32 12 12)' fill='none' stroke='%236159DD' stroke-width='1.7'/%3E%3Ccircle cx='12' cy='12' r='2.6' fill='%23B9BAFF'/%3E%3C/svg%3E">
 <div id="loading">
     <div class="spinner-box">
         <div class="blue-orbit leo"></div>
@@ -106,7 +106,7 @@ const CONFIG_BLOCK = `<!-- ===== 星轨 Stellaris · 配置（改这里就能调
 <script>
 window.XM = {
   theme: "auto",   // "auto" 跟随系统 | "dark" 常驻深色 | "light" 常驻浅色
-  accent: null,    // 例："#FF7A59"，留 null 用默认冷蓝
+  accent: null,    // 例："#FF7A59"，留 null 用默认靛紫（深色 #8f90ff / 浅色 #5a55d6）
   logo: null,      // 例："https://.../avatar.png"，留 null 用平台默认（占位图隐藏）
   analyticsId: null,   // Baidu Tongji ID; null disables the request entirely
   cursorEffects: "https://blog-static.cnblogs.com/files/home/cursor-effects.js", // null disables; replace with your own URL

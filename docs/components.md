@@ -23,7 +23,7 @@
   （`opacity:1; transform:none; transition:none`），**不改** §10 全局
   `prefers-reduced-motion` 规则，避免把整站动效一刀切。
 - 动效只用 `--xm-dur-* / --xm-ease`；圆角 / 间距 / 字级只用现有 token；`z-index` 只用 `--xm-z-*`。
-  允许过渡的属性只有 `color / background-color / border-color / opacity`。
+  过渡只允许颜色 / 透明度与卡片级 `transform / box-shadow`（玻璃卡 hover 抬升 2px、按钮投影加深）；其余属性不做补间。
 
 ## 1. Token layer（L1）
 
@@ -78,7 +78,7 @@
 2. `.xm-fab` 子节点顺序固定 **目录 → 主题 → 回顶**；目录按钮仅在有标题且 `features.toc` 开启时存在。
 3. `pre` 内 `.xm-code-ln` 与原生 `table.hljs-ln` **互斥**：有原生行号表时禁止 flex、隐藏自实现 gutter。
 4. 隐藏态一律 `hidden` 属性 + `[hidden]{display:none}`。
-5. `#loading` 与 `keep.css` 不参与组合契约（整块冻结）。
+5. `#loading` 与 `keep.css` 不参与组合契约（节点与动画结构冻结；仅 loading 配色经 `--xm-loader-*` 接主题令牌）。
 
 ### 3.3 配置开关（`window.XM.features.*`）
 
@@ -91,28 +91,28 @@
 
 | # | 组件 | DOM | 状态 | 变体 | 无障碍 | 依赖 token |
 |---|---|---|---|---|---|---|
-| 1 | 文章卡 `.day` | 平台 `.day` + `.dayTitle/.postTitle/.postCon/.postDesc`；注入 `.xm-more` 承载「阅读全文」 | `:hover` **只**改 `border-color`（`color-mix` 20% 文字色）；无位移、无扫光、无投影 | 无（平台容器） | 语义由平台提供；`.xm-more` 是真实链接，不吞原 `readmore` 的 href | `--xm-surface/-border/-r-card/-s5/-s6` |
-| 2 | 正文 `#cnblogs_post_body` | 平台容器 + 注入 `.xm-readmeta`、landmark 锚点；`#topics` 内层拍平 | 链接 `:hover` 换色，无下划线扫入 | 无 | 标题 `scroll-margin-top`；skip link 目标 `#xm-main`（`tabindex=-1`, `role=main`） | 字体 / 字级 / 行高 / 间距 / 全表色值 |
+| 1 | 文章卡 `.day`（首篇为 Hero） | 平台 `.day` + `.dayTitle/.postTitle/.postCon/.postDesc`；注入 `.xm-more` 承载「阅读全文」 | 玻璃卡：`--xm-card-bg` 三层背景 + `backdrop-filter` + `--xm-shadow-card`；`:hover` 换 `--xm-card-bg-hover`、`translateY(-2px)`、`--xm-shadow-card-hover`。首篇（`.forFlow > .day:first-of-type`）升格 Hero：右上极光叠层、顶部 1px `--xm-hero-line`、`.dayTitle::before` 生成「最新」实心徽标、摘要 3 行、`.xm-more` 实心渐变按钮 | 无（平台容器） | 语义由平台提供；`.xm-more` 是真实链接，不吞原 `readmore` 的 href | `--xm-card-bg(-hover)/-shadow-card(-hover)/-glass-blur/-hero-line/-accent-grad-deep/-accent-soft/-r-card/-s3–s8` |
+| 2 | 正文 `#cnblogs_post_body` | 平台容器 + 注入 `.xm-readmeta`、landmark 锚点；`#topics` 内层拍平（含阴影/毛玻璃） | `#topics / #cnblogs_post_body` 为单层玻璃大卡（`--xm-card-bg` + `--xm-shadow-card`，内边距 `--xm-s10 48px 40px`）；**浅色阅读态**（自动浅色与 `html[data-theme="light"]`）`#topics` 去掉底板/描边/柔影/毛玻璃与左右内边距，正文落在画布上（深色仍玻璃卡）；文章标题下 68×3 极光短线；链接 `:hover` 换色 | 无 | 标题 `scroll-margin-top`；skip link 目标 `#xm-main`（`tabindex=-1`, `role=main`） | 字体 / 字级 / 行高 / 间距 / 全表色值 |
 | 3 | 代码块 `pre + .xm-copy + .xm-code-ln` | 平台 `pre`；注入 `<button class=xm-copy>` 与行号槽；mac 三点走平台 `--mac-style-color-*` | `.is-done`；`:hover`/`:focus-within`/触屏常显显现按钮 | 无 | 按钮固定 `aria-label="复制代码"`；播报走唯一 `#xm-copy-status`；行号槽 `aria-hidden=true` + `user-select:none` 且不进复制文本 | `--xm-code-block-bg/fg`、`--xm-code-copy-*`、`--xm-code-dot-1/2/3`、`--xm-code-ln-fg` |
-| 4 | 引用 `blockquote` | 平台 `blockquote` + `::before` 2px 竖线 | 无（静态：竖线 `--xm-border-strong` + 极浅底，**不做 hover 动效**） | 无 | 纯排版，无交互 | `--xm-border-strong/-surface/-text-secondary/-s3` |
+| 4 | 引用 `blockquote` | 平台 `blockquote` 圆角面板 + `::before` 3px 极光竖条 | 无（静态：`--xm-surface-inset` 底 + `--xm-accent-grad` 竖条，**不做 hover 动效**） | 无 | 纯排版，无交互 | `--xm-accent-grad/-surface-inset/-text-secondary/-r-code/-s4/-s5` |
 | 5 | 表格 `table` | 平台 `table` + 注入 `.xm-table-wrap`（横向滚动壳） | `tbody tr:hover`（`:not(.hljs-ln)`） | 无 | 语义表格由平台提供；`≤640px` `min-width:460px` 走壳内滚动 | `--xm-surface-hover/-border/-fs-small/-r-code` |
 | 6 | TOC `.xm-toc` | 注入节点：面板 / 头部 / 可滚动 body / 列表 | `[hidden]` 折叠；`[aria-current=location]` 唯一高亮；`.is-active`；按钮 `[aria-expanded]` | 无 | `role=region` + `aria-label`；`[hidden]` 真隐藏移出 Tab 序列；`updateSpy()` 在 `!tocOpen` return（产品决策，保留） | `--xm-bg-elevated/-border-strong/-r-card/-shadow-popover/-accent-soft/-fs-*` |
-| 7 | FAB `.xm-fab__btn` | 注入 `<button>` ×3（目录 / 主题 / 回顶） | `.is-visible`；`[hidden]`；`:hover` 只换描边色 | 无 | 隐藏态移出 Tab 序列；`title`/`aria-label` 齐全 | `--xm-bg-elevated/-border-strong/-r-button/-z-fab/-dur-*` |
+| 7 | FAB `.xm-fab__btn` | 注入 `<button>` ×3（目录 / 主题 / 回顶） | 42px 圆形玻璃按钮（`--xm-card-bg` + 16px 模糊）；`.is-visible` 淡入 + 位移归零；`[hidden]`；`:hover` 换 `--xm-accent-text` 并加 `--xm-glow-accent` | 无 | 隐藏态移出 Tab 序列；`title`/`aria-label` 齐全 | `--xm-card-bg(-hover)/-shadow-card/-glow-accent/-r-chip/-z-fab/-dur-*` |
 | 8 | 主题切换 `.xm-fab__btn--theme` | 注入按钮；`aria-describedby` 指向 `#xm-theme-desc`；独立 live 节点 | `dataset.mode`（`auto/dark/light`）；无 `aria-pressed`/`role=switch` | 图标按 mode（非 effectiveMode）取 | 动态 accessible name 描述「点下去会变成什么」；auto 态不加小圆点 | `--xm-accent/-text-secondary/-dur-*` |
 | 9 | 灯箱 `.xm-lightbox` | **原生 `<dialog>`** + `showModal()`；内含可见关闭按钮与 `<img>` | `[open]` 配对显示；`close` 事件统一清理并回焦 `lastTrigger` | 无 showModal 时降级并显式 `aria-modal="false"` | `:modal` 焦点陷阱；裸图 `tabindex=0`/`role=button`/`aria-label`；只处理未被 `<a>` 包裹的图，绝不 `preventDefault` 吞链接 | `--xm-lightbox-scrim/-border-strong/-shadow-popover/-z-toast/-s8` |
 | 10 | 阅读时长 `.xm-readmeta` | 注入 `<div>`；列表页则就地追加进 `.dayTitle`（`.xm-readmeta--inline`） | 无 | 无 | `aria-hidden="true"`（估算值不播报） | `--xm-font-mono/-fs-caption/-text-muted` |
-| 11 | 导航 `#navList a.menu` | 平台 `a.menu`，无伪元素装饰 | `.is-current`（JS 按路径匹配） | 无 | 当前项用 `color-mix(text 8%)` 淡底 + `--xm-r-chip` 圆角；**无下划线、无 2px 轨道段** | `--xm-text/-r-chip/-s2/-dur-*` |
-| 12 | 侧栏模块 `.newsItem` | 平台 `.newsItem` + `.catListTitle`；模块间 `border-top` 发丝线，首块去线，`gap:0` | `li a:hover` 换色 | 无 | 纯排版；`.catListTitle` 等宽 11px / `0.08em` / `uppercase` / muted，**无左轨、无星点**；空模块由 `.xm-empty` 隐藏 | `--xm-border/-text-muted/-font-mono/-fs-caption` |
-| 13 | 标签云 `.catListTag a` / `.xm-chip` | 平台 `a`；等权 chip | `:hover` 换描边/底色 | 无（**不做权重分级、不用 `:nth-child` 伪造热门**） | 可聚焦链接，语义由平台提供 | `--xm-border-strong/-surface-hover/-r-chip/-fs-caption` |
-| 14 | 归档 `.entrylist*` | 平台两套结构并列：月归档 `.entrylistItem` / 日归档·首页 `.day > .postTitle` | `:hover` 面（月归档） | 无 | 不卡片套卡片、不加阴影；标题无装饰节点；`entrylistItemPostDesc` 与首页 `.postDesc` 同字阶 | `--xm-surface-hover/-border/-r-button/-text-muted/-fs-caption` |
-| 15 | 按钮 / 表单 / 评论 / 分页 | 平台 `button, input, textarea, .feedbackItem, #comment_form_container, #nav_next_page a` | `:hover/:focus-visible/:active` | 无 | 统一 `:focus-visible` 焦点环；表单 `:focus` 换边框色，**不加光晕** | `--xm-border-strong/-r-*/-fs-small/-accent-text` |
-| 16 | 进度条 / sr-only / 页头品牌装饰 | `.xm-progress`（注入）、`.xm-sr-only`（注入）、`#blogTitle::before/::after` 纯 CSS 靛蓝弧线 + 端点 | 进度条宽度随滚动；装饰静态、无动效 | 无 | 进度条 `aria-hidden=true`；sr-only 用于 live 播报；装饰不参与 reduced-motion | `--xm-accent/-border/-z-toast/-dur-slow` |
+| 11 | 导航 `#navList a.menu` | 平台 `a.menu`，无伪元素装饰 | `.is-current`（JS 按路径匹配） | 无 | 导航项为胶囊（`padding: 7px 13px`，`--xm-r-chip`）；当前项用 `--xm-accent-soft` 浅紫底 + `--xm-accent-text` + `--xm-ring-accent-soft` 内描边；**无下划线、无轨道段** | `--xm-text(-muted)/-surface-inset/-accent-soft/-accent-text/-ring-accent-soft/-r-chip/-dur-*` |
+| 12 | 侧栏模块 `.newsItem` | 平台 `.newsItem` + `.catListTitle`；每个模块独立小玻璃卡（`.newsItem / .sidebar-block / #blog-calendar / #sidebar_categories`）；外层 `#leftcontentcontainer / #blog-sidecolumn` 透明 flex 列，`gap: --xm-s3`；`#sidebar_categories` 内嵌的 `.sidebar-block`（如 `#sidebar_postarchive`）拍平为纯排版容器（无背景/边框/圆角/阴影/毛玻璃） | `li a:hover` 换色 | 无 | 纯排版；`.catListTitle` 等宽 11px / `0.1em` / `uppercase` / muted，`::before` 6px 极光圆点 + `--xm-shadow-dot`；空模块由 `.xm-empty` 隐藏 | `--xm-card-bg/-shadow-card/-glass-blur/-accent-grad/-shadow-dot/-r-card/-fs-caption/-s3/-s5` |
+| 13 | 标签云 `.catListTag a` / `.xm-chip` | 平台 `a`；等权玻璃胶囊（`--xm-surface-inset` + `--xm-border`） | `:hover` 换 `--xm-accent-text` / `--xm-accent-soft`，描边 `--xm-accent` + `--xm-glow-accent` | 无（**不做权重分级、不用 `:nth-child` 伪造热门**） | 可聚焦链接，语义由平台提供 | `--xm-border/-accent/-accent-soft/-accent-text/-surface-inset/-glow-accent/-r-chip/-fs-caption` |
+| 14 | 归档 `.entrylist*` | 平台两套结构并列：月归档 `.entrylistItem` / 日归档·首页 `.day > .postTitle` | `:hover` 换 `--xm-surface-hover`（月归档；不卡片套卡片、不加阴影） | 无 | 标题无装饰节点；`entrylistItemPostDesc` 与首页 `.postDesc` 同字阶 | `--xm-surface-hover/-border/-text-muted/-fs-caption` |
+| 15 | 按钮 / 表单 / 评论 / 分页 | 平台 `button, input, textarea, .feedbackItem, #comment_form_container, #nav_next_page a` | `:hover/:focus-visible/:active`；主按钮（`.xm-btn / .comment_btn / input[type=submit]`）实心 `--xm-accent-grad-deep` + 白字 + `--xm-shadow-cta-lg`、胶囊圆角；ghost 与分页胶囊化 | 无 | 统一 `:focus-visible` 焦点环；表单 `:focus` 换边框色，**不加光晕** | `--xm-accent-grad-deep/-accent-contrast/-shadow-cta(-lg)/-r-chip/-border-strong/-fs-small` |
+| 16 | 进度条 / sr-only / 页头品牌装饰 | `.xm-progress`（注入 2px 极光渐变条）、`.xm-sr-only`（注入）、`#blogTitle::before/::after` 纯 CSS 双星芒（主星 15px 极光渐变 + 伴星 9px 青蓝渐变，`clip-path` 四角星，`--xm-brand-glow`） | 进度条宽度随滚动；装饰静态、无动效 | 无 | 进度条 `aria-hidden=true`；sr-only 用于 live 播报；装饰不占布局尺寸、不参与 reduced-motion | `--xm-accent-grad/-brand-spark/-brand-glow/-shadow-progress/-z-toast/-dur-slow` |
 
 ### 4.1 值得固化的既有裁决
 
-- **hover 只改描边/文字色**，不改 `transform`、不加 `box-shadow`、不加发光。这是方向性约束，不是偷懒。
-- 导航当前项用 8% 文字色淡底 + 6px 圆角，**不用下划线也不用轨道段**；状态只由一处表达。
-- 侧栏模块靠 `border-top` 发丝线分区，`gap: 0`，首块去顶线；**模块本身不是卡片**。
+- **玻璃卡 hover 轻抬**：`.day` 与 Hero 卡 `translateY(-2px)` + `--xm-shadow-card-hover`；按钮 / 标签 / 导航只换底色、描边或文字色，不做位移。
+- 导航项为胶囊；当前项用 `--xm-accent-soft` 浅紫底 + `--xm-accent-text` 文字 + 1px 内描边，**不用下划线也不用轨道段**；状态只由一处表达。
+- 侧栏每个模块是独立小玻璃卡（`gap: --xm-s3`），外层容器透明；模块标题前是 6px 极光圆点。
 - 标签云等权 chip，不做权重分级、不用 `:nth-child` 伪造热门。
 - 归档不卡片套卡片；月归档 `.entrylistItem` 与日归档 `.day > .postTitle` 两套结构并列。
 - 主题切换：图标按 `mode`（非 `effectiveMode`）取，auto 态不加小圆点 / 环，
@@ -136,7 +136,7 @@
 `#green_channel_*` · `.cnblogs-toc-button` · `#loading`。
 
 > `#blogLogo` 是用户自定义挂载点，主题只做条件隐藏（占位 1×1 gif），不新建 img、不留空心圈。
-> `#loading` 与 `keep.css` 整块冻结，不在本契约内。
+> `#loading` 与 `keep.css` 的节点/动画结构冻结，不在本契约内；其配色由 `keep.css` 读 `--xm-bg` / `--xm-aurora-*` / `--xm-loader-*` 令牌。
 
 ## 6. Acceptance checklist
 
@@ -145,7 +145,7 @@
 - 硬编码色值：`base.css / layout.css / components.css` grep `#<hex>` 与 `rgba?\(` 应为 **0 命中**。
 - 四底色对比度：文字 ≥4.5:1、UI 边界 ≥3:1。
 - `keep.css` 的 `*{cursor:var(--xm-cursor,auto)}` 仍在（默认值见 `tokens.css`）；正文 img 无内联 `style.cursor`；
-  `#loading` 的 `z-index:99999999` 未变。
+  `#loading` 的 `z-index:99999999` 未变；loading 用 `--xm-bg` + `--xm-aurora-*` + `--xm-loader-*`（无旧 `#1d2630` / 青绿橙硬编码）。
 - `XM.accent` 改色后 `--xm-glow-color` 跟随、`--xm-accent-deep` 与 `--xm-accent-2` 不跟随；
   reduced-motion 下入场/复制按钮处于终态且可见；≤640px 无横向溢出。
 - **证据边界**：P0 全绿只把「结构化 / 可自动化证据」从 5/10 提到约 8/10；剩余 2 分必须靠
