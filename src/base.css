@@ -1,6 +1,6 @@
 /* ==========================================================================
-   星轨 Stellaris · 基础层
-   深空画布、极光氛围、星点、排版、选中、滚动条、链接、入场
+   星轨 Stellaris · 空间光舱 SPATIAL OS — 基础层
+   舱壁环境光、体积光、排版、选中、滚动条、链接、入场
    ========================================================================== */
 
 html {
@@ -15,6 +15,7 @@ html {
 
 body {
   margin: 0;
+  min-height: 100vh;
   background: var(--xm-bg);
   color: var(--xm-text);
   font-family: var(--xm-font-sans);
@@ -23,10 +24,10 @@ body {
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
   overflow-x: hidden;
+  transition: background-color var(--xm-dur-slow) var(--xm-ease), color var(--xm-dur-slow) var(--xm-ease);
 }
 
-/* ---------- 极光氛围：三层径向光晕，固定在视口 ----------
-   左上紫、右上青、底部靛；卡片是半透明玻璃，光晕会从卡片下方透出来。 */
+/* ---------- 舱壁环境光：三团固定色散，顶部亮、底部沉，永远在内容之下 ---------- */
 body::before {
   content: "";
   position: fixed;
@@ -34,33 +35,19 @@ body::before {
   z-index: var(--xm-z-base);
   pointer-events: none;
   background:
-    radial-gradient(58% 44% at 10% -8%, var(--xm-aurora-1) 0%, transparent 68%),
-    radial-gradient(50% 40% at 92% -10%, var(--xm-aurora-2) 0%, transparent 70%),
-    radial-gradient(72% 46% at 50% 112%, var(--xm-aurora-3) 0%, transparent 72%);
+    radial-gradient(48% 42% at 4% -6%, var(--xm-bloom-1), transparent 70%),
+    radial-gradient(42% 38% at 98% 0%, var(--xm-bloom-2), transparent 70%),
+    radial-gradient(66% 46% at 46% 106%, var(--xm-bloom-3), transparent 72%);
 }
 
-/* ---------- 星点：顶部稀疏散落的星尘，向下渐隐 ---------- */
+/* ---------- 顶部体积光：从舱顶斜切下来的一束，随 XM.accent 同步 ---------- */
 body::after {
   content: "";
   position: fixed;
   inset: 0;
   z-index: var(--xm-z-base);
   pointer-events: none;
-  background-image:
-    radial-gradient(1.4px 1.4px at 18% 14%, var(--xm-star) 50%, transparent 51%),
-    radial-gradient(1px 1px at 31% 26%, var(--xm-star) 50%, transparent 51%),
-    radial-gradient(1.6px 1.6px at 46% 9%, var(--xm-star) 50%, transparent 51%),
-    radial-gradient(1px 1px at 58% 22%, var(--xm-star) 50%, transparent 51%),
-    radial-gradient(1.2px 1.2px at 71% 13%, var(--xm-star) 50%, transparent 51%),
-    radial-gradient(1px 1px at 83% 28%, var(--xm-star) 50%, transparent 51%),
-    radial-gradient(1.5px 1.5px at 91% 8%, var(--xm-star) 50%, transparent 51%),
-    radial-gradient(1px 1px at 8% 34%, var(--xm-star) 50%, transparent 51%),
-    radial-gradient(1px 1px at 64% 40%, var(--xm-star) 50%, transparent 51%),
-    radial-gradient(1.3px 1.3px at 38% 44%, var(--xm-star) 50%, transparent 51%);
-  background-repeat: no-repeat;
-  opacity: 0.75;
-  -webkit-mask-image: linear-gradient(180deg, black 0%, color-mix(in srgb, black 55%, transparent) 46%, transparent 78%);
-  mask-image: linear-gradient(180deg, black 0%, color-mix(in srgb, black 55%, transparent) 46%, transparent 78%);
+  background: radial-gradient(58% 32% at 72% -10%, var(--xm-glow-color), transparent 72%);
 }
 
 /* ---------- 选中 ---------- */
@@ -83,7 +70,7 @@ body::after {
 }
 ::-webkit-scrollbar-thumb {
   background: var(--xm-border-strong);
-  border-radius: var(--xm-r-chip);
+  border-radius: var(--xm-r-button);
   border: 3px solid transparent;
   background-clip: content-box;
 }
@@ -102,27 +89,19 @@ a:hover {
   color: var(--xm-accent-2);
 }
 
-/* 正文内链接：下划线由左扫到右 */
-#cnblogs_post_body a:not(.no-underline),
-.postCon a {
-  background-image: linear-gradient(var(--xm-accent-text), var(--xm-accent-text));
-  background-size: 0% 1px;
-  background-position: 0 100%;
-  background-repeat: no-repeat;
-  transition: background-size var(--xm-dur) var(--xm-ease), color var(--xm-dur-fast) var(--xm-ease);
-}
-#cnblogs_post_body a:not(.no-underline):hover,
-.postCon a:hover {
-  background-size: 100% 1px;
-}
-
 /* ---------- 图片 ---------- */
 img {
   max-width: 100%;
   height: auto;
 }
 
-/* ---------- 入场：页头轻落 + 主体淡入 ---------- */
+/* ---------- 焦点环 ---------- */
+:focus-visible {
+  outline: var(--xm-bw-focus) solid var(--xm-accent);
+  outline-offset: 3px;
+}
+
+/* ---------- 入场：玻璃工具栏从上方落定 + 主体淡入 ---------- */
 @media (prefers-reduced-motion: no-preference) {
   #header {
     animation: xm-rise var(--xm-dur-slow) var(--xm-ease) both;

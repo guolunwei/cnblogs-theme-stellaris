@@ -790,6 +790,182 @@
       document.body.appendChild(fab);
     }
 
+    /* --- 顶栏右侧动作岛：RSS 胶囊 + 主题圆钮（从右下角 FAB 迁进顶栏） --- */
+    function initHeaderActions() {
+      header = header || pick("header");
+      if (!header || header.querySelector(".xm-head-actions")) return;
+      var box = el("div", "xm-head-actions");
+      var rss = document.getElementById("blog_nav_rss");
+      var rssHref = rss ? rss.getAttribute("data-rss") : "";
+      if (rssHref) {
+        var a = el("a", "xm-head-rss");
+        a.href = rssHref;
+        a.textContent = "RSS";
+        a.setAttribute("aria-label", "RSS 订阅");
+        box.appendChild(a);
+      }
+      if (themeBtn) box.appendChild(themeBtn);
+      if (box.childNodes.length) header.appendChild(box);
+    }
+
+    /* --- 首页 Hero 舱：用站点自身数据搭出 demo 的主视觉（仅列表首页） --- */
+    function initHero() {
+      var mc = pick("mainContent");
+      if (!mc) return;
+      var host = mc.parentElement;
+      if (!host || host.querySelector(".xm-hero")) return;
+      var flow = mc.querySelector(".forFlow");
+      if (!flow) return;
+      var first = flow.querySelector(".day");
+      if (!first) return;
+
+      function flat(node) {
+        return node ? (node.textContent || "").replace(/\s+/g, " ").trim() : "";
+      }
+      function num(sel) {
+        var m = /(\d+)/.exec(flat(first.querySelector(sel)));
+        return m ? m[1] : "";
+      }
+
+      var siteName = flat(document.querySelector("#blogTitle h1 a") || document.querySelector("#blogTitle h1"));
+      var subText = flat(document.querySelector("#blogTitle h2"));
+      var latestTitle = flat(first.querySelector(".postTitle"));
+      var titleLink = first.querySelector(".postTitle a");
+      var latestHref = titleLink ? titleLink.getAttribute("href") || "" : "";
+      var dateLink = first.querySelector(".dayTitle a");
+      var dateText = flat(dateLink);
+      /* cnblogs archive exists only at /p/archive/YYYY/MM or /YYYY/MM/DD; /p/archive is 404 */
+      var archiveMatch = dateLink && dateLink.href ? /\/p\/archive\/\d{4}\/\d{1,2}/.exec(dateLink.href) : null;
+      var archiveHref = archiveMatch ? dateLink.href.slice(0, archiveMatch.index + archiveMatch[0].length) : "";
+      var views = num(".post-view-count");
+      var comments = num(".post-comment-count");
+      var diggs = num(".post-digg-count");
+
+      var descEl = document.querySelector('meta[name="description"]');
+      var ledeText = descEl ? (descEl.getAttribute("content") || "").replace(/\s+/g, " ").trim() : "";
+      if (!ledeText) ledeText = (siteName || "这里") + " 的个人博客" + (subText ? "：" + subText : "，记录代码、界面与思考。");
+      if (ledeText.length > 96) ledeText = ledeText.slice(0, 94) + "…";
+
+      var hero = el("section", "xm-hero");
+      hero.setAttribute("aria-label", "站点简介");
+      var copy = el("div", "xm-hero__copy");
+
+      var badge = el("span", "xm-hero__badge");
+      badge.innerHTML = "<i></i>SPATIAL EDITION · 空间光舱";
+      copy.appendChild(badge);
+
+      var title = el("div", "xm-hero__title");
+      title.appendChild(document.createTextNode(siteName || "星轨 Stellaris"));
+      var sub = el("span", "xm-hero__sub");
+      sub.textContent = subText || "空间光舱 · SPATIAL OS";
+      title.appendChild(sub);
+      copy.appendChild(title);
+
+      var lede = el("p", "xm-hero__lede");
+      lede.textContent = ledeText;
+      copy.appendChild(lede);
+
+      var actions = el("div", "xm-hero__actions");
+      var cta = el("a", "xm-hero__cta");
+      cta.href = latestHref || "#mainContent";
+      cta.textContent = "阅读最新文章 ";
+      var arrow = el("span");
+      arrow.setAttribute("aria-hidden", "true");
+      arrow.textContent = "→";
+      cta.appendChild(arrow);
+      actions.appendChild(cta);
+      if (archiveHref) {
+        var ghost = el("a", "xm-hero__ghost");
+        ghost.href = archiveHref;
+        ghost.textContent = "浏览归档";
+        actions.appendChild(ghost);
+      }
+      copy.appendChild(actions);
+
+      var meta = el("div", "xm-hero__meta");
+      [dateText, views ? "阅读 " + views : "", "SPATIAL OS"].forEach(function (t) {
+        if (!t) return;
+        var s = el("span");
+        s.textContent = t;
+        meta.appendChild(s);
+      });
+      copy.appendChild(meta);
+
+      var scene = el("div", "xm-hero__scene");
+      scene.setAttribute("aria-hidden", "true");
+      var stage = el("div", "xm-hero__stage");
+      stage.appendChild(el("i", "xm-hero__orb"));
+
+      var win = el("div", "xm-hero__win");
+      var barEl = el("div", "xm-hero__bar");
+      barEl.innerHTML = '<span class="xm-hero__dots"><i></i><i></i><i></i></span><b>stellaris.css</b>';
+      win.appendChild(barEl);
+      var wbody = el("div", "xm-hero__body");
+      var k = el("p", "xm-hero__k");
+      k.textContent = "LATEST POST";
+      wbody.appendChild(k);
+      var h3 = el("h3");
+      h3.textContent = latestTitle || siteName || "最新文章";
+      wbody.appendChild(h3);
+      wbody.appendChild(el("div", "xm-hero__ln xm-hero__ln--m"));
+      wbody.appendChild(el("div", "xm-hero__ln"));
+      wbody.appendChild(el("div", "xm-hero__ln xm-hero__ln--s"));
+      var code = el("div", "xm-hero__code");
+      var accentVal = "";
+      try { accentVal = getComputedStyle(root).getPropertyValue("--xm-accent").trim(); } catch (e) {}
+      code.appendChild(document.createTextNode("@layer "));
+      var cb = el("b");
+      cb.textContent = "tokens";
+      code.appendChild(cb);
+      code.appendChild(document.createTextNode(", base, layout;\n"));
+      var ce = el("em");
+      ce.textContent = ":root";
+      code.appendChild(ce);
+      code.appendChild(document.createTextNode(" {\n  --xm-accent: "));
+      var cu = el("u");
+      cu.textContent = accentVal || "#93a8ff";
+      code.appendChild(cu);
+      code.appendChild(document.createTextNode(";\n  --xm-pane: "));
+      var cu2 = el("u");
+      cu2.textContent = "blur(28px)";
+      code.appendChild(cu2);
+      code.appendChild(document.createTextNode(";\n}"));
+      wbody.appendChild(code);
+      win.appendChild(wbody);
+      stage.appendChild(win);
+
+      var widget = el("div", "xm-hero__widget");
+      var who = el("div", "xm-hero__who");
+      who.appendChild(el("span", "xm-hero__ava"));
+      var whoText = el("div");
+      var h4 = el("h4");
+      h4.textContent = siteName || "星轨 Stellaris";
+      var wp = el("p");
+      wp.textContent = subText || "SPATIAL OS";
+      whoText.appendChild(h4);
+      whoText.appendChild(wp);
+      who.appendChild(whoText);
+      widget.appendChild(who);
+      var nums = el("div", "xm-hero__nums");
+      [[views, "阅读"], [comments, "评论"], [diggs, "推荐"]].forEach(function (pair) {
+        if (!pair[0]) return;
+        var d = el("div");
+        var n = el("b");
+        n.textContent = pair[0];
+        d.appendChild(n);
+        d.appendChild(document.createTextNode(pair[1]));
+        nums.appendChild(d);
+      });
+      if (nums.childNodes.length) widget.appendChild(nums);
+      stage.appendChild(widget);
+      scene.appendChild(stage);
+
+      hero.appendChild(copy);
+      hero.appendChild(scene);
+      if (host.id === "main") host.insertBefore(hero, host.firstChild);
+      else mc.parentNode.insertBefore(hero, mc);
+    }
+
     function initTocPanel() {
       if (!cfg.features.toc || !headings.length) return;
       buildTocPanel();
@@ -1133,7 +1309,7 @@
     }
 
     /* --- 阅读时长：中文按字数、英文按词数估算 ---
-       列表页塞进日期行（"2026.11.09 · 4 分钟"），文章页放在正文开头。 */
+       列表页跟在元信息行末尾，文章页放在正文开头。 */
     function readingMinutes(raw) {
       var cn = (raw.match(/[一-龥]/g) || []).length;
       var en = (raw.replace(/[一-龥]/g, " ").match(/[A-Za-z0-9]+/g) || []).length;
@@ -1149,7 +1325,7 @@
           if (!day || day.querySelector(".xm-readmeta--inline")) return;
           var stage = day.querySelector(".c_b_p_desc") || day;
           var minutes = readingMinutes(stage.innerText || stage.textContent || "");
-          var host = day.querySelector(".dayTitle") || day;
+          var host = day.querySelector(".postDesc") || day;
           var tag = el("span", "xm-readmeta xm-readmeta--inline");
           tag.setAttribute("aria-hidden", "true");
           tag.textContent = " · " + minutes + " 分钟";
@@ -1289,6 +1465,8 @@
       if (cfg.features.toc && postBody) headings = collectHeadings(postBody);
     });
     guard("fab", initFab);
+    guard("header-actions", initHeaderActions);
+    guard("hero", initHero);
     guard("toc-panel", initTocPanel);
     guard("theme", initTheme);
     guard("scroll", initScroll);

@@ -1,121 +1,565 @@
 /* ==========================================================================
-   星轨 Stellaris · 组件层
-   文章卡片 / 正文排版 / 侧栏模块 / 标签与按钮 / 评论 / 分页
+   星轨 Stellaris · 空间光舱 SPATIAL OS — 组件层
+   悬浮玻璃 pane 文章列表 / 玻璃正文舱 / 悬浮侧栏 / 胶囊控件 / 评论
    ========================================================================== */
 
 /* ==========================================================================
-   1. 首页文章卡片（.day）
-   半透明玻璃卡片：渐变描边 + 顶部高光 + 向下投射的柔影。
-   首篇卡片（.forFlow 下第一个 .day）升格为 Hero：更大字号、更宽留白、
-   右上角一缕极光与实心渐变「阅读全文」按钮。
+   0. 首页 Hero 舱（.xm-hero）
+   enhance.js 在首页列表前注入：大标题 + 主按钮 + 3D 浮窗场景
+   （圆球 / stellaris.css 窗口 / 站点小卡），对应 demo 的主视觉。
    ========================================================================== */
-.day {
-  position: relative;
-  margin: 0 0 var(--xm-s3);
-  padding: var(--xm-s6) 28px;
-  background: var(--xm-card-bg);
-  border: var(--xm-bw) solid transparent;
-  border-radius: var(--xm-r-card);
-  box-shadow: var(--xm-shadow-card);
-  backdrop-filter: blur(var(--xm-glass-blur)) saturate(140%);
-  -webkit-backdrop-filter: blur(var(--xm-glass-blur)) saturate(140%);
-  transition:
-    background var(--xm-dur) var(--xm-ease),
-    box-shadow var(--xm-dur) var(--xm-ease),
-    transform var(--xm-dur) var(--xm-ease);
-}
-
-.day::before,
-.day::after {
-  display: none;
-}
-
-.day:hover {
-  background: var(--xm-card-bg-hover);
-  transform: translateY(-2px);
-  box-shadow: var(--xm-shadow-card-hover);
-}
-
-/* ---------- Hero：首页首篇 ---------- */
-#mainContent .forFlow > .day:first-of-type {
-  padding: var(--xm-s8) 36px var(--xm-s6);
-  border-radius: 24px;
-  /* 右上角一缕极光：叠在玻璃填充层的 padding-box 上 */
-  background:
-    radial-gradient(52% 120% at 100% 0%, var(--xm-accent-soft) 0%, transparent 62%) padding-box,
-    var(--xm-card-bg);
-}
-#mainContent .forFlow > .day:first-of-type::before {
-  content: "";
-  display: block;
-  position: absolute;
-  top: 0;
-  left: 36px;
-  right: 36px;
-  height: 1px;
-  background: var(--xm-hero-line);
-  pointer-events: none;
-}
-#mainContent .forFlow > .day:first-of-type:hover {
-  transform: translateY(-2px);
-}
-
-/* 日期：等宽小字本身就是节奏，不再挂装饰点。
-   position/padding 显式归零，避免继承平台的缩进；::before 兜底关掉任何继承装饰。 */
-.dayTitle {
-  position: relative;
-  display: flex;
+.xm-hero {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr);
   align-items: center;
-  flex-wrap: wrap;
-  gap: var(--xm-s2);
-  padding-left: 0;
-  margin: 0 0 var(--xm-s3);
-  font-family: var(--xm-font-mono);
-  font-size: var(--xm-fs-caption);
-  font-weight: 400;
-  line-height: var(--xm-lh-caption);
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
-  color: var(--xm-text-muted);
+  gap: 28px;
+  padding: 40px 0 40px;
 }
-.dayTitle::before {
-  display: none;
-}
-/* Hero 独有：「最新」徽标 */
-#mainContent .forFlow > .day:first-of-type .dayTitle::before {
-  content: "最新";
+.xm-hero__badge {
   display: inline-flex;
   align-items: center;
-  padding: 2px 10px;
-  border-radius: var(--xm-r-chip);
-  background: var(--xm-accent-grad-deep);
-  box-shadow: var(--xm-shadow-cta);
-  color: var(--xm-accent-contrast);
+  gap: 9px;
+  height: 32px;
+  padding: 0 14px 0 11px;
+  border: var(--xm-bw) solid var(--xm-border);
+  border-radius: var(--xm-r-button);
+  background: var(--xm-surface);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  font-family: var(--xm-font-mono);
   font-size: 11px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.1em;
+  color: var(--xm-text-secondary);
+}
+.xm-hero__badge i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--xm-accent);
+  box-shadow:
+    0 0 12px var(--xm-accent),
+    0 0 0 3px var(--xm-accent-soft);
+}
+.xm-hero__title {
+  margin: 22px 0 18px;
+  font-size: clamp(42px, 5vw, 72px);
   font-weight: 600;
-  letter-spacing: 0.08em;
+  line-height: 1.04;
+  letter-spacing: -0.04em;
+  background: linear-gradient(
+    180deg,
+    var(--xm-text) 30%,
+    color-mix(in srgb, var(--xm-text) 72%, var(--xm-accent)) 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
 }
-.dayTitle a {
-  color: var(--xm-text-muted);
+.xm-hero__sub {
+  display: block;
+  margin-top: 12px;
+  font-size: 0.48em;
+  font-weight: 450;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
 }
-.dayTitle a:hover {
-  color: var(--xm-accent-text);
+.xm-hero__lede {
+  max-width: 480px;
+  margin: 0 0 28px;
+  font-size: 16px;
+  line-height: 1.8;
+  color: var(--xm-text-secondary);
+}
+.xm-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+.xm-hero__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 50px;
+  padding: 0 26px;
+  border-radius: var(--xm-r-button);
+  background: var(--xm-cta-bg);
+  color: var(--xm-cta-fg);
+  font-size: 14.5px;
+  font-weight: 600;
+  box-shadow:
+    inset 0 1px 0 var(--xm-highlight),
+    0 18px 44px -14px var(--xm-cta-glow);
+  transition:
+    transform var(--xm-dur) var(--xm-ease),
+    box-shadow var(--xm-dur) var(--xm-ease);
+}
+.xm-hero__cta span {
+  font-family: var(--xm-font-mono);
+  font-weight: 500;
+}
+.xm-hero__cta:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    inset 0 1px 0 var(--xm-highlight),
+    0 24px 54px -14px var(--xm-cta-glow);
+}
+.xm-hero__ghost {
+  display: inline-flex;
+  align-items: center;
+  height: 50px;
+  padding: 0 22px;
+  border: var(--xm-bw) solid var(--xm-border-strong);
+  border-radius: var(--xm-r-button);
+  background: var(--xm-pane);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  box-shadow: var(--xm-shadow-pane);
+  font-size: 14.5px;
+  font-weight: 500;
+  color: var(--xm-text);
+  transition:
+    transform var(--xm-dur) var(--xm-ease),
+    background-color var(--xm-dur-fast) var(--xm-ease);
+}
+.xm-hero__ghost:hover {
+  transform: translateY(-2px);
+  background: var(--xm-surface-active);
+}
+.xm-hero__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 28px;
+}
+.xm-hero__meta span {
+  padding: 8px 13px;
+  border: var(--xm-bw) solid var(--xm-border);
+  border-radius: var(--xm-r-button);
+  background: var(--xm-surface);
+  font-family: var(--xm-font-mono);
+  font-size: 11px;
+  line-height: 1;
+  letter-spacing: 0.07em;
+  color: var(--xm-text-secondary);
 }
 
-.postTitle {
-  margin: 0 0 var(--xm-s3);
-  font-size: var(--xm-fs-h2);
-  font-weight: 620;
-  line-height: var(--xm-lh-h2);
-  letter-spacing: -0.016em;
+/* 3D 浮窗场景：全是装饰，aria-hidden 由脚本写入 */
+.xm-hero__scene {
+  position: relative;
+  height: 420px;
+  perspective: 1400px;
+  perspective-origin: 50% 42%;
+}
+.xm-hero__stage {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transition: transform 0.7s var(--xm-ease);
+}
+.xm-hero__scene:hover .xm-hero__stage {
+  transform: rotateY(10deg) rotateX(-4deg);
+}
+.xm-hero__orb {
+  position: absolute;
+  right: 8%;
+  top: 2%;
+  width: 220px;
+  height: 220px;
+  border-radius: 50%;
+  transform: translateZ(-120px);
+  background:
+    radial-gradient(circle at 32% 26%, var(--xm-highlight), transparent 26%),
+    radial-gradient(circle at 66% 74%, color-mix(in srgb, var(--xm-teal) 75%, transparent), transparent 56%),
+    radial-gradient(circle at 60% 30%, var(--xm-accent), transparent 70%),
+    var(--xm-orb-core);
+  box-shadow: var(--xm-orb-shadow);
+}
+.xm-hero__orb::after {
+  content: "";
+  position: absolute;
+  inset: -28px;
+  border: 1px solid var(--xm-border);
+  border-radius: 50%;
+  transform: rotateX(72deg) rotateZ(-14deg) scale(1.25);
+}
+.xm-hero__win {
+  position: absolute;
+  left: 2%;
+  top: 46px;
+  width: min(380px, 88%);
+  overflow: hidden;
+  border: var(--xm-bw) solid var(--xm-pane-edge);
+  border-radius: 28px;
+  background: var(--xm-pane-deep);
+  -webkit-backdrop-filter: blur(26px) saturate(170%);
+  backdrop-filter: blur(26px) saturate(170%);
+  box-shadow: var(--xm-shadow-float);
+  transform: rotateY(-17deg) rotateX(7deg) rotateZ(1.5deg);
+  animation: xm-bob 7s ease-in-out infinite alternate;
+}
+@keyframes xm-bob {
+  to {
+    transform: rotateY(-15deg) rotateX(5deg) rotateZ(1deg) translateY(-10px);
+  }
+}
+.xm-hero__bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 18px;
+  border-bottom: var(--xm-bw) solid var(--xm-border);
+}
+.xm-hero__dots {
+  display: flex;
+  gap: 6px;
+}
+.xm-hero__dots i {
+  display: block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--xm-code-dot-1);
+}
+.xm-hero__dots i:nth-child(2) {
+  background: var(--xm-code-dot-2);
+}
+.xm-hero__dots i:nth-child(3) {
+  background: var(--xm-code-dot-3);
+}
+.xm-hero__bar b {
+  margin-left: 8px;
+  font-family: var(--xm-font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  color: var(--xm-text-muted);
+}
+.xm-hero__body {
+  padding: 18px 20px 20px;
+}
+.xm-hero__k {
+  margin: 0 0 10px;
+  font-family: var(--xm-font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0.16em;
+  color: var(--xm-accent-text);
+}
+.xm-hero__body h3 {
+  display: -webkit-box;
+  margin: 0 0 12px;
+  overflow: hidden;
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -0.02em;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.xm-hero__ln {
+  height: 8px;
+  margin: 9px 0;
+  border-radius: 6px;
+  background: linear-gradient(90deg, var(--xm-pane-edge), var(--xm-border));
+}
+.xm-hero__ln--m {
+  width: 82%;
+}
+.xm-hero__ln--s {
+  width: 64%;
+}
+.xm-hero__code {
+  margin-top: 16px;
+  padding: 12px 14px;
+  overflow: hidden;
+  border: var(--xm-bw) solid var(--xm-code-block-border);
+  border-radius: 16px;
+  background: var(--xm-code-block-bg);
+  box-shadow: var(--xm-shadow-code);
+  font-family: var(--xm-font-mono);
+  font-size: 11px;
+  line-height: 1.8;
+  color: var(--xm-code-block-fg);
+  white-space: pre;
+}
+.xm-hero__code b {
+  font-weight: 500;
+  color: var(--xm-code-keyword);
+}
+.xm-hero__code em {
+  font-style: normal;
+  color: var(--xm-code-number);
+}
+.xm-hero__code u {
+  text-decoration: none;
+  color: var(--xm-code-string);
+}
+.xm-hero__widget {
+  position: absolute;
+  right: 0;
+  bottom: 14px;
+  width: 200px;
+  padding: 15px 17px;
+  border: var(--xm-bw) solid var(--xm-pane-edge);
+  border-radius: 24px;
+  background: var(--xm-pane-deep);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  backdrop-filter: blur(28px) saturate(180%);
+  box-shadow: var(--xm-shadow-float);
+  transform: rotateY(-9deg) rotateX(4deg) translateZ(70px);
+  animation: xm-bob2 8s ease-in-out infinite alternate;
+}
+@keyframes xm-bob2 {
+  to {
+    transform: rotateY(-7deg) rotateX(3deg) translateZ(70px) translateY(9px);
+  }
+}
+.xm-hero__who {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+.xm-hero__ava {
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 13px;
+  background: var(--xm-brand-mark) center / cover no-repeat;
+  box-shadow:
+    inset 0 0 0 1px var(--xm-border),
+    0 8px 18px -8px var(--xm-accent-line);
+}
+.xm-hero__who h4 {
+  margin: 0 0 2px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.xm-hero__who p {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--xm-text-muted);
+}
+.xm-hero__nums {
+  display: flex;
+  gap: 14px;
+  margin-top: 12px;
+  padding-top: 11px;
+  border-top: var(--xm-bw) solid var(--xm-border);
+  font-family: var(--xm-font-mono);
+  font-size: 10px;
+  line-height: 1.5;
+  color: var(--xm-text-muted);
+}
+.xm-hero__nums b {
+  display: block;
+  font-family: var(--xm-font-sans);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
   color: var(--xm-text);
 }
-#mainContent .forFlow > .day:first-of-type .postTitle {
-  margin-bottom: var(--xm-s4);
-  font-size: clamp(25px, 2.4vw, 32px);
-  font-weight: 660;
-  line-height: 1.3;
-  letter-spacing: -0.024em;
+
+@media (max-width: 900px) {
+  .xm-hero {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+    padding: 28px 0 26px;
+  }
+  .xm-hero__scene {
+    height: 360px;
+  }
+}
+@media (max-width: 640px) {
+  .xm-hero {
+    gap: 14px;
+    padding: 20px 0 18px;
+  }
+  .xm-hero__title {
+    margin: 16px 0 14px;
+    font-size: clamp(32px, 10vw, 44px);
+  }
+  .xm-hero__lede {
+    margin-bottom: 20px;
+    font-size: 14.5px;
+    line-height: 1.7;
+  }
+  .xm-hero__cta,
+  .xm-hero__ghost {
+    height: 44px;
+    padding: 0 18px;
+    font-size: 13.5px;
+  }
+  .xm-hero__meta {
+    margin-top: 18px;
+  }
+  .xm-hero__scene {
+    height: 330px;
+  }
+  .xm-hero__orb {
+    width: 150px;
+    height: 150px;
+    right: 2%;
+  }
+  .xm-hero__win {
+    left: 0;
+    top: 22px;
+    width: 84%;
+    border-radius: 22px;
+  }
+  .xm-hero__body {
+    padding: 14px 16px 16px;
+  }
+  .xm-hero__body h3 {
+    font-size: 16px;
+  }
+  .xm-hero__ln {
+    display: none;
+  }
+  .xm-hero__code {
+    margin-top: 10px;
+    padding: 10px 12px;
+    font-size: 10.5px;
+  }
+  .xm-hero__widget {
+    right: 2px;
+    bottom: 0;
+    width: 158px;
+    padding: 11px 13px;
+  }
+}
+
+/* ==========================================================================
+   1. 首页信息流（.day）
+   整组文章是浮在舱壁上的一扇大 pane（上部高光细线 + 厚边框 + 悬浮阴影），
+   每篇是一条可悬停的行：左侧 38px 等宽序号块（01 起），右侧标题 / 摘要 /
+   元信息。悬停整行抬起一层亮面，序号块翻成高亮反白。首行标题后挂「最新」签。
+   ========================================================================== */
+#mainContent .forFlow:has(> .day) {
+  position: relative;
+  counter-reset: xm-post;
+  padding: 8px 10px 10px;
+  background: var(--xm-pane);
+  border: var(--xm-bw) solid var(--xm-border);
+  border-radius: var(--xm-r-card);
+  box-shadow: var(--xm-shadow-pane);
+}
+#mainContent .forFlow:has(> .day)::before {
+  content: "";
+  position: absolute;
+  left: 10%;
+  right: 10%;
+  top: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--xm-pane-edge), transparent);
+  pointer-events: none;
+}
+
+.forFlow > .day {
+  position: relative;
+  display: grid;
+  grid-template-columns: 46px minmax(0, 1fr);
+  column-gap: 16px;
+  align-items: start;
+  margin: 0;
+  padding: 20px 16px 20px 12px;
+  border-radius: 22px;
+  counter-increment: xm-post;
+  transition:
+    background-color var(--xm-dur) var(--xm-ease),
+    transform var(--xm-dur-slow) var(--xm-ease),
+    box-shadow var(--xm-dur) var(--xm-ease);
+}
+.forFlow > .day:hover {
+  background: var(--xm-surface-active);
+  box-shadow:
+    inset 0 1px 0 var(--xm-highlight-soft),
+    var(--xm-shadow-row);
+  transform: translateY(-1px);
+}
+.forFlow > .day > .clear {
+  display: none;
+}
+
+/* 序号块：38px 圆角方块；日期链接保留在 DOM 供读屏，视觉上收进块内 */
+.forFlow > .day .dayTitle {
+  grid-column: 1;
+  grid-row: 1 / span 3;
+  margin: 2px 0 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+.forFlow > .day .dayTitle::before {
+  content: counter(xm-post, decimal-leading-zero);
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: var(--xm-bw) solid var(--xm-border);
+  border-radius: 12px;
+  background: var(--xm-surface);
+  box-shadow: inset 0 1px 0 var(--xm-highlight-soft);
+  font-family: var(--xm-font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  color: var(--xm-text-secondary);
+  transition:
+    color var(--xm-dur-fast) var(--xm-ease),
+    background var(--xm-dur-fast) var(--xm-ease),
+    border-color var(--xm-dur-fast) var(--xm-ease);
+}
+.forFlow > .day:hover .dayTitle::before {
+  border-color: transparent;
+  background: var(--xm-tile-hover-bg);
+  color: var(--xm-tile-hover-fg);
+}
+.forFlow > .day .dayTitle a {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.forFlow > .day > .postTitle {
+  grid-column: 2;
+  margin: 0 0 6px;
+  padding: 0;
+  border: 0;
+  font-size: 18.5px;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -0.022em;
+  color: var(--xm-text);
+  text-wrap: balance;
+}
+.forFlow > .day:first-of-type > .postTitle::after {
+  content: "最新";
+  display: inline-block;
+  margin-left: 10px;
+  padding: 2px 9px;
+  border-radius: var(--xm-r-chip);
+  background: var(--xm-accent-soft);
+  color: var(--xm-accent-text);
+  font-family: var(--xm-font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: 0.1em;
+  vertical-align: 2px;
 }
 
 .postTitle a,
@@ -129,79 +573,44 @@
   color: var(--xm-accent-text);
 }
 
-.postCon {
-  font-size: 14.5px;
-  line-height: 1.8;
+.forFlow > .day > .postCon {
+  grid-column: 2;
+  max-width: 640px;
+  font-size: 13.8px;
+  line-height: 1.7;
   color: var(--xm-text-secondary);
 }
-#mainContent .forFlow > .day:first-of-type .postCon {
-  font-size: var(--xm-fs-body);
-  line-height: 1.85;
-}
-
-/* 摘要固定 2 行 —— 卡片是索引，不是正文；Hero 放宽到 3 行 */
+/* 摘要只留一行，像信息流条目而不是长卡片 */
 .postCon .c_b_p_desc {
   display: -webkit-box;
-  -webkit-line-clamp: 2;
+  -webkit-line-clamp: 1;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
-#mainContent .forFlow > .day:first-of-type .postCon .c_b_p_desc {
-  -webkit-line-clamp: 3;
-}
-
-/* 「阅读全文」由 enhance.js 移出被截断的摘要，单独成行：浅底胶囊，hover 实心 */
-.xm-more {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  margin-top: var(--xm-s4);
-  padding: 7px 16px;
-  border-radius: var(--xm-r-chip);
-  background: var(--xm-accent-soft);
-  box-shadow: var(--xm-ring-accent-soft);
-  font-size: var(--xm-fs-small);
-  font-weight: 500;
-  line-height: 1.5;
-  color: var(--xm-accent-text);
-  transition:
-    color var(--xm-dur-fast) var(--xm-ease),
-    background var(--xm-dur) var(--xm-ease),
-    box-shadow var(--xm-dur) var(--xm-ease);
-}
-.xm-more:hover {
-  background: var(--xm-accent-deep);
-  box-shadow: var(--xm-shadow-cta);
-  color: var(--xm-accent-contrast);
-}
-#mainContent .forFlow > .day:first-of-type .xm-more {
-  margin-top: var(--xm-s5);
-  padding: 10px 22px;
-  background: var(--xm-accent-grad-deep);
-  box-shadow: var(--xm-shadow-cta-lg);
-  color: var(--xm-accent-contrast);
-  font-weight: 600;
-}
-#mainContent .forFlow > .day:first-of-type .xm-more:hover {
-  filter: brightness(1.1);
-  color: var(--xm-accent-contrast);
+/* 信息流行里标题就是入口，「阅读全文」不再重复出现 */
+.forFlow > .day .xm-more {
+  display: none;
 }
 
 .postCon img {
   max-width: 100%;
   height: auto;
+  border: var(--xm-bw) solid var(--xm-border);
   border-radius: var(--xm-r-code);
 }
 
 .postDesc {
-  margin-top: var(--xm-s5);
-  padding-top: var(--xm-s3);
-  border-top: var(--xm-bw) solid var(--xm-border);
+  margin-top: 10px;
+  padding-top: 0;
+  border-top: 0;
   font-family: var(--xm-font-mono);
   font-size: var(--xm-fs-caption);
   line-height: var(--xm-lh-caption);
-  letter-spacing: 0.02em;
+  letter-spacing: 0.03em;
   color: var(--xm-text-muted);
+}
+.forFlow > .day > .postDesc {
+  grid-column: 2;
 }
 .postDesc a {
   color: var(--xm-text-muted);
@@ -219,7 +628,6 @@
 .entrylistItemPostDesc .post-digg-count {
   white-space: nowrap;
 }
-
 .postDesc .post-view-count::before,
 .postDesc .post-comment-count::before,
 .postDesc .post-digg-count::before,
@@ -234,50 +642,13 @@
 
 /* ==========================================================================
    2. 文章详情正文
+   整篇文章是一扇大玻璃舱（#topics），正文最大宽度 780 居中；
+   标题上方一行等宽眉标，标题下一条冷色刻度；正文排版只留文字本身。
    ========================================================================== */
 #topics,
 #cnblogs_post_body {
   position: relative;
-  margin: 0 0 var(--xm-s8);
-  padding: var(--xm-s10) 48px 40px;
-  background: var(--xm-card-bg);
-  border: var(--xm-bw) solid transparent;
-  border-radius: 24px;
-  box-shadow: var(--xm-shadow-card);
-  backdrop-filter: blur(var(--xm-glass-blur)) saturate(140%);
-  -webkit-backdrop-filter: blur(var(--xm-glass-blur)) saturate(140%);
-}
-
-#cb_post_title_url {
-  position: relative;
-  display: block;
-  margin: 0 0 var(--xm-s5);
-  padding-bottom: var(--xm-s5);
-  border-bottom: var(--xm-bw) solid var(--xm-border);
-  font-size: 32px;
-  font-weight: 680;
-  line-height: 1.3;
-  letter-spacing: -0.024em;
-  color: var(--xm-text);
-}
-/* 标题下的极光短线：给长文一个起点 */
-#cb_post_title_url::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  bottom: -1px;
-  width: 68px;
-  height: 3px;
-  border-radius: 3px;
-  background: var(--xm-accent-grad);
-}
-
-/* 文章页平台结构是 #topics > .post > #cnblogs_post_body，两层都带卡片会套盒。
-   有外层时只保留外层卡片，正文层退成纯排版容器。 */
-/* 层里的阴影/滤镜也要一起清掉：只清 background/border 会留下残留的
-   白色内高光与投影，浅色拍平后在正文顶部显出一条"幽灵卡片边"。 */
-#topics #cnblogs_post_body {
-  margin: 0;
+  margin: 0 0 18px;
   padding: 0;
   background: none;
   border: 0;
@@ -287,26 +658,79 @@
   -webkit-backdrop-filter: none;
 }
 
-/* 晨雾白阅读态：去掉文章大卡的白色底板与左右内边距，正文直接落在画布上。
-   浅色下近白卡片 + 墨蓝字 + 48px 白边像一张生硬的白纸；深色仍保留玻璃卡。
-   两条选择器分别覆盖自动浅色（属性为 auto / 无属性）与手动 light。 */
-@media (prefers-color-scheme: light) {
-  html:not([data-theme="dark"]) #topics {
-    margin-bottom: var(--xm-s6);
-    padding-left: 0;
-    padding-right: 0;
-    background: none;
-    border: 0;
-    border-radius: 0;
-    box-shadow: none;
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-  }
+#topics {
+  padding: 36px 38px 38px;
+  background: var(--xm-pane);
+  border: var(--xm-bw) solid var(--xm-border);
+  border-radius: var(--xm-r-card);
+  box-shadow: var(--xm-shadow-pane);
 }
-html[data-theme="light"] #topics {
-  margin-bottom: var(--xm-s6);
-  padding-left: 0;
-  padding-right: 0;
+/* 舱顶高光细线 */
+#topics::before {
+  content: "";
+  position: absolute;
+  left: 10%;
+  right: 10%;
+  top: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--xm-pane-edge), transparent);
+  pointer-events: none;
+}
+#topics .post {
+  max-width: 780px;
+  margin: 0 auto;
+}
+
+/* 文章眉标：ARTICLE · 文章 */
+#topics .postTitle {
+  position: relative;
+  margin: 0 0 16px;
+  line-height: 1.16;
+}
+#topics .postTitle::before {
+  content: "ARTICLE · 文章";
+  display: block;
+  margin: 0 0 14px;
+  font-family: var(--xm-font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: 0.18em;
+  color: var(--xm-accent-text);
+}
+
+#cb_post_title_url {
+  position: relative;
+  display: block;
+  margin: 0 0 18px;
+  padding: 0 0 22px;
+  border-bottom: var(--xm-bw) solid var(--xm-border);
+  font-size: clamp(28px, 3.4vw, 42px);
+  font-weight: 650;
+  line-height: 1.18;
+  letter-spacing: -0.03em;
+  color: var(--xm-text);
+  text-wrap: balance;
+}
+#cb_post_title_url:hover {
+  color: var(--xm-text);
+}
+/* 标题下缘的 56px 冷色光谱刻度：整页唯一一处整段光谱 */
+#cb_post_title_url::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+  width: 56px;
+  height: 4px;
+  border-radius: 4px;
+  background: var(--xm-spectrum);
+}
+
+/* 平台结构是 #topics > .post > #cnblogs_post_body：正文层只留排版 */
+#topics #cnblogs_post_body {
+  margin: 0;
+  padding: 0;
   background: none;
   border: 0;
   border-radius: 0;
@@ -329,87 +753,110 @@ html[data-theme="light"] #topics {
   font-weight: 600;
   color: var(--xm-text);
   /* 运行时由 enhance.js measureHeader() 写入 --xm-header-offset；
-     JS 未执行时兜底 var(--xm-s14)，与 #sideBar top 共用同一变量。 */
-  scroll-margin-top: var(--xm-header-offset, var(--xm-s14));
+     JS 未执行时兜底 104px，与 #sideBar top 共用同一变量。 */
+  scroll-margin-top: var(--xm-header-offset, 104px);
+  scroll-margin-top: calc(var(--xm-header-offset, 104px) + 8px);
 }
 
 #cnblogs_post_body h1 {
   font-size: var(--xm-fs-h1);
   line-height: var(--xm-lh-h1);
-  font-weight: 700;
+  font-weight: 600;
 }
+/* 二级标题：左侧一条 4px 圆角靛蓝竖标 */
 #cnblogs_post_body h2 {
   position: relative;
+  margin: 48px 0 16px;
+  padding: 0 0 0 16px;
+  border: 0;
   font-size: var(--xm-fs-h2);
   line-height: var(--xm-lh-h2);
-  letter-spacing: -0.014em;
-  padding-left: 16px;
-  border-left: 0;
+  letter-spacing: -0.02em;
 }
-/* 二级标题：左侧极光短柱 */
 #cnblogs_post_body h2::before {
   content: "";
   position: absolute;
   left: 0;
   top: 0.24em;
-  bottom: 0.24em;
   width: 4px;
+  height: 1em;
   border-radius: 4px;
-  background: var(--xm-accent-grad);
+  background: var(--xm-accent);
 }
 #cnblogs_post_body h3 {
+  margin: 32px 0 10px;
   font-size: var(--xm-fs-h3);
   line-height: var(--xm-lh-h3);
+  letter-spacing: -0.01em;
+}
+/* 三级标题：行首一颗青绿圆点 */
+#cnblogs_post_body h3::before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 10px;
+  border-radius: 50%;
+  vertical-align: 0.16em;
+  background: var(--xm-accent-2);
 }
 #cnblogs_post_body h4 {
+  margin: 24px 0 8px;
   font-size: var(--xm-fs-body);
+  font-weight: 600;
   line-height: var(--xm-lh-h3);
   color: var(--xm-text-secondary);
 }
 
 #cnblogs_post_body p {
-  margin: 0 0 var(--xm-s4);
+  margin: 0 0 20px;
+  text-wrap: pretty;
 }
 
 #cnblogs_post_body a {
-  font-size: var(--xm-fs-body);
   font-weight: 400;
+  color: var(--xm-accent-text);
   text-decoration: underline;
+  text-decoration-color: var(--xm-accent-line);
   text-decoration-thickness: 1px;
   text-underline-offset: 4px;
+  transition:
+    color var(--xm-dur-fast) var(--xm-ease),
+    text-decoration-color var(--xm-dur-fast) var(--xm-ease);
+}
+#cnblogs_post_body a:hover {
+  color: var(--xm-accent-2);
+  text-decoration-color: currentColor;
 }
 
 #cnblogs_post_body ul,
 #cnblogs_post_body ol {
-  margin: 0 0 var(--xm-s4);
-  padding-left: var(--xm-s5);
+  margin: 0 0 20px;
+  padding-left: 24px;
 }
 #cnblogs_post_body li {
-  margin: var(--xm-s1) 0;
+  margin: 6px 0;
 }
 #cnblogs_post_body li::marker {
-  color: var(--xm-accent-text);
+  color: var(--xm-accent);
 }
 
-/* 引用块：玻璃内嵌面板 + 3px 极光竖条 */
+/* 引用块：一块浅玻璃，左侧 3px 靛蓝竖边 */
 #cnblogs_post_body blockquote {
   position: relative;
-  margin: var(--xm-s6) 0;
-  padding: var(--xm-s4) var(--xm-s5);
-  border-left: 0;
-  background: var(--xm-surface-inset);
-  border-radius: 0 var(--xm-r-code) var(--xm-r-code) 0;
+  margin: 28px 0;
+  padding: 16px 20px;
+  border: var(--xm-bw) solid var(--xm-border);
+  border-left: 3px solid var(--xm-accent);
+  background: var(--xm-surface);
+  border-radius: 4px 18px 18px 4px;
   color: var(--xm-text-secondary);
 }
 #cnblogs_post_body blockquote::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 0;
-  bottom: 0;
-  width: 3px;
-  border-radius: 3px;
-  background: var(--xm-accent-grad);
+  display: none;
+}
+#cnblogs_post_body blockquote p {
+  margin-bottom: 12px;
 }
 #cnblogs_post_body blockquote p:last-child {
   margin-bottom: 0;
@@ -417,29 +864,28 @@ html[data-theme="light"] #topics {
 
 #cnblogs_post_body hr {
   height: var(--xm-bw);
-  margin: var(--xm-s8) 0;
+  margin: 44px 0;
   border: 0;
   background: var(--xm-border);
 }
 
 #cnblogs_post_body strong {
-  font-weight: 700;
+  font-weight: 650;
   color: var(--xm-text);
 }
 
-/* 行内代码 */
+/* 行内代码：圆角小玻璃片 */
 #cnblogs_post_body :not(pre) > code {
-  padding: 2px 7px;
+  padding: 2px 7px 3px;
   background: var(--xm-code-bg);
   border: var(--xm-bw) solid var(--xm-code-border);
-  border-radius: 7px;
+  border-radius: var(--xm-r-inline);
   font-family: var(--xm-font-mono);
-  font-size: 0.9em;
+  font-size: 0.88em;
   color: var(--xm-accent-text);
 }
 
-/* mac 三点由平台用 box-shadow 画出，颜色走 CSS 变量：
-   直接给红黄绿三色（代码块恒为深色底，两种模式下都成立）。 */
+/* mac 三点由平台用 box-shadow 画出，颜色走 CSS 变量（深浅两套代码底共用三点色）。 */
 #cnblogs_post_body pre[data-mac-style],
 .postCon pre[data-mac-style] {
   --mac-style-color-red: var(--xm-code-dot-1);
@@ -454,33 +900,128 @@ html[data-theme="light"] #topics {
   padding-top: 34px;
 }
 
-/* 代码块：两套模式都固定深色，保证对比度；外圈一圈极光微光 */
+/* 代码块：厚玻璃舱，18px 圆角，顶部一道内高光 + 悬浮阴影；底色 / 阴影随模式切换 */
 #cnblogs_post_body pre,
 .postCon pre {
   position: relative; /* 让 .xm-copy 锚定到各自代码块，而非整篇正文 */
-  margin: var(--xm-s6) 0;
-  padding: var(--xm-s4) var(--xm-s5);
+  margin: 26px 0;
+  padding: 20px 22px;
   background: var(--xm-code-block-bg);
   border: var(--xm-bw) solid var(--xm-code-block-border);
   border-radius: var(--xm-r-code);
-  box-shadow: var(--xm-code-block-shadow);
+  box-shadow: var(--xm-shadow-code);
   overflow-x: auto;
-  font-size: var(--xm-fs-small);
-  line-height: var(--xm-lh-small);
+  font-family: var(--xm-font-mono);
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--xm-code-block-fg);
+  tab-size: 2;
 }
 #cnblogs_post_body pre code,
 .postCon pre code {
   padding: 0;
   background: none;
   border: 0;
-  color: var(--xm-code-block-fg);
-  font-family: var(--xm-font-mono);
+  color: inherit;
+  font-family: inherit;
   font-size: inherit;
+}
+
+/* 语法高亮显式覆写平台的 prefers-color-scheme 分支：深色走 One Dark、
+   浅色走 One Light，与首页宣传卡共用同一组令牌，两套模式各自一致。 */
+#cnblogs_post_body pre .hljs-comment,
+#cnblogs_post_body pre .hljs-quote,
+.postCon pre .hljs-comment,
+.postCon pre .hljs-quote {
+  color: var(--xm-code-comment);
+  font-style: italic;
+}
+#cnblogs_post_body pre .hljs-doctag,
+#cnblogs_post_body pre .hljs-keyword,
+#cnblogs_post_body pre .hljs-formula,
+.postCon pre .hljs-doctag,
+.postCon pre .hljs-keyword,
+.postCon pre .hljs-formula {
+  color: var(--xm-code-keyword);
+}
+#cnblogs_post_body pre .hljs-section,
+#cnblogs_post_body pre .hljs-name,
+#cnblogs_post_body pre .hljs-selector-tag,
+#cnblogs_post_body pre .hljs-deletion,
+#cnblogs_post_body pre .hljs-subst,
+.postCon pre .hljs-section,
+.postCon pre .hljs-name,
+.postCon pre .hljs-selector-tag,
+.postCon pre .hljs-deletion,
+.postCon pre .hljs-subst {
+  color: var(--xm-code-tag);
+}
+#cnblogs_post_body pre .hljs-literal,
+.postCon pre .hljs-literal {
+  color: var(--xm-code-literal);
+}
+#cnblogs_post_body pre .hljs-string,
+#cnblogs_post_body pre .hljs-regexp,
+#cnblogs_post_body pre .hljs-addition,
+#cnblogs_post_body pre .hljs-attribute,
+#cnblogs_post_body pre .hljs-meta-string,
+.postCon pre .hljs-string,
+.postCon pre .hljs-regexp,
+.postCon pre .hljs-addition,
+.postCon pre .hljs-attribute,
+.postCon pre .hljs-meta-string {
+  color: var(--xm-code-string);
+}
+#cnblogs_post_body pre .hljs-built_in,
+#cnblogs_post_body pre .hljs-class .hljs-title,
+.postCon pre .hljs-built_in,
+.postCon pre .hljs-class .hljs-title {
+  color: var(--xm-code-builtin);
+}
+#cnblogs_post_body pre .hljs-attr,
+#cnblogs_post_body pre .hljs-variable,
+#cnblogs_post_body pre .hljs-template-variable,
+#cnblogs_post_body pre .hljs-type,
+#cnblogs_post_body pre .hljs-selector-class,
+#cnblogs_post_body pre .hljs-selector-attr,
+#cnblogs_post_body pre .hljs-selector-pseudo,
+#cnblogs_post_body pre .hljs-number,
+.postCon pre .hljs-attr,
+.postCon pre .hljs-variable,
+.postCon pre .hljs-template-variable,
+.postCon pre .hljs-type,
+.postCon pre .hljs-selector-class,
+.postCon pre .hljs-selector-attr,
+.postCon pre .hljs-selector-pseudo,
+.postCon pre .hljs-number {
+  color: var(--xm-code-number);
+}
+#cnblogs_post_body pre .hljs-symbol,
+#cnblogs_post_body pre .hljs-bullet,
+#cnblogs_post_body pre .hljs-link,
+#cnblogs_post_body pre .hljs-meta,
+#cnblogs_post_body pre .hljs-selector-id,
+#cnblogs_post_body pre .hljs-title,
+.postCon pre .hljs-symbol,
+.postCon pre .hljs-bullet,
+.postCon pre .hljs-link,
+.postCon pre .hljs-meta,
+.postCon pre .hljs-selector-id,
+.postCon pre .hljs-title {
+  color: var(--xm-code-func);
+}
+#cnblogs_post_body pre .hljs-emphasis,
+.postCon pre .hljs-emphasis {
+  font-style: italic;
+}
+#cnblogs_post_body pre .hljs-strong,
+.postCon pre .hljs-strong {
+  font-weight: bold;
 }
 
 /* 表格：横向滚动容器由 enhance.js 包好，窄屏不挤压列宽 */
 .xm-table-wrap {
-  margin: var(--xm-s5) 0;
+  margin: 24px 0;
   overflow-x: auto;
   overscroll-behavior-x: contain;
 }
@@ -488,20 +1029,27 @@ html[data-theme="light"] #topics {
   margin: 0;
 }
 
-/* 表格 */
+/* 表格：圆角玻璃片，只留横线 */
 #cnblogs_post_body table {
   width: 100%;
-  margin: var(--xm-s5) 0;
-  border-collapse: collapse;
+  margin: 24px 0;
+  border-collapse: separate;
+  border-spacing: 0;
+  border: var(--xm-bw) solid var(--xm-border);
+  border-radius: 16px;
+  background: var(--xm-surface);
+  overflow: hidden;
   font-size: var(--xm-fs-small);
 }
-/* 只留横线：竖线会让表格变成 Excel，横线才像文档 */
 #cnblogs_post_body th,
 #cnblogs_post_body td {
-  padding: var(--xm-s3) var(--xm-s4);
+  padding: 10px 14px;
   border: 0;
   border-bottom: var(--xm-bw) solid var(--xm-border);
   text-align: left;
+}
+#cnblogs_post_body tbody tr:last-child td {
+  border-bottom: 0;
 }
 #cnblogs_post_body thead th {
   background: none;
@@ -509,7 +1057,7 @@ html[data-theme="light"] #topics {
   font-family: var(--xm-font-mono);
   font-size: 11px;
   font-weight: 500;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--xm-text-muted);
 }
@@ -529,9 +1077,9 @@ html[data-theme="light"] #topics {
   display: block;
   max-width: 100%;
   height: auto;
-  margin: var(--xm-s5) auto;
-  border-radius: var(--xm-r-code);
+  margin: 26px auto;
   border: var(--xm-bw) solid var(--xm-border);
+  border-radius: var(--xm-r-code);
 }
 
 /* ==========================================================================
@@ -539,26 +1087,20 @@ html[data-theme="light"] #topics {
    ========================================================================== */
 #blog_post_info_block,
 .blog-post-info-block {
-  margin-top: var(--xm-s4);
-  padding: var(--xm-s5) var(--xm-s6);
-  background: var(--xm-card-bg);
-  border: var(--xm-bw) solid transparent;
-  border-radius: var(--xm-r-card);
-  box-shadow: var(--xm-shadow-card);
-  font-size: var(--xm-fs-small);
-  color: var(--xm-text-secondary);
-}
-
-/* 文章页里它已经在 #topics 卡片内部，再画一次边框就是双层套盒 */
-#topics #blog_post_info_block,
-#topics .blog-post-info-block {
-  margin-top: var(--xm-s6);
-  padding: var(--xm-s5) 0 0;
+  margin-top: 34px;
+  padding: 26px 0 0;
   background: none;
   border: 0;
   border-top: var(--xm-bw) solid var(--xm-border);
   border-radius: 0;
   box-shadow: none;
+  font-size: var(--xm-fs-small);
+  color: var(--xm-text-secondary);
+}
+
+#topics .blog-post-info-block {
+  margin-top: 32px;
+  padding-top: 24px;
 }
 
 /* Platform blog-common.min.css wins with:
@@ -566,10 +1108,7 @@ html[data-theme="light"] #topics {
      #green_channel a                   [1,0,1] gradient image / shadow / radius
      #green_channel a:link/:visited/:active [1,1,1] !important color + border-*
    A [2,0,0] descendant selector plus !important on exactly the platform-forced
-   properties is the minimum that wins (see diagnostics/cdp-redesign-css-audit.json).
-   The theme's own .xm-chip, #blog_post_info_block a also matches (the widgets
-   really are inside #blog_post_info_block), so restate every visual property. */
-/* 平台给 #green_channel 留了一圈虚线框，这里拆掉，只留按钮本身 */
+   properties is the minimum that wins. Restate every visual property. */
 #green_channel,
 #blog_post_info_block #green_channel {
   border: 0 !important;
@@ -578,9 +1117,7 @@ html[data-theme="light"] #topics {
   background: none !important;
 }
 
-/* 免责声明（#EntryTag > .post-meta-disclaimer）与按钮行之间留出气口：
-   平台原本靠 #green_channel 的 margin-top:10px 撑着，上面那句 margin:0 抹掉后
-   文字和按钮就贴在一起了，这里把间距还给上方的声明行。 */
+/* 免责声明（#EntryTag > .post-meta-disclaimer）与按钮行之间留出气口 */
 #blog_post_info_block #EntryTag {
   margin: 0 0 var(--xm-s4) !important;
 }
@@ -592,25 +1129,25 @@ html[data-theme="light"] #topics {
 #green_channel #green_channel_share {
   display: inline-flex;
   align-items: center;
-  gap: var(--xm-s2);
+  gap: 6px;
   margin: 0 var(--xm-s2) var(--xm-s2) 0;
-  padding: 8px 18px;
-  background: var(--xm-surface-inset) !important;
-  border: var(--xm-bw) solid var(--xm-border) !important;
+  padding: 8px 15px;
+  background: var(--xm-surface) !important;
+  border: var(--xm-bw) solid var(--xm-border-strong) !important;
   border-radius: var(--xm-r-chip) !important;
   box-shadow: none !important;
   text-shadow: none !important;
   color: var(--xm-text-secondary) !important;
   -webkit-text-fill-color: currentColor !important;
-  font-family: var(--xm-font-mono);
-  font-size: var(--xm-fs-caption);
-  letter-spacing: 0.04em;
+  font-family: var(--xm-font-sans);
+  font-size: 12.5px;
+  font-weight: 500;
+  letter-spacing: 0;
   cursor: pointer;
   transition:
     color var(--xm-dur-fast) var(--xm-ease),
-    background var(--xm-dur-fast) var(--xm-ease),
-    border-color var(--xm-dur-fast) var(--xm-ease),
-    box-shadow var(--xm-dur-fast) var(--xm-ease);
+    background-color var(--xm-dur-fast) var(--xm-ease),
+    border-color var(--xm-dur-fast) var(--xm-ease);
 }
 #green_channel #green_channel_favorite:hover,
 #green_channel #green_channel_digg:hover,
@@ -620,29 +1157,28 @@ html[data-theme="light"] #topics {
   color: var(--xm-accent-text) !important;
   background: var(--xm-accent-soft) !important;
   border-color: var(--xm-accent) !important;
-  box-shadow: var(--xm-glow-accent) !important;
 }
 
-/* Primary action: only "好文要顶" gets the accent treatment; the other three
-   stay neutral. Same [2,0,0] specificity and !important on the platform-forced
-   properties as the shared rule, and declared AFTER it so source order decides
-   in our favour. The generic :hover rule above is [2,1,0] and already supplies
-   accent text/border/glow, so digg keeps its soft fill on hover too. */
+/* Primary action: only "好文要顶" gets the indigo fill. Same [2,0,0] specificity
+   and declared AFTER the shared rule so source order decides in our favour. */
 #green_channel #green_channel_digg {
-  background: var(--xm-accent-grad-deep) !important;
-  color: var(--xm-accent-contrast) !important;
+  background: var(--xm-accent-deep) !important;
   border-color: transparent !important;
-  box-shadow: var(--xm-shadow-cta) !important;
+  color: var(--xm-accent-contrast) !important;
+  font-weight: 600;
+  box-shadow:
+    0 16px 34px -16px var(--xm-accent-line),
+    inset 0 1px 0 var(--xm-highlight) !important;
+}
+#green_channel #green_channel_digg:hover {
+  background: var(--xm-accent-deep) !important;
+  color: var(--xm-accent-contrast) !important;
+  filter: brightness(0.94);
 }
 
 /* ---------- 推荐 / 反对（#div_digg）----------
-   平台原始样式是一块雪碧图按钮：黄色大数字 + 下沉文字，与整页风格完全脱节。
-   拍平成两枚 ghost 胶囊，与 green_channel 按钮同一视觉语言。
-   平台 blog-common.css 对 .diggit/.buryit 用的是 class 选择器 + 背景图，
-   这里的 ID 后代选择器 ([1,1,0]) 稳赢，背景仍加 !important 兜底雪碧图。 */
+   平台原始样式是一块雪碧图按钮；这里拍平成两枚胶囊描边按钮。 */
 #div_digg {
-  /* 平台对 #div_digg 用 float:right + 固定宽度：float 容器收缩到 min-content，
-     会把按钮压成一个字宽导致文字竖排。改为普通 flex 容器并右对齐。 */
   float: none !important;
   width: auto !important;
   height: auto !important;
@@ -651,40 +1187,40 @@ html[data-theme="light"] #topics {
   display: flex;
   justify-content: flex-end;
   align-items: center;
-  gap: var(--xm-s3);
+  gap: var(--xm-s2);
+  margin-bottom: var(--xm-s2) !important;
 }
 #div_digg .diggit,
 #div_digg .buryit {
   display: inline-flex;
   align-items: center;
-  gap: var(--xm-s2);
+  gap: 6px;
   margin: 0;
-  padding: var(--xm-s2) var(--xm-s4);
-  /* 平台给 .diggit/.buryit 设了固定 width/height 并用雪碧图画「推荐/反对」文字，
-     背景拍平后必须连宽高一起重置，再由 ::after 补回文字。 */
+  padding: 8px 15px;
   flex: none;
   width: auto !important;
   height: auto !important;
   min-width: 0;
   min-height: 0;
   white-space: nowrap;
-  background: var(--xm-surface-inset) !important;
+  background: transparent !important;
   background-image: none !important;
-  border: var(--xm-bw) solid var(--xm-border) !important;
+  border: var(--xm-bw) solid var(--xm-border-strong) !important;
   border-radius: var(--xm-r-chip) !important;
   box-shadow: none !important;
   cursor: pointer;
   transition:
     color var(--xm-dur-fast) var(--xm-ease),
-    background var(--xm-dur-fast) var(--xm-ease),
-    border-color var(--xm-dur-fast) var(--xm-ease),
-    box-shadow var(--xm-dur-fast) var(--xm-ease);
+    background-color var(--xm-dur-fast) var(--xm-ease),
+    border-color var(--xm-dur-fast) var(--xm-ease);
 }
 /* 平台 DOM 里没有「推荐/反对」文字节点（那是雪碧图的一部分），这里补回 */
 #div_digg .diggit::after,
 #div_digg .buryit::after {
-  font-family: var(--xm-font-mono);
-  font-size: var(--xm-fs-caption);
+  font-family: var(--xm-font-sans);
+  font-size: 12.5px;
+  font-weight: 500;
+  letter-spacing: 0;
   line-height: 1;
 }
 #div_digg .diggit::after {
@@ -698,12 +1234,10 @@ html[data-theme="light"] #topics {
   color: var(--xm-accent-text);
   background: var(--xm-accent-soft) !important;
   border-color: var(--xm-accent) !important;
-  box-shadow: var(--xm-glow-accent);
 }
 #div_digg .diggit.diggit_on {
-  background: var(--xm-accent-grad-deep) !important;
+  background: var(--xm-accent-deep) !important;
   border-color: transparent !important;
-  box-shadow: var(--xm-shadow-cta);
 }
 /* 数字：平台给 .diggnum/.burynum 配了黄/灰底色块和绝对定位，全部拍平 */
 #div_digg .diggnum,
@@ -720,10 +1254,10 @@ html[data-theme="light"] #topics {
   color: inherit !important;
   font-family: var(--xm-font-mono);
   font-size: var(--xm-fs-small);
-  font-weight: 600;
+  font-weight: 500;
   line-height: inherit;
 }
-/* 「推荐」「反对」文字：等宽小字，跟 chip 语言一致 */
+/* 「推荐」「反对」文字：等宽小字 */
 #div_digg .diggword,
 #div_digg .buryword {
   display: inline;
@@ -731,7 +1265,7 @@ html[data-theme="light"] #topics {
   padding: 0 !important;
   background: none !important;
   color: inherit !important;
-  font-family: var(--xm-font-mono);
+  font-family: var(--xm-font-sans);
   font-size: var(--xm-fs-caption);
   line-height: inherit;
   text-indent: 0 !important;
@@ -739,10 +1273,11 @@ html[data-theme="light"] #topics {
 #div_digg .diggit {
   color: var(--xm-accent-text);
   background: var(--xm-accent-soft) !important;
-  border-color: var(--xm-accent-line) !important;
+  border-color: var(--xm-accent) !important;
 }
 #div_digg .buryit {
-  color: var(--xm-text-muted);
+  color: var(--xm-text-secondary);
+  background: var(--xm-surface) !important;
 }
 #div_digg .diggit_on,
 #div_digg .diggit_on .diggnum,
@@ -753,326 +1288,11 @@ html[data-theme="light"] #topics {
   display: none;
 }
 
-/* ==========================================================================
-   4. 侧栏模块
-   每个模块是一张小玻璃卡片（与正文卡片同一材质、更小圆角与内边距），
-   模块标题是带极光小点的等宽小标签。
-   ========================================================================== */
-#sideBarMain .newsItem,
-#sideBarMain .sidebar-block,
-#sideBarMain #blog-calendar,
-#sideBarMain #sidebar_categories {
-  margin: 0;
-  padding: var(--xm-s5) 18px;
-  background: var(--xm-card-bg);
-  border: var(--xm-bw) solid transparent;
-  border-radius: 16px;
-  box-shadow: var(--xm-shadow-card);
-  backdrop-filter: blur(var(--xm-glass-blur)) saturate(140%);
-  -webkit-backdrop-filter: blur(var(--xm-glass-blur)) saturate(140%);
-}
-
-/* #leftcontentcontainer / #blog-sidecolumn are plain wrappers; make them
-   transparent flex columns so each .sidebar-block renders as its own card. */
-#sideBarMain #leftcontentcontainer,
-#sideBarMain #blog-sidecolumn {
-  display: flex;
-  flex-direction: column;
-  gap: var(--xm-s3);
-  margin: 0;
-  padding: 0;
-  background: none;
-  border: 0;
-  box-shadow: none;
-}
-#sideBarMain #leftcontentcontainer:empty,
-#sideBarMain #blog-sidecolumn:empty {
-  display: none;
-}
-
-.catListTitle,
-.newsItem .catListTitle {
-  display: flex;
-  align-items: center;
-  gap: var(--xm-s2);
-  margin: 0 0 var(--xm-s3);
-  padding: 0;
-  border: 0;
-  font-family: var(--xm-font-mono);
-  font-size: 11px;
-  font-weight: 500;
-  line-height: 1.5;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--xm-text-muted);
-}
-/* 模块标题前的极光小点 */
-.catListTitle::before {
-  content: "";
-  display: inline-block;
-  flex: none;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--xm-accent-grad);
-  box-shadow: var(--xm-shadow-dot);
-}
-.newsItem .catListTitle::after {
-  display: none;
-}
-
-.newsItem ul,
-#sideBarMain .sidebar-block ul {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.newsItem ul li,
-#sideBarMain .sidebar-block ul li {
-  padding: var(--xm-s1) 0;
-  border: 0;
-  font-size: var(--xm-fs-small);
-  line-height: 1.55;
-}
-
-.newsItem ul li a,
-#sideBarMain .sidebar-block ul li a {
-  position: relative;
-  display: inline-block;
-  color: var(--xm-text-secondary);
-  transition: color var(--xm-dur-fast) var(--xm-ease);
-}
-.newsItem ul li a::before {
-  display: none;
-}
-.newsItem ul li a:hover,
-#sideBarMain .sidebar-block ul li a:hover {
-  color: var(--xm-text);
-  padding-left: 0;
-}
-
-/* 侧栏公告正文（昵称/园龄等）也按同一字阶收 */
-#sideBarMain .sidebar-news,
-#sideBarMain #profile_block {
-  font-size: var(--xm-fs-small);
-  line-height: 1.95;
-  color: var(--xm-text-muted);
-}
-#sideBarMain #profile_block a {
-  color: var(--xm-text-secondary);
-}
-#sideBarMain #profile_block a:hover {
-  color: var(--xm-accent-text);
-}
-#sideBarMain #p_b_follow a {
-  display: inline-flex;
-  align-items: center;
-  margin-top: var(--xm-s2);
-  padding: 5px 14px;
-  border-radius: var(--xm-r-chip);
-  background: var(--xm-accent-soft);
-  box-shadow: var(--xm-ring-accent-soft);
-  font-family: var(--xm-font-mono);
-  font-size: var(--xm-fs-caption);
-  line-height: 1.5;
-  color: var(--xm-accent-text);
-  transition:
-    color var(--xm-dur-fast) var(--xm-ease),
-    background var(--xm-dur) var(--xm-ease);
-}
-#sideBarMain #p_b_follow a:hover {
-  background: var(--xm-accent-deep);
-  color: var(--xm-accent-contrast);
-}
-
-/* 标签云 */
-.catListTag ul {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--xm-s2);
-}
-.catListTag ul li {
-  padding: 0;
-  border: 0;
-}
-
-/* 分类/档案是嵌套结构，内外都加 padding 会凭空多出一截 */
-#sideBarMain #sidebar_categories {
-  padding: var(--xm-s5) 18px;
-}
-#sideBarMain #sidebar_categories > div {
-  padding: 0;
-  border: 0;
-}
-/* 外层 #sidebar_categories 已是玻璃卡；内嵌的 .sidebar-block（如 #sidebar_postarchive）
-   不再画第二张卡。只清 padding/border 会残留白色内高光与投影，在浅色卡面上显出一圈
-   幽灵白框，所以背景、圆角、阴影、毛玻璃也一并清空，退回纯排版容器。 */
-#sideBarMain #sidebar_categories > .sidebar-block,
-#sideBarMain .sidebar-block .sidebar-block {
-  margin: 0;
-  padding: 0;
-  background: none;
-  border: 0;
-  border-radius: 0;
-  box-shadow: none;
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-}
-
-/* 空模块：平台异步渲染（sidebar-lists）会吐出只有空白的分节
-   （#sidebar_toptags / #sidebar_topcommentedposts / #sidebar_topdiggedposts /
-   #sidebar_recentcomments）。每条分节带 border-top，空的时候就是一条孤立的分隔线。
-   用 :has() 判断「有没有实际子节点」，内容异步填进来后会自动恢复显示，
-   不写死 id，避免以后真有了标签/评论反而被永久隐藏。
-   注意：:has() 不能嵌套 :has()（CSS 规范禁止），一旦嵌套整条规则会被丢弃，
-   所以这里只能写单层，不要为了「标题在但列表空」再套一层。 */
-#sideBarMain .sidebar-block:not(:has(*)) {
-  display: none !important;
-}
-
-/* 兜底：给脚本 / 手工挂 .xm-empty 用 */
-.xm-empty {
-  display: none !important;
-}
-
-/* ---------- 日历 ---------- */
-#blogCalendar.Cal {
-  width: 100%;
-  border-collapse: collapse;
-  font-family: var(--xm-font-mono);
-}
-#blogCalendar .CalTitle td {
-  padding: 0 0 var(--xm-s2);
-  font-size: 11px;
-  letter-spacing: 0.04em;
-  color: var(--xm-text-secondary);
-}
-#blogCalendar .CalNextPrev a {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 20px;
-  height: 20px;
-  border-radius: var(--xm-r-button);
-  color: var(--xm-text-muted);
-  transition: color var(--xm-dur-fast) var(--xm-ease), background-color var(--xm-dur-fast) var(--xm-ease);
-}
-#blogCalendar .CalNextPrev a:hover {
-  color: var(--xm-text);
-  background: var(--xm-surface-hover);
-}
-#blogCalendar .CalDayHeader {
-  padding: var(--xm-s1) 0;
-  font-size: 10.5px;
-  font-weight: 400;
-  letter-spacing: 0.04em;
-  color: var(--xm-text-muted);
-  border: 0;
-}
-#blogCalendar td {
-  padding: 3px 0;
-  border: 0;
-  font-size: 11.5px;
-  line-height: 1.6;
-  color: var(--xm-text-secondary);
-  text-align: center;
-}
-#blogCalendar td.CalWeekendDay {
-  color: var(--xm-text-muted);
-}
-#blogCalendar td.CalOtherMonthDay {
-  color: color-mix(in srgb, var(--xm-text-muted) 50%, transparent);
-}
-#blogCalendar td.CalToday,
-#blogCalendar td.CalTodayDay {
-  color: var(--xm-accent-contrast);
-  /* 同主按钮：白字必须落在 accent-deep 上，bg 用 --xm-accent 只有 1.73:1 */
-  background: var(--xm-accent-grad-deep);
-  border-radius: 9px;
-  font-weight: 600;
-  box-shadow: var(--xm-shadow-cta);
-}
-#blogCalendar td a {
-  color: var(--xm-accent-text);
-}
-#blogCalendar td a:hover {
-  color: var(--xm-accent);
-}
-
-/* ---------- 搜索 ---------- */
-#sidebar_search_box {
-  margin: 0;
-}
-.div_my_zzk {
-  display: flex;
-  align-items: center;
-  gap: var(--xm-s2);
-}
-.div_my_zzk .input_my_zzk,
-.div_my_zzk input[type="text"] {
-  flex: 1 1 auto;
-  min-width: 0;
-  /* 输入框和按钮锁同一个高度：平台原始是 content-box + height:24px，
-     我们加 7px 纵向 padding 后实际 40px，按钮那边却是另一套盒模型，
-     两者高度对不上、文字还会压到底边。统一 border-box + 固定高度最稳。 */
-  box-sizing: border-box;
-  height: 40px;
-  line-height: 1.4;
-  padding: 0 12px;
-  background: var(--xm-surface-inset);
-  border: var(--xm-bw) solid var(--xm-border);
-  border-radius: var(--xm-r-input);
-  color: var(--xm-text);
-  font-family: inherit;
-  font-size: var(--xm-fs-small);
-  transition: border-color var(--xm-dur-fast) var(--xm-ease), box-shadow var(--xm-dur-fast) var(--xm-ease);
-}
-.div_my_zzk .input_my_zzk::placeholder {
-  color: var(--xm-text-muted);
-}
-.div_my_zzk .input_my_zzk:focus {
-  outline: none;
-  border-color: var(--xm-accent);
-  box-shadow: 0 0 0 3px var(--xm-accent-soft);
-}
-.div_my_zzk #btnZzk,
-.div_my_zzk .btn_my_zzk,
-.div_my_zzk input[type="button"] {
-  flex: 0 0 auto;
-  /* 平台给的是 height:26px + 左右 padding:5px，堆上我们的 7px 纵向 padding 后
-     内容盒比行盒还矮，input 的文字于是贴到底边。统一成和输入框一样的盒模型，
-     文字由浏览器在内容盒里居中，不再靠 padding 撑。 */
-  box-sizing: border-box;
-  height: 40px;
-  line-height: 1;
-  padding: 0 16px;
-  background: var(--xm-accent-grad-deep);
-  border: var(--xm-bw) solid transparent;
-  border-radius: var(--xm-r-input);
-  box-shadow: var(--xm-shadow-cta);
-  color: var(--xm-accent-contrast);
-  font-family: inherit;
-  font-size: var(--xm-fs-small);
-  font-weight: 500;
-  cursor: pointer;
-  transition: filter var(--xm-dur-fast) var(--xm-ease), box-shadow var(--xm-dur-fast) var(--xm-ease);
-}
-.div_my_zzk #btnZzk:hover,
-.div_my_zzk input[type="button"]:hover {
-  color: var(--xm-accent-contrast);
-  filter: brightness(1.08);
-  box-shadow: var(--xm-shadow-cta);
-}
-
 /* ---------- 互动条 + 作者卡 ----------
-   平台原始布局：#author_profile { float:left; width:280px } 与
-   #div_digg { float:right; width:125px }。两个 float 并排的结果是
-   作者卡自带一条只有 280px 长的上边线（看起来像半截断裂的分隔线），
-   推荐/反对被甩到右侧半空，中间留下大片空白。
+   平台原始布局是两个 float（#author_profile 280px 左浮、#div_digg 125px 右浮）。
    这里把 #blog_post_info 变成 flex 容器：
      第一行 = 按钮组 + 右对齐的推荐/反对
-     第二行 = 整宽作者卡（上边线贯穿整栏） */
+     第二行 = 整宽作者卡 */
 #blog_post_info {
   display: flex;
   flex-wrap: wrap;
@@ -1093,8 +1313,7 @@ html[data-theme="light"] #topics {
   flex-wrap: wrap;
   align-items: center;
   gap: var(--xm-s2);
-  /* 平台给 #green_channel 锁了 width:350px，四颗按钮的 max-content 约 356px，
-     第四颗「微信分享」必被单独挤到第二行。放开宽度，让按钮按可用空间自然排布。 */
+  /* 平台给 #green_channel 锁了 width:350px，四颗按钮略宽于它就会被迫折行 */
   width: auto !important;
   max-width: 100%;
 }
@@ -1106,25 +1325,23 @@ html[data-theme="light"] #topics {
   margin-left: auto !important;
 }
 
-/* ---------- 作者卡：头像 + 昵称 + 数据，一行读完 ---------- */
+/* ---------- 作者卡：一块内嵌浅玻璃，圆角方形头像 + 昵称 + 数据 + 关注 ---------- */
 #author_profile {
   order: 3;
   flex: 1 0 100%;
-  /* 平台是 float:left + width:280px，必须连宽高一起重置 */
   float: none !important;
   width: auto !important;
-  /* 平台把它留在 content-box：880px 内容 + 32px 内边距 + 2px 描边 = 914px，
-     整张作者卡会探出正文栏 34px。 */
   box-sizing: border-box;
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: var(--xm-s3) var(--xm-s5);
   margin: var(--xm-s5) 0 0 !important;
-  padding: var(--xm-s4);
-  background: var(--xm-surface-inset);
+  padding: 16px 18px;
+  background: var(--xm-surface);
   border: var(--xm-bw) solid var(--xm-border);
-  border-radius: var(--xm-r-code);
+  border-radius: 22px;
+  box-shadow: inset 0 1px 0 var(--xm-highlight-soft);
   color: var(--xm-text-secondary);
   font-size: var(--xm-fs-small);
 }
@@ -1134,9 +1351,7 @@ html[data-theme="light"] #topics {
   gap: var(--xm-s3);
   min-width: 0;
 }
-/* 平台 .author_avatar 带 float:left 和 padding-top:5px/padding-left:2px，
-   40×40 的盒子被撑成 42×45 的非正方形，border-radius:999px 于是画成胶囊
-   而不是圆。清掉 padding/float 并锁死正方形才是正圆。 */
+/* 平台 .author_avatar 带 float 与 padding，会撑成非正方形；清掉并锁死正方形 */
 #author_profile .author_avatar {
   float: none !important;
   display: block;
@@ -1148,9 +1363,9 @@ html[data-theme="light"] #topics {
   padding: 0 !important;
   margin: 0 !important;
   aspect-ratio: 1 / 1;
-  border: var(--xm-bw) solid transparent;
-  border-radius: 50% !important;
-  box-shadow: var(--xm-avatar-ring);
+  border: 0;
+  border-radius: 15px !important;
+  box-shadow: var(--xm-shadow-avatar);
   object-fit: cover;
   vertical-align: middle;
 }
@@ -1175,10 +1390,10 @@ html[data-theme="light"] #topics {
 }
 #author_profile_detail a:first-child {
   flex: 1 0 100%;
-  font-family: inherit;
+  font-family: var(--xm-font-sans);
   font-size: var(--xm-fs-small);
-  font-weight: 500;
-  letter-spacing: -0.01em;
+  font-weight: 600;
+  letter-spacing: 0;
   color: var(--xm-text);
 }
 #author_profile_detail a:hover,
@@ -1194,17 +1409,23 @@ html[data-theme="light"] #topics {
 #author_profile_follow a {
   display: inline-flex;
   align-items: center;
-  padding: 5px 14px;
+  padding: 8px 16px;
   border: var(--xm-bw) solid var(--xm-accent-line);
-  border-radius: var(--xm-r-chip);
+  border-radius: var(--xm-r-button);
   background: var(--xm-accent-soft);
-  font-family: var(--xm-font-mono);
-  font-size: var(--xm-fs-caption);
+  font-family: var(--xm-font-sans);
+  font-size: 12.5px;
+  font-weight: 500;
+  letter-spacing: 0;
   color: var(--xm-accent-text);
-  transition: color var(--xm-dur-fast) var(--xm-ease), background var(--xm-dur) var(--xm-ease);
+  transition:
+    color var(--xm-dur-fast) var(--xm-ease),
+    background-color var(--xm-dur-fast) var(--xm-ease),
+    border-color var(--xm-dur-fast) var(--xm-ease);
 }
 #author_profile_follow a:hover {
   background: var(--xm-accent-deep);
+  border-color: transparent;
   color: var(--xm-accent-contrast);
 }
 
@@ -1216,7 +1437,7 @@ html[data-theme="light"] #topics {
   border-top: var(--xm-bw) solid var(--xm-border);
   font-family: var(--xm-font-mono);
   font-size: var(--xm-fs-caption);
-  line-height: var(--xm-lh-caption);
+  line-height: var(--xm-lh-small);
   color: var(--xm-text-muted);
 }
 #post_next_prev a {
@@ -1226,6 +1447,324 @@ html[data-theme="light"] #topics {
 }
 #post_next_prev a:hover {
   color: var(--xm-accent-text);
+}
+
+/* ==========================================================================
+   4. 侧栏模块：每个模块是一扇独立的悬浮玻璃 pane，竖向留 18px 舱距；
+   标题是「渐变短线 + 等宽大写字」的舱室标签。
+   ========================================================================== */
+#sideBarMain .newsItem,
+#sideBarMain .sidebar-block,
+#sideBarMain #blog-calendar,
+#sideBarMain #sidebar_categories {
+  margin: 0;
+  padding: 20px 22px;
+  background: var(--xm-pane);
+  border: var(--xm-bw) solid var(--xm-border);
+  border-radius: 24px;
+  box-shadow: var(--xm-shadow-pane);
+  -webkit-backdrop-filter: blur(var(--xm-pane-blur)) saturate(160%);
+  backdrop-filter: blur(var(--xm-pane-blur)) saturate(160%);
+}
+
+/* #leftcontentcontainer / #blog-sidecolumn are plain wrappers; keep them
+   transparent flex columns so each .sidebar-block acts as its own pane. */
+#sideBarMain #leftcontentcontainer,
+#sideBarMain #blog-sidecolumn {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  margin: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+#sideBarMain #leftcontentcontainer:empty,
+#sideBarMain #blog-sidecolumn:empty {
+  display: none;
+}
+
+/* 舱室标签：短渐变线 + 等宽大写字 */
+.catListTitle,
+.newsItem .catListTitle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 14px;
+  padding: 0;
+  border: 0;
+  font-family: var(--xm-font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1.6;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--xm-text-muted);
+}
+.catListTitle::before {
+  content: "";
+  flex: none;
+  width: 14px;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--xm-accent), var(--xm-accent-2));
+}
+.newsItem .catListTitle::after {
+  display: none;
+}
+.sidebar-card-title-a {
+  color: inherit;
+}
+.sidebar-card-title-a:hover {
+  color: var(--xm-accent-text);
+}
+
+.newsItem ul,
+#sideBarMain .sidebar-block ul,
+#sideBarMain #sidebar_categories ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.newsItem ul li,
+#sideBarMain .sidebar-block ul li,
+#sideBarMain #sidebar_categories ul li {
+  padding: 6px 0;
+  border: 0;
+  font-size: var(--xm-fs-small);
+  line-height: 1.6;
+  color: var(--xm-text-muted);
+}
+.newsItem ul li a,
+#sideBarMain .sidebar-block ul li a,
+#sideBarMain #sidebar_categories ul li a {
+  position: relative;
+  display: inline;
+  color: var(--xm-text-secondary);
+  transition: color var(--xm-dur-fast) var(--xm-ease);
+}
+.newsItem ul li a::before {
+  display: none;
+}
+.newsItem ul li a:hover,
+#sideBarMain .sidebar-block ul li a:hover,
+#sideBarMain #sidebar_categories ul li a:hover {
+  color: var(--xm-accent-text);
+}
+
+/* 侧栏公告正文（昵称/园龄等） */
+#sideBarMain .sidebar-news,
+#sideBarMain #profile_block {
+  font-size: var(--xm-fs-small);
+  line-height: 1.95;
+  color: var(--xm-text-muted);
+}
+#sideBarMain #profile_block a {
+  color: var(--xm-text-secondary);
+}
+#sideBarMain #profile_block a:hover {
+  color: var(--xm-accent-text);
+}
+#sideBarMain #p_b_follow a {
+  display: inline-flex;
+  align-items: center;
+  margin-top: var(--xm-s2);
+  padding: 6px 14px;
+  border: var(--xm-bw) solid var(--xm-accent-line);
+  border-radius: var(--xm-r-button);
+  background: var(--xm-accent-soft);
+  font-family: var(--xm-font-sans);
+  font-size: 12.5px;
+  font-weight: 500;
+  letter-spacing: 0;
+  line-height: 1.5;
+  color: var(--xm-accent-text);
+  transition:
+    color var(--xm-dur-fast) var(--xm-ease),
+    background-color var(--xm-dur-fast) var(--xm-ease);
+}
+#sideBarMain #p_b_follow a:hover {
+  background: var(--xm-accent-deep);
+  border-color: transparent;
+  color: var(--xm-accent-contrast);
+}
+
+/* 标签云 */
+.catListTag ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--xm-s2);
+}
+.catListTag ul li {
+  padding: 0;
+  border: 0;
+}
+
+/* 分类/档案是嵌套结构：#sidebar_categories 是外层面板，内嵌的 .sidebar-block
+   退回纯排版容器，不再叠第二层面板。 */
+#sideBarMain #sidebar_categories > div {
+  padding: 0;
+  border: 0;
+}
+#sideBarMain #sidebar_categories > .sidebar-block,
+#sideBarMain .sidebar-block .sidebar-block {
+  margin: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+/* 空模块：平台异步渲染（sidebar-lists）会吐出只有空白的分节；
+   用 :has() 判断「有没有实际子节点」，内容异步填进来后会自动恢复显示。
+   注意：:has() 不能嵌套 :has()（CSS 规范禁止），这里只能写单层。 */
+#sideBarMain .sidebar-block:not(:has(*)) {
+  display: none !important;
+}
+
+/* 兜底：给脚本 / 手工挂 .xm-empty 用 */
+.xm-empty {
+  display: none !important;
+}
+
+/* ---------- 日历 ---------- */
+#blogCalendar.Cal {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--xm-font-mono);
+}
+#blog-calendar::before {
+  content: "CALENDAR · 日历";
+  display: block;
+  margin-bottom: var(--xm-s3);
+  font-family: var(--xm-font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1.6;
+  letter-spacing: 0.16em;
+  color: var(--xm-text-muted);
+}
+#blogCalendar .CalTitle td {
+  padding: 0 0 var(--xm-s2);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: var(--xm-text-secondary);
+}
+#blogCalendar .CalNextPrev a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  color: var(--xm-text-muted);
+  transition:
+    color var(--xm-dur-fast) var(--xm-ease),
+    background-color var(--xm-dur-fast) var(--xm-ease);
+}
+#blogCalendar .CalNextPrev a:hover {
+  color: var(--xm-text);
+  background: var(--xm-surface-hover);
+}
+#blogCalendar .CalDayHeader {
+  padding: var(--xm-s1) 0;
+  border: 0;
+  font-size: 10px;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  color: var(--xm-text-muted);
+}
+#blogCalendar td {
+  padding: 3px 0;
+  border: 0;
+  font-size: 11.5px;
+  line-height: 1.6;
+  color: var(--xm-text-secondary);
+  text-align: center;
+}
+#blogCalendar td.CalWeekendDay {
+  color: var(--xm-text-muted);
+}
+#blogCalendar td.CalOtherMonthDay {
+  color: color-mix(in srgb, var(--xm-text-muted) 48%, transparent);
+}
+#blogCalendar td.CalToday,
+#blogCalendar td.CalTodayDay {
+  /* 白字必须落在 accent-deep 上（≥7:1） */
+  background: var(--xm-accent-deep);
+  border-radius: var(--xm-r-chip);
+  color: var(--xm-accent-contrast);
+  font-weight: 500;
+}
+#blogCalendar td a {
+  color: var(--xm-accent-text);
+}
+#blogCalendar td a:hover {
+  color: var(--xm-accent-2);
+}
+
+/* ---------- 搜索：胶囊输入框 + 靛蓝胶囊按钮 ---------- */
+#sidebar_search_box {
+  margin: 0;
+}
+.div_my_zzk {
+  display: flex;
+  align-items: center;
+  gap: var(--xm-s2);
+}
+.div_my_zzk .input_my_zzk,
+.div_my_zzk input[type="text"] {
+  flex: 1 1 auto;
+  min-width: 0;
+  box-sizing: border-box;
+  height: 40px;
+  padding: 0 14px;
+  background: var(--xm-surface);
+  border: var(--xm-bw) solid var(--xm-border-strong);
+  border-radius: var(--xm-r-button);
+  color: var(--xm-text);
+  font-family: var(--xm-font-sans);
+  font-size: var(--xm-fs-small);
+  line-height: 1.4;
+  transition:
+    border-color var(--xm-dur-fast) var(--xm-ease),
+    box-shadow var(--xm-dur-fast) var(--xm-ease);
+}
+.div_my_zzk .input_my_zzk::placeholder {
+  color: var(--xm-text-muted);
+}
+.div_my_zzk .input_my_zzk:focus {
+  outline: none;
+  border-color: var(--xm-accent);
+  box-shadow: 0 0 0 4px var(--xm-accent-soft);
+}
+.div_my_zzk #btnZzk,
+.div_my_zzk .btn_my_zzk,
+.div_my_zzk input[type="button"] {
+  flex: 0 0 auto;
+  box-sizing: border-box;
+  height: 40px;
+  padding: 0 16px;
+  background: var(--xm-accent-deep);
+  border: var(--xm-bw) solid transparent;
+  border-radius: var(--xm-r-button);
+  color: var(--xm-accent-contrast);
+  font-family: var(--xm-font-sans);
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1;
+  cursor: pointer;
+  transition: filter var(--xm-dur-fast) var(--xm-ease);
+}
+.div_my_zzk #btnZzk:hover,
+.div_my_zzk input[type="button"]:hover {
+  color: var(--xm-accent-contrast);
+  filter: brightness(0.9);
 }
 
 /* ==========================================================================
@@ -1240,26 +1779,28 @@ button.xm-primary {
   align-items: center;
   justify-content: center;
   gap: var(--xm-s2);
-  padding: 9px 22px;
+  padding: 11px 22px;
   border: 0;
-  border-radius: var(--xm-r-chip);
-  /* 实心主按钮必须用 accent-deep 起阶：accent（浅阶）上压白字只有 2.76:1，
-     deep 阶上是 5.67:1（浅色套 6.34:1）。详见 docs/visual-spec.md §5。 */
-  background: var(--xm-accent-grad-deep);
-  box-shadow: var(--xm-shadow-cta-lg);
+  border-radius: var(--xm-r-button);
+  /* 实心主按钮必须用 accent-deep 起阶：accent（浅阶）上压白字只有 2.4:1 */
+  background: var(--xm-accent-deep);
   color: var(--xm-accent-contrast);
-  font-family: var(--xm-font-mono);
-  font-size: var(--xm-fs-small);
-  font-weight: 500;
-  line-height: var(--xm-lh-small);
+  box-shadow:
+    0 16px 34px -16px var(--xm-accent-line),
+    inset 0 1px 0 var(--xm-highlight);
+  font-family: var(--xm-font-sans);
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1.5;
   cursor: pointer;
-  transition: filter var(--xm-dur-fast) var(--xm-ease), box-shadow var(--xm-dur) var(--xm-ease);
+  transition: filter var(--xm-dur-fast) var(--xm-ease);
 }
 .xm-btn:hover,
 .comment_btn:hover,
 input[type="submit"]:hover {
   /* 压暗而非提亮：提亮会把白字对比度拉到 4.5 以下 */
-  filter: brightness(0.94);
+  filter: brightness(0.9);
 }
 .xm-btn:active,
 .comment_btn:active,
@@ -1268,17 +1809,16 @@ input[type="submit"]:active {
 }
 
 .xm-btn--ghost {
-  background: var(--xm-surface-inset);
-  border: var(--xm-bw) solid var(--xm-border);
+  border: var(--xm-bw) solid var(--xm-border-strong);
+  background: var(--xm-surface);
   box-shadow: none;
   color: var(--xm-text-secondary);
 }
 .xm-btn--ghost:hover {
-  color: var(--xm-accent-text);
-  background: var(--xm-accent-soft);
   border-color: var(--xm-accent);
+  background: var(--xm-accent-soft);
+  color: var(--xm-accent-text);
   filter: none;
-  box-shadow: var(--xm-glow-accent);
 }
 
 .xm-chip {
@@ -1287,38 +1827,35 @@ input[type="submit"]:active {
   padding: 4px 12px;
   border: var(--xm-bw) solid var(--xm-border);
   border-radius: var(--xm-r-chip);
-  background: var(--xm-surface-inset);
-  font-family: var(--xm-font-mono);
-  font-size: var(--xm-fs-caption);
-  letter-spacing: 0.03em;
+  background: var(--xm-surface);
+  font-family: var(--xm-font-sans);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0;
   color: var(--xm-text-secondary);
   transition:
     color var(--xm-dur-fast) var(--xm-ease),
     border-color var(--xm-dur-fast) var(--xm-ease),
-    background var(--xm-dur-fast) var(--xm-ease),
-    box-shadow var(--xm-dur-fast) var(--xm-ease);
+    background-color var(--xm-dur-fast) var(--xm-ease);
 }
 .xm-chip:hover {
-  color: var(--xm-accent-text);
-  background: var(--xm-accent-soft);
   border-color: var(--xm-accent);
-  box-shadow: var(--xm-glow-accent);
+  background: var(--xm-accent-soft);
+  color: var(--xm-accent-text);
 }
 /* .catListTag a 及稳定 id 的完整声明与 hover 见下方第 13 节（显式化） */
 
 /* ==========================================================================
-   6. 评论
+   6. 评论：每条评论是一块小玻璃、输入区是一扇大玻璃舱
    ========================================================================== */
 .feedbackItem,
 .feedbackListSubtitle + .feedbackItem {
-  margin: 0 0 var(--xm-s3);
-  padding: var(--xm-s5) var(--xm-s6);
-  background: var(--xm-card-bg);
-  border: var(--xm-bw) solid transparent;
-  border-radius: var(--xm-r-card);
-  box-shadow: var(--xm-shadow-card);
-  backdrop-filter: blur(var(--xm-glass-blur)) saturate(140%);
-  -webkit-backdrop-filter: blur(var(--xm-glass-blur)) saturate(140%);
+  margin: 0 0 12px;
+  padding: 18px 20px;
+  background: var(--xm-pane);
+  border: var(--xm-bw) solid var(--xm-border);
+  border-radius: 20px;
+  box-shadow: var(--xm-shadow-pane);
   font-size: var(--xm-fs-small);
 }
 
@@ -1342,13 +1879,12 @@ input[type="submit"]:active {
 }
 
 #comment_form_container {
-  padding: var(--xm-s5) var(--xm-s6);
-  background: var(--xm-card-bg);
-  border: var(--xm-bw) solid transparent;
-  border-radius: var(--xm-r-card);
-  box-shadow: var(--xm-shadow-card);
-  backdrop-filter: blur(var(--xm-glass-blur)) saturate(140%);
-  -webkit-backdrop-filter: blur(var(--xm-glass-blur)) saturate(140%);
+  margin-top: var(--xm-s5);
+  padding: 22px;
+  background: var(--xm-pane);
+  border: var(--xm-bw) solid var(--xm-border);
+  border-radius: 24px;
+  box-shadow: var(--xm-shadow-pane);
   /* 「[Ctrl+Enter快捷键提交]」是服务端渲染的裸文本节点，CSS 无法直接命中，
      只能靠容器继承把它的字体收敛到主题语言。 */
   font-family: var(--xm-font-mono);
@@ -1356,9 +1892,7 @@ input[type="submit"]:active {
   color: var(--xm-text-muted);
 }
 
-/* ---------- 提交评论 / 退出 操作行 ----------
-   平台 #commentbox_opt a 默认带 padding-left:10px 的蓝色裸链，
-   拍平成主按钮旁的等宽灰字链接。 */
+/* ---------- 提交评论 / 退出 操作行 ---------- */
 #commentbox_opt {
   display: flex;
   align-items: center;
@@ -1381,7 +1915,7 @@ input[type="submit"]:active {
   width: auto !important;
   height: auto !important;
   margin: 0;
-  line-height: var(--xm-lh-small);
+  line-height: 1.5;
 }
 
 /* ---------- 编辑推荐 ----------
@@ -1402,11 +1936,12 @@ input[type="submit"]:active {
 #under_post_card1:not(:empty),
 #under_post_card2:not(:empty) {
   margin: var(--xm-s4) 0;
-  padding: var(--xm-s5) var(--xm-s6);
-  background: var(--xm-card-bg);
-  border: var(--xm-bw) solid transparent;
-  border-radius: var(--xm-r-card);
-  box-shadow: var(--xm-shadow-card);
+  padding: var(--xm-s4) 0;
+  background: none;
+  border: 0;
+  border-top: var(--xm-bw) solid var(--xm-border);
+  border-bottom: var(--xm-bw) solid var(--xm-border);
+  border-radius: 0;
   font-family: var(--xm-font-mono);
   font-size: var(--xm-fs-caption);
   line-height: var(--xm-lh-small);
@@ -1417,10 +1952,11 @@ input[type="submit"]:active {
 #under_post_card2 b {
   display: block;
   margin-bottom: var(--xm-s2);
+  font-family: var(--xm-font-mono);
+  font-size: 10.5px;
   font-weight: 600;
-  font-size: var(--xm-fs-caption);
-  letter-spacing: 0.06em;
-  color: var(--xm-text-secondary);
+  letter-spacing: 0.16em;
+  color: var(--xm-text-muted);
 }
 #under_post_card1 ul {
   margin: 0;
@@ -1444,9 +1980,7 @@ input[type="submit"]:active {
 #opt_under_post a:hover,
 #under_post_card1 a:hover,
 #under_post_card2 a:hover {
-  color: var(--xm-accent-text);
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  color: var(--xm-accent-2);
 }
 #opt_under_post .c_ad_block,
 #under_post_card1 .c_ad_block,
@@ -1454,8 +1988,7 @@ input[type="submit"]:active {
   display: none;
 }
 
-/* ---------- 评论导航（刷新评论 / 刷新页面 / 返回顶部）----------
-   平台原生是一行蓝色裸链接，拍平成右对齐的等宽小字链接组。 */
+/* ---------- 评论导航（刷新评论 / 刷新页面 / 返回顶部）---------- */
 #comment_nav {
   margin: var(--xm-s4) 0;
   text-align: right;
@@ -1476,7 +2009,7 @@ input[type="submit"]:active {
 
 /* ---------- 评论编辑器工具栏 ----------
    「编辑 / 预览」tab 与 B/链接/代码/引用/图片 图标按钮都是平台原生样式，
-   统一收进发丝线语言：tab 选中态用 accent 下划线，图标按钮用 ghost 小方钮。 */
+   统一收进胶囊语言：tab 选中态用靛蓝下划线，图标按钮用灰化滤镜。 */
 .commentbox_title {
   display: flex;
   align-items: center;
@@ -1505,7 +2038,6 @@ input[type="submit"]:active {
   color: var(--xm-accent-text);
   border-bottom-color: var(--xm-accent);
 }
-/* 右侧图标动作区：整体推到右边，内部图标统一尺寸/颜色 */
 .commentbox_title .comment_actions {
   margin-left: auto;
   display: inline-flex;
@@ -1516,7 +2048,7 @@ input[type="submit"]:active {
 .commentbox_title .comment_actions img,
 .commentbox_title .comment_actions svg {
   display: inline-block;
-  opacity: 0.75;
+  opacity: 0.72;
   cursor: pointer;
   transition: opacity var(--xm-dur-fast) var(--xm-ease);
 }
@@ -1525,9 +2057,8 @@ input[type="submit"]:active {
 .commentbox_title .comment_actions svg:hover {
   opacity: 1;
 }
-/* 图标若是 <img>，用 filter 兜住彩色小图标发灰发光不协调的问题 */
 .commentbox_title .comment_actions img {
-  filter: grayscale(1) brightness(1.6);
+  filter: grayscale(1) brightness(1.5);
 }
 .commentbox_title .comment_actions img:hover {
   filter: grayscale(0) brightness(1);
@@ -1542,17 +2073,16 @@ input[type="url"],
 input[type="password"],
 textarea,
 select {
-  padding: var(--xm-s2) var(--xm-s3);
-  background: var(--xm-surface-inset);
-  border: var(--xm-bw) solid var(--xm-border);
+  padding: 10px 12px;
+  background: var(--xm-bg-elevated);
+  border: var(--xm-bw) solid var(--xm-border-strong);
   border-radius: var(--xm-r-input);
   color: var(--xm-text);
   font-family: inherit;
   font-size: var(--xm-fs-small);
   transition:
     border-color var(--xm-dur-fast) var(--xm-ease),
-    box-shadow var(--xm-dur-fast) var(--xm-ease),
-    background var(--xm-dur-fast) var(--xm-ease);
+    box-shadow var(--xm-dur-fast) var(--xm-ease);
 }
 input[type="text"]:focus,
 input[type="email"]:focus,
@@ -1560,25 +2090,15 @@ input[type="url"]:focus,
 input[type="password"]:focus,
 textarea:focus,
 select:focus {
-  background: var(--xm-surface-inset);
-  box-shadow: 0 0 0 3px var(--xm-accent-soft);
+  outline: none;
+  border-color: var(--xm-accent);
+  box-shadow: 0 0 0 4px var(--xm-accent-soft);
 }
 textarea {
   width: 100%;
-}
-input:focus,
-textarea:focus,
-select:focus {
-  outline: none;
-  border-color: var(--xm-accent);
-  box-shadow: 0 0 0 3px var(--xm-accent-soft);
-}
-
-/* 统一焦点环 */
-:focus-visible {
-  outline: var(--xm-bw-focus) solid var(--xm-accent);
-  outline-offset: 2px;
-  border-radius: var(--xm-s1);
+  box-sizing: border-box;
+  min-height: 96px;
+  resize: vertical;
 }
 
 /* ==========================================================================
@@ -1591,40 +2111,39 @@ select:focus {
 
 #nav_next_page a {
   display: inline-block;
-  padding: 9px 24px;
-  border: var(--xm-bw) solid var(--xm-border);
-  border-radius: var(--xm-r-chip);
-  background: var(--xm-card-bg);
-  box-shadow: var(--xm-shadow-card);
-  font-family: var(--xm-font-mono);
-  font-size: var(--xm-fs-small);
+  padding: 10px 26px;
+  border: var(--xm-bw) solid var(--xm-border-strong);
+  border-radius: var(--xm-r-button);
+  background: var(--xm-surface);
+  font-family: var(--xm-font-sans);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0;
   color: var(--xm-text-secondary);
   transition:
     color var(--xm-dur-fast) var(--xm-ease),
-    background var(--xm-dur-fast) var(--xm-ease),
-    border-color var(--xm-dur-fast) var(--xm-ease),
-    box-shadow var(--xm-dur-fast) var(--xm-ease);
+    background-color var(--xm-dur-fast) var(--xm-ease),
+    border-color var(--xm-dur-fast) var(--xm-ease);
 }
 #nav_next_page a:hover {
-  color: var(--xm-accent-text);
-  background: var(--xm-accent-soft);
   border-color: var(--xm-accent);
-  box-shadow: var(--xm-glow-accent);
+  background: var(--xm-accent-soft);
+  color: var(--xm-accent-text);
 }
 
 /* ==========================================================================
    9. 主题增强控件（JS 注入）
    ========================================================================== */
+/* 阅读进度：页面顶部 3px 冷色光谱丝 */
 .xm-progress {
   position: fixed;
   top: 0;
   left: 0;
   z-index: var(--xm-z-toast);
   width: 0%;
-  height: 2px;
-  border-radius: 0 2px 2px 0;
-  background: var(--xm-accent-grad);
-  box-shadow: var(--xm-shadow-progress);
+  height: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--xm-spectrum);
   transition: width 80ms linear;
 }
 
@@ -1639,18 +2158,16 @@ select:focus {
 }
 
 .xm-fab__btn {
-  width: 42px;
-  height: 42px;
+  width: 44px;
+  height: 44px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   padding: 0;
-  border: var(--xm-bw) solid transparent;
-  border-radius: var(--xm-r-chip);
-  background: var(--xm-card-bg);
-  box-shadow: var(--xm-shadow-card);
-  backdrop-filter: blur(16px) saturate(150%);
-  -webkit-backdrop-filter: blur(16px) saturate(150%);
+  border: var(--xm-bw) solid var(--xm-border-strong);
+  border-radius: 50%;
+  background: var(--xm-bg-elevated);
+  box-shadow: var(--xm-shadow-popover);
   color: var(--xm-text-secondary);
   cursor: pointer;
   opacity: 0;
@@ -1660,8 +2177,8 @@ select:focus {
     opacity var(--xm-dur) var(--xm-ease),
     transform var(--xm-dur) var(--xm-ease),
     color var(--xm-dur-fast) var(--xm-ease),
-    background var(--xm-dur) var(--xm-ease),
-    box-shadow var(--xm-dur-fast) var(--xm-ease);
+    border-color var(--xm-dur-fast) var(--xm-ease),
+    background-color var(--xm-dur-fast) var(--xm-ease);
 }
 .xm-fab__btn.is-visible {
   opacity: 1;
@@ -1669,9 +2186,9 @@ select:focus {
   pointer-events: auto;
 }
 .xm-fab__btn:hover {
+  border-color: var(--xm-accent);
+  background: var(--xm-accent-soft);
   color: var(--xm-accent-text);
-  background: var(--xm-card-bg-hover);
-  box-shadow: var(--xm-glow-accent);
 }
 
 .xm-copy {
@@ -1679,19 +2196,18 @@ select:focus {
   top: var(--xm-s2);
   right: var(--xm-s2);
   z-index: 1;
-  padding: 2px 8px;
+  padding: 3px 10px;
   border: var(--xm-bw) solid var(--xm-code-copy-border);
-  border-radius: var(--xm-r-input);
+  border-radius: var(--xm-r-button);
   background: var(--xm-code-copy-bg);
   color: var(--xm-code-copy-fg);
   font-family: var(--xm-font-mono);
   font-size: var(--xm-fs-caption);
+  letter-spacing: 0.04em;
   cursor: pointer;
   opacity: 0;
   /* opacity:0 alone left a clickable ghost hit area on non-hover devices. */
   pointer-events: none;
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
   transition:
     opacity var(--xm-dur) var(--xm-ease),
     color var(--xm-dur-fast) var(--xm-ease),
@@ -1711,12 +2227,12 @@ select:focus {
   outline-offset: 2px;
 }
 .xm-copy:hover {
-  color: var(--xm-accent-text);
   border-color: var(--xm-accent);
+  color: var(--xm-accent-text);
 }
 .xm-copy.is-done {
-  color: var(--xm-code-copy-done);
   border-color: var(--xm-code-copy-done-border);
+  color: var(--xm-code-copy-done);
 }
 
 /* Touch devices have no hover: keep the copy button visible and clickable.
@@ -1749,25 +2265,25 @@ select:focus {
 }
 
 /* ==========================================================================
-   11. Phase 3 · TOC 浮层（body 级 fixed 非模态，三档断点默认折叠）
+   11. TOC 浮层（body 级 fixed 非模态，三档断点默认折叠）
    ========================================================================== */
 .xm-toc {
   --l3: var(--xm-s5);                 /* 三级缩进，断点内收窄 */
   position: fixed;
-  right: calc(var(--xm-s5) + 42px + var(--xm-s3)); /* 避开右下 FAB 竖条 */
+  right: calc(var(--xm-s5) + 44px + var(--xm-s3)); /* 避开右下 FAB 竖条 */
   bottom: var(--xm-s5);
   z-index: var(--xm-z-overlay);
   display: flex;
   flex-direction: column;
-  width: 272px;
-  max-width: calc(100vw - var(--xm-s5) - 42px - var(--xm-s3) - var(--xm-s4));
+  width: 276px;
+  max-width: calc(100vw - var(--xm-s5) - 44px - var(--xm-s3) - var(--xm-s4));
   padding: var(--xm-s4);
-  background: var(--xm-card-bg);
-  border: var(--xm-bw) solid transparent;
-  border-radius: 16px;
+  background: var(--xm-pane-deep);
+  -webkit-backdrop-filter: blur(var(--xm-pane-blur)) saturate(160%);
+  backdrop-filter: blur(var(--xm-pane-blur)) saturate(160%);
+  border: var(--xm-bw) solid var(--xm-border);
+  border-radius: 24px;
   box-shadow: var(--xm-shadow-popover);
-  backdrop-filter: blur(24px) saturate(150%);
-  -webkit-backdrop-filter: blur(24px) saturate(150%);
   color: var(--xm-text);
 }
 /* [hidden] 必须显式压过 .xm-toc 的 display:flex，收起时真正移出 Tab 序列 */
@@ -1786,23 +2302,33 @@ select:focus {
 .xm-toc__title {
   margin: 0;
   font-family: var(--xm-font-mono);
-  font-size: var(--xm-fs-small);
+  font-size: 11px;
   font-weight: 600;
-  line-height: var(--xm-lh-small);
-  letter-spacing: 0.06em;
+  line-height: 1.5;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--xm-text-secondary);
+  color: var(--xm-text-muted);
+}
+.xm-toc__title::before {
+  content: "";
+  display: inline-block;
+  width: 12px;
+  height: 2px;
+  margin-right: 8px;
+  border-radius: 2px;
+  vertical-align: middle;
+  background: var(--xm-spectrum);
 }
 .xm-toc__toggle {
-  width: 32px;
-  height: 32px;
+  width: 30px;
+  height: 30px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   padding: 0;
   border: var(--xm-bw) solid var(--xm-border-strong);
-  border-radius: var(--xm-r-button);
-  background: transparent;
+  border-radius: 50%;
+  background: var(--xm-surface);
   color: var(--xm-text-secondary);
   cursor: pointer;
   transition:
@@ -1810,8 +2336,8 @@ select:focus {
     border-color var(--xm-dur-fast) var(--xm-ease);
 }
 .xm-toc__toggle:hover {
-  color: var(--xm-accent-text);
   border-color: var(--xm-accent);
+  color: var(--xm-accent-text);
 }
 .xm-toc__body {
   padding-top: var(--xm-s2);
@@ -1833,9 +2359,9 @@ select:focus {
 }
 .xm-toc__item > a {
   display: block;
-  padding: var(--xm-s2) var(--xm-s3);
-  border-left: 2px solid transparent;   /* is-active 用 2px 左边框，不用 4px 星点 */
-  border-radius: var(--xm-r-button);
+  padding: 8px 11px;
+  border: 0;
+  border-radius: 12px;
   font-size: var(--xm-fs-small);
   line-height: var(--xm-lh-small);
   color: var(--xm-text-secondary);
@@ -1849,33 +2375,41 @@ select:focus {
   color: var(--xm-text-muted);
 }
 .xm-toc__item > a:hover {
-  color: var(--xm-accent-text);
+  color: var(--xm-text);
   background: var(--xm-surface-hover);
 }
 .xm-toc__item > a.is-active {
-  color: var(--xm-accent-text);
   background: var(--xm-accent-soft);
-  border-left-color: var(--xm-accent);
+  color: var(--xm-accent-text);
 }
 
 /* ==========================================================================
-   12. Phase 3 · 归档页（两套平台结构并列，作用域 #mainContent .forFlow）
+   12. 归档页（两套平台结构并列，作用域 #mainContent .forFlow）
        月归档 .entrylist > .entrylistItem / 日归档·首页 .day > .postTitle
    ========================================================================== */
-/* 分组标题（月归档 "11 2026 档案"）：等宽小标签，不加色块 */
+/* 分组标题（月归档 "11 2026 档案"）：等宽舱室标签 + 渐变短线 */
 #mainContent .forFlow .entrylistTitle {
   margin: 0 0 var(--xm-s4);
   padding-left: 0;
   border-left: 0;
   font-family: var(--xm-font-mono);
   font-size: 11px;
-  font-weight: 500;
+  font-weight: 600;
   line-height: 1.5;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--xm-text-muted);
 }
-/* 月归档描述 / 条目标题带：small + 1px 分隔 */
+.entrylistTitle::before {
+  content: "";
+  display: inline-block;
+  width: 14px;
+  height: 2px;
+  margin-right: 8px;
+  border-radius: 2px;
+  vertical-align: middle;
+  background: linear-gradient(90deg, var(--xm-accent), var(--xm-accent-2));
+}
 #mainContent .forFlow .entrylistDescription,
 #mainContent .forFlow .entrylistPosttitle {
   margin: 0 0 var(--xm-s3);
@@ -1883,7 +2417,6 @@ select:focus {
   border-bottom: var(--xm-bw) solid var(--xm-border);
   font-size: var(--xm-fs-small);
 }
-/* 日期：等宽 caption / muted / letter-spacing .04em（与既有 .dayTitle 一致） */
 #mainContent .forFlow .dayTitle,
 #mainContent .forFlow .dayTitle a,
 #mainContent .forFlow .entrylistItem a[title="permalink"] {
@@ -1893,31 +2426,40 @@ select:focus {
   letter-spacing: 0.04em;
   color: var(--xm-text-muted);
 }
-/* 条目实线分隔 + 圆角 + hover 面（月归档条目非卡片，避免卡片套卡片） */
+/* 条目：每篇一扇玻璃 pane */
 #mainContent .forFlow .entrylistItem {
   min-width: 0;
-  padding: var(--xm-s4) 0;
-  border-bottom: var(--xm-bw) solid var(--xm-border);
-  border-radius: 0;
+  margin: 0 0 12px;
+  padding: 18px 22px;
+  background: var(--xm-pane);
+  border: var(--xm-bw) solid var(--xm-border);
+  border-radius: 22px;
+  box-shadow: var(--xm-shadow-pane);
+  transition:
+    transform var(--xm-dur) var(--xm-ease),
+    border-color var(--xm-dur) var(--xm-ease),
+    box-shadow var(--xm-dur) var(--xm-ease);
 }
 #mainContent .forFlow .entrylistItem:hover {
-  background: var(--xm-surface-hover);
+  transform: translateY(-2px);
+  border-color: var(--xm-pane-edge);
+  box-shadow: var(--xm-shadow-pane-hover);
 }
 #mainContent .forFlow .entrylistItem:last-child {
-  border-bottom: 0;
+  margin-bottom: 0;
 }
 #mainContent .forFlow .entrylistPostSummary {
   min-width: 0;
   font-size: var(--xm-fs-small);
   color: var(--xm-text-secondary);
 }
-/* 月归档条目标题：hover 复用 .newsItem ul li a 的 4px 星点（同一套声明值，不新增动效） */
 #mainContent .forFlow .entrylistItemTitle {
   position: relative;
   display: inline-block;
   color: var(--xm-text);
   font-size: var(--xm-fs-body);
   font-weight: 600;
+  letter-spacing: -0.015em;
   text-decoration: none;
   transition: color var(--xm-dur-fast) var(--xm-ease);
 }
@@ -1927,7 +2469,6 @@ select:focus {
 #mainContent .forFlow .entrylistItemTitle:hover {
   color: var(--xm-accent-text);
 }
-/* 阅读全文 / 摘要链接 */
 #mainContent .forFlow .c_b_p_desc_readmore {
   font-family: var(--xm-font-mono);
   font-size: var(--xm-fs-caption);
@@ -1938,7 +2479,6 @@ select:focus {
   font-size: var(--xm-fs-small);
   color: var(--xm-text-secondary);
 }
-/* 归档条目元信息：与首页卡片同一套等宽小字 */
 #mainContent .forFlow .entrylistItemPostDesc {
   margin-top: var(--xm-s3);
   font-family: var(--xm-font-mono);
@@ -1953,26 +2493,23 @@ select:focus {
   color: var(--xm-text-secondary);
 }
 
-/* 日归档 / 首页列表：标题沿用现有 .postTitle（无卡片套卡片），不加分隔线 */
+/* 日归档 / 首页列表：标题沿用 .postTitle，不加分隔线 */
 #mainContent .forFlow .day > .postTitle {
   padding-bottom: 0;
   border-bottom: 0;
 }
-/* 侧栏档案模块稳定 id 纳入同一作用域 */
 #sidebar_postarchive .catListTitle,
 #sidebar_postarchive.catListPostArchive .catListTitle {
   font-family: var(--xm-font-mono);
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.08em;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--xm-text-muted);
 }
 #sidebar_postarchive ul li {
   border-bottom: 0;
 }
-
-/* 侧栏标题统一为等宽小标签：不加左轨、不加缩进 */
 .entrylistTitle,
 .catListTitle {
   position: relative;
@@ -1980,13 +2517,9 @@ select:focus {
 .catListTitle {
   padding-left: 0;
 }
-/* Archive group titles stay plain text; sidebar module titles keep their aurora dot. */
-.entrylistTitle::before {
-  display: none;
-}
 
 /* ==========================================================================
-   13. Phase 3 · 标签云（.catListTag a 显式化 + 稳定 id 并列；不伪造数据）
+   13. 标签云（.catListTag a 显式化 + 稳定 id 并列；不伪造数据）
    ========================================================================== */
 .catListTag ul,
 #sidebar_toptags,
@@ -2005,34 +2538,33 @@ select:focus {
 #EntryTag a {
   display: inline-flex;
   align-items: center;
-  padding: 4px 12px;
+  padding: 6px 13px;
   border: var(--xm-bw) solid var(--xm-border);
   border-radius: var(--xm-r-chip);
-  background: var(--xm-surface-inset);
-  font-family: var(--xm-font-mono);
-  font-size: var(--xm-fs-caption);
-  letter-spacing: 0.03em;
+  background: var(--xm-surface);
+  font-family: var(--xm-font-sans);
+  font-size: 12.5px;
+  font-weight: 500;
+  letter-spacing: 0;
   color: var(--xm-text-secondary);
   text-decoration: none;
   transition:
     color var(--xm-dur-fast) var(--xm-ease),
-    background var(--xm-dur-fast) var(--xm-ease),
-    border-color var(--xm-dur-fast) var(--xm-ease),
-    box-shadow var(--xm-dur-fast) var(--xm-ease);
+    background-color var(--xm-dur-fast) var(--xm-ease),
+    border-color var(--xm-dur-fast) var(--xm-ease);
 }
 .catListTag a:hover,
 #sidebar_toptags a:hover,
 #taglist a:hover,
 #MyTag1_dtTagList a:hover,
 #EntryTag a:hover {
-  color: var(--xm-accent-text);
-  background: var(--xm-accent-soft);
   border-color: var(--xm-accent);
-  box-shadow: var(--xm-glow-accent);
+  background: var(--xm-accent-soft);
+  color: var(--xm-accent-text);
 }
 
 /* ==========================================================================
-   14. Phase 3 · 平台目录按钮 / FAB 隐藏态 / sr-only
+   14. 平台目录按钮 / FAB 隐藏态 / skip link
    ========================================================================== */
 /* 平台注入的 5 个 .cnblogs-toc-button（H1 + 4 个正文标题内）必须隐藏 */
 .cnblogs-toc-button,
@@ -2047,29 +2579,18 @@ select:focus {
 .xm-fab__btn.is-visible:active {
   transform: translateY(1px);
 }
-/* 无障碍语义节点（live 播报 + aria-describedby 描述，各 1 个） */
-.xm-sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
-}
 
-/* 键盘跳转链接：默认移出画面，聚焦时贴顶浮现（不遮挡工具条） */
+/* 键盘跳转链接：默认移出画面，聚焦时贴顶浮现 */
 .xm-skip {
   position: fixed;
-  top: -48px;
+  top: -56px;
   left: 16px;
   z-index: var(--xm-z-fab);
-  padding: var(--xm-s2) var(--xm-s4);
+  padding: 10px 18px;
+  border: var(--xm-bw) solid var(--xm-accent);
   border-radius: var(--xm-r-button);
   background: var(--xm-bg-elevated);
-  border: var(--xm-bw) solid var(--xm-border-strong);
+  box-shadow: var(--xm-shadow-popover);
   color: var(--xm-text);
   font-size: var(--xm-fs-small);
   line-height: var(--xm-lh-small);
@@ -2081,12 +2602,12 @@ select:focus {
 }
 
 /* ==========================================================================
-   15. Phase 3 · 响应式（断点硬编码，媒体查询条件不能用 var()）
+   15. 响应式（断点硬编码，媒体查询条件不能用 var()）
    ========================================================================== */
 @media (max-width: 900px) {
   .xm-toc {
     left: var(--xm-s4);
-    right: calc(var(--xm-s5) + 42px + var(--xm-s2)); /* 覆盖式面板，避开 FAB */
+    right: calc(var(--xm-s5) + 44px + var(--xm-s2)); /* 覆盖式面板，避开 FAB */
     bottom: var(--xm-s5);
     width: auto;
     max-width: none;
@@ -2101,16 +2622,82 @@ select:focus {
   }
 }
 @media (max-width: 640px) {
+  /* 信息流：pane 与行一起收窄，序号块缩到 32px */
+  #mainContent .forFlow:has(> .day) {
+    padding: 6px 6px 8px;
+    border-radius: 22px;
+  }
+  .forFlow > .day {
+    grid-template-columns: 38px minmax(0, 1fr);
+    column-gap: 12px;
+    padding: 16px 10px;
+    border-radius: 18px;
+  }
+  .forFlow > .day .dayTitle::before {
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    font-size: 11px;
+  }
+  .forFlow > .day > .postTitle {
+    font-size: 17px;
+  }
+  .forFlow > .day > .postCon {
+    font-size: 13px;
+  }
+
+  /* 文章页：正文舱收窄内边距 */
+  #topics {
+    padding: 24px 18px 24px;
+    border-radius: 22px;
+  }
   #cb_post_title_url {
-    font-size: 24px;
-    line-height: 1.32;
+    font-size: 25px;
+    line-height: 1.24;
+    padding-bottom: 18px;
+  }
+  #cnblogs_post_body h2 {
+    margin-top: 36px;
+    font-size: 20px;
+  }
+  #cnblogs_post_body h3 {
+    margin-top: 26px;
+    font-size: 17px;
+  }
+  #cnblogs_post_body pre,
+  .postCon pre {
+    margin-left: 0;
+    margin-right: 0;
+    padding: 16px 16px;
+    font-size: 12.5px;
+    border-radius: 14px;
   }
   .xm-table-wrap > table {
     min-width: 460px;
   }
+
+  /* 互动条：窄屏 4 颗动作按钮改等宽 2×2，推荐/反对独占下一行右对齐 */
+  #blog_post_info #green_channel {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100% !important;
+  }
+  #green_channel #green_channel_digg,
+  #green_channel #green_channel_follow,
+  #green_channel #green_channel_favorite,
+  #green_channel #green_channel_wechat,
+  #green_channel #green_channel_share {
+    justify-content: center;
+  }
+  #blog_post_info #div_digg {
+    flex: 1 0 100%;
+    margin-top: var(--xm-s2) !important;
+    justify-content: flex-start;
+  }
+
   .xm-toc {
     left: var(--xm-s3);
-    right: calc(var(--xm-s3) + 42px + var(--xm-s1));
+    right: calc(var(--xm-s3) + 44px + var(--xm-s1));
     --l3: var(--xm-s2);
   }
   .xm-toc__body {
@@ -2123,51 +2710,25 @@ select:focus {
     right: var(--xm-s3);
     bottom: var(--xm-s3);
   }
-  #topics,
-  #cnblogs_post_body {
-    padding: var(--xm-s6) var(--xm-s4);
-    border-radius: var(--xm-r-card);
-  }
-  .day {
-    padding: var(--xm-s5) var(--xm-s4);
-  }
-  #mainContent .forFlow > .day:first-of-type {
-    padding: var(--xm-s6) var(--xm-s4) var(--xm-s5);
-    border-radius: 20px;
-  }
-  #mainContent .forFlow > .day:first-of-type::before {
-    left: var(--xm-s4);
-    right: var(--xm-s4);
-  }
-  #mainContent .forFlow > .day:first-of-type .postTitle {
-    font-size: 24px;
-  }
-  /* 互动条：窄屏 4 颗动作按钮自然流会折成 3+1，「微信分享」孤零零掉到第二行。
-     改成等宽 2×2，推荐/反对独占下一行右对齐。 */
-  #blog_post_info #green_channel {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    width: 100% !important;
-  }
-  #green_channel #green_channel_digg,
-  #green_channel #green_channel_follow,
-  #green_channel #green_channel_favorite,
-  #green_channel #green_channel_wechat {
-    justify-content: center;
-  }
-  #blog_post_info #div_digg {
-    flex: 1 0 100%;
-    margin-top: var(--xm-s2) !important;
-  }
 }
 
 /* ==========================================================================
-   16. Phase 3 · reduced-motion 局部终态兜底（不改上面 728–737 全局规则）
+   16. reduced-motion 局部终态兜底（不改上面全局降级规则）
    ========================================================================== */
 @media (prefers-reduced-motion: reduce) {
   .day,
+  .entrylistItem,
+  .xm-hero__stage,
+  .xm-hero__cta,
+  .xm-hero__ghost {
+    transition: none;
+  }
+  .xm-hero__win,
+  .xm-hero__widget {
+    animation: none;
+  }
   .day:hover,
-  #mainContent .forFlow > .day:first-of-type:hover {
+  #mainContent .forFlow .entrylistItem:hover {
     transform: none;
   }
   .xm-btn:active,
@@ -2176,24 +2737,18 @@ select:focus {
   .xm-fab__btn.is-visible:active {
     transform: none;
   }
-  .xm-fab__btn.is-visible {
-    opacity: 1;
-    transform: none;
+  .xm-fab__btn {
+    transition: none;
   }
   .xm-toc__item > a.is-active,
   .xm-toc__item > a:hover,
   .xm-toc__toggle:hover {
     transition: none;
   }
-  #mainContent .forFlow .entrylistItemTitle:hover::before {
-    opacity: 1;
-    transform: translateY(-50%) scale(1);
-    transition: none;
-  }
 }
 
 /* ==========================================================================
-   17. Phase 4 · 阅读增强（行号槽 / 图片灯箱 / 阅读时长 / 表格 hover）
+   17. 阅读增强（行号槽 / 图片灯箱 / 阅读时长 / 表格 hover）
    ========================================================================== */
 /* 行号槽：仅在没有原生 hljs 行号时启用；与 <code> 并列，绝不进入复制文本 */
 pre.has-ln {
@@ -2210,8 +2765,8 @@ pre.has-ln > code {
   padding-right: var(--xm-s3);
   border-right: var(--xm-bw) solid var(--xm-code-border);
   font-family: var(--xm-font-mono);
-  font-size: var(--xm-fs-small);
-  line-height: var(--xm-lh-small);
+  font-size: 13px;
+  line-height: 1.7;
   color: var(--xm-code-ln-fg);
   text-align: right;
   white-space: pre;
@@ -2234,6 +2789,9 @@ pre.has-ln:has(table.hljs-ln) > .xm-code-ln {
 .postCon pre table.hljs-ln {
   width: 100%;
   margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
   border-collapse: collapse;
   font-size: inherit;
 }
@@ -2267,6 +2825,12 @@ pre.has-ln:has(table.hljs-ln) > .xm-code-ln {
 /* 代码表格的行不参与正文表格的 hover 高亮 */
 #cnblogs_post_body table:not(.hljs-ln) tbody tr:hover {
   background: var(--xm-surface-hover);
+}
+
+/* 可点开灯箱的正文图片给放大镜指针（标记由 enhance.js 的 data-xm-zoom 写入） */
+#cnblogs_post_body img[data-xm-zoom="1"],
+.postCon img[data-xm-zoom="1"] {
+  cursor: zoom-in;
 }
 
 /* 图片灯箱：原生 <dialog> + showModal()；[open] 配对显示，关闭按钮 ≥44px */
@@ -2305,7 +2869,7 @@ pre.has-ln:has(table.hljs-ln) > .xm-code-ln {
   justify-content: center;
   padding: 0;
   border: var(--xm-bw) solid var(--xm-border-strong);
-  border-radius: var(--xm-r-button);
+  border-radius: 50%;
   background: var(--xm-bg-elevated);
   color: var(--xm-text);
   font-size: var(--xm-fs-h2);
@@ -2313,14 +2877,14 @@ pre.has-ln:has(table.hljs-ln) > .xm-code-ln {
   cursor: pointer;
 }
 .xm-lightbox__close:hover {
-  color: var(--xm-accent-text);
   border-color: var(--xm-accent);
+  color: var(--xm-accent-text);
 }
 .xm-lightbox img {
   max-width: 100%;
   max-height: 100%;
-  border-radius: var(--xm-r-code);
   border: var(--xm-bw) solid var(--xm-border-strong);
+  border-radius: var(--xm-r-input);
   box-shadow: var(--xm-shadow-popover);
   cursor: default;
 }
@@ -2328,39 +2892,42 @@ body.xm-lb-open {
   overflow: hidden;
 }
 
-/* 阅读时长：文章页是一枚浅底胶囊，列表卡片里退成纯文字接在日期后 */
+/* 阅读时长：文章页是一枚胶囊读数签（圆点 + 文字），列表里退成纯文字接在日期后 */
 .xm-readmeta {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  margin: 0 0 var(--xm-s5);
-  padding: 4px 12px;
+  gap: 8px;
+  margin: 0 0 26px;
+  padding: 6px 13px;
+  border: var(--xm-bw) solid var(--xm-border);
   border-radius: var(--xm-r-chip);
-  background: var(--xm-accent-soft);
-  box-shadow: var(--xm-ring-accent-soft);
+  background: var(--xm-surface);
+  box-shadow: none;
   font-family: var(--xm-font-mono);
   font-size: var(--xm-fs-caption);
-  letter-spacing: 0.05em;
+  font-weight: 400;
+  letter-spacing: 0.06em;
   line-height: 1.5;
-  color: var(--xm-accent-text);
+  color: var(--xm-text-muted);
 }
 .xm-readmeta::before {
   content: "";
-  width: 5px;
-  height: 5px;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
-  background: var(--xm-accent-grad);
+  background: var(--xm-accent);
 }
-/* 列表卡片：跟在日期后面，不占一整行 */
+/* 列表：跟在日期后面，不占一整行 */
 .xm-readmeta--inline {
   display: inline;
   margin: 0;
   padding: 0;
+  border: 0;
   border-radius: 0;
   background: none;
   box-shadow: none;
   font-size: inherit;
-  letter-spacing: 0.04em;
+  letter-spacing: inherit;
   color: inherit;
 }
 .xm-readmeta--inline::before {

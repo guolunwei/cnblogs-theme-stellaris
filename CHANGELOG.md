@@ -2,6 +2,39 @@
 
 本文件记录「星轨 Stellaris」面向使用者的版本变更，格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 
+## [0.5.0] - 2026-12-24
+
+视觉方向重制为「空间光舱 SPATIAL OS」：深空舱壁 + 厚玻璃 pane + 悬浮胶囊工具栏 + 舱内靛蓝强调。
+
+### 新增
+
+- **设计令牌**：画布 `#07080d`、抬升 `#12141f`、玻璃 pane `--xm-pane`（白 11.5% → 4.5% 渐变）/ `--xm-pane-deep` / `--xm-pane-edge` / `--xm-shadow-pane(-hover)` / `--xm-pane-blur: 26px`；文字 `#f1f4fb / #aab2c5 / #868ea3`；强调靛蓝 `--xm-accent: #93a8ff`、实心底 `--xm-accent-deep: #3b4bc4`、链接 `#aebdff`；冷色光谱 `--xm-spectrum`（靛 → 青绿 → 紫）；环境光 `--xm-bloom-1/2/3`；高光与品牌令牌 `--xm-highlight(-soft)` / `--xm-brand-mark/-shadow` / `--xm-shadow-nav-active/-avatar`。
+- **排版**：Webfont 切到 `Inter` 可变字体（拉丁子集，`@font-face` + `unicode-range`，中文回落系统黑体）与 `JetBrains Mono` 可变字体；圆角阶梯改曲面语言（pane 28px / 按钮与 chip 999px 胶囊 / 输入框 16px / 代码块 18px / 行内代码 8px）。
+- **氛围层**：`body::before` 三团固定环境光（左上靛蓝 / 右上青绿 / 底部紫），`body::after` 顶部体积光随 `XM.accent` 变色；页头 `xm-rise`、主体 `xm-fade` 入场。
+- **浅色「雾白舱」套**：`prefers-color-scheme: light` 与 `html[data-theme="light"]` 逐项一致；画布 `#eaeef6`、86% → 58% 白玻璃 pane、靛蓝淡影、强调 `#4f63e6` / 链接 `#3f52d9` / 实心底 `#3a49c9`。
+- **加载动画与 favicon 换肤**：`#loading` 底色接 `--xm-bg`，底部 96×3 冷色光谱丝，三环改 `--xm-loader-ring-1/2/3`（靛 / 青绿 / 紫）；favicon 换为渐变玻璃方块 + 深色圆点。
+
+### 变更
+
+- **页头**：改为三座彼此分开的悬浮玻璃岛（品牌胶囊 / 绝对居中的导航胶囊 / 右侧 RSS 胶囊 + 主题圆钮，`sticky` 悬浮、26px 毛玻璃，`.is-stuck` 提亮描边并叠加深投影）；品牌标与首页站点卡头像改用博客园个人头像（`--xm-brand-mark` 头像图，`center/cover` 圆角裁切）；导航为外层胶囊分段 + 内层胶囊项，当前项亮面；≤760px 导航横向滚动。
+- **首页 Hero 与信息流**：新增 Hero 舱（眉标、渐变站名、主按钮 + 「浏览归档」胶囊、3D 浮窗场景与带阅读 / 评论 / 推荐数据的站点卡）；整组文章收进一扇信息流 pane（顶部高光细线、无 `backdrop-filter`），每篇为 `46px 1fr` 紧凑行：左侧 38px 等宽序号块（CSS 计数器 01 起）、右侧标题 / 一行摘要 / 元信息，首行标题带「最新」签，行悬停变亮且序号块反白，「更多」行内隐藏。
+- **文章页**：`#topics` 为整页唯一阅读 pane（`padding: 36px 38px 38px`，正文居中 780px）；标题上 `ARTICLE · 文章` 眉标、下缘 56×4 冷色刻度；`h2` 左侧 4px 圆角靛蓝竖标、`h3` 行首青绿圆点；引用块改浅玻璃 + 3px 左竖边；表格改圆角浅玻璃片；去掉左侧 48px 刻度槽。
+- **侧栏**：每个模块独立悬浮玻璃 pane（圆角 24、26px 毛玻璃、`gap: 18px`）；模块标题改为渐变短线 + 等宽大写字，取消 `01 /` 编号；日历今日、搜索按钮、关注按钮改胶囊。
+- **互动条**：`#green_channel` 四颗与 `#div_digg` 两枚统一为胶囊（浅玻璃底 + `strong` 描边，主按钮靛蓝实心）；作者卡为 pane 内浅玻璃（圆角 22，头像 44px 圆角方形 15px）。
+- **组件**：`.xm-progress` 3px 光谱条、FAB 44px 圆形、`.xm-toc` 深玻璃浮层（圆角 24，条目 12px 圆角）、评论与评论框各自成 pane、归档条目每篇一扇 pane、标签云浅玻璃胶囊、按钮与输入框胶囊/16px 圆角。
+- **代码块语法色**：改为随模式成套切换——深色用深底 `#0c0f1a` + Atom One Dark，浅色用浅底 `#f5f7fb` + One Light 调色板（`--xm-code-comment/-keyword/-tag/-literal/-string/-builtin/-number/-func` 等令牌），显式覆盖平台的 `prefers-color-scheme` 分支；首页 Hero 宣传卡的 `stellaris.css` 代码区复用同一组令牌（底色 / 前景 / 边框 / 阴影 + 关键字 / 数值 / 字符串三色），浅色对浅色、深色对深色。
+- **对比度复算**（五档底色取最差值）：深色 正文 14.03 / 次要 7.27 / 弱文字 4.72 / 链接 8.48 / UI 边界 5.15 / 主按钮 7.02；浅色 16.26 / 7.12 / 4.86 / 5.28 / 3.64 / 7.06，全部达标。`--xm-text-muted` 因玻璃 pane 顶 `#242429` 收紧到 `#868ea3`。
+- `window.XM.accent` 仍只写 `--xm-accent`、`--xm-accent-text`、`--xm-accent-soft`、`--xm-glow-color` 四项（体积光跟随）。
+
+### 移除
+
+- 极光版的 `--xm-aurora-*`、`--xm-card-bg(-hover)`、`--xm-glass-blur`、`--xm-shadow-card*`、`--xm-accent-grad*`、`--xm-brand-spark/-glow`、`--xm-shadow-dot/-cta/-cta-lg/-progress/-header-stuck`、`--xm-hero-line`、`--xm-ring-accent-soft`、`--xm-glow-accent` 等令牌全部撤下，由 pane 系列取代；语义层无残留引用。
+- 过时的旧品牌 SVG 资产（`docs/assets/stellaris-mark.svg`、`docs/assets/og-cover.svg`）；品牌标改为博客园个人头像，favicon 由 `build.js` 内联生成。
+
+### 文档
+
+- 重写 `docs/visual-spec.md`（空间光舱规范）、`docs/tokens.md`（新令牌表与五档底色对比度）、`docs/components.md` 组件目录（16 条）；同步 `README.md` 的视觉说明、对比度表与交付物体积；`docs/README.md`、`docs/configuration.md` 术语同步。
+
 ## [0.4.0] - 2026-12-20
 
 视觉方向重制为「深空极光 · 玻璃质感」，并完成一轮交互细节修复与仓库整理。

@@ -80,9 +80,9 @@ const js = JS_ORDER.map((f) => {
 
 /* Favicon is a data URI (transparent background, zero external requests) and
    lives in this template constant so every rebuild keeps it. Brand-level color
-   changes must be synced in three places: the SVG file, this URI, og-cover.
-   Mark = orbit ring + centre node, single indigo family, no star burst. */
-const spinner = `<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cellipse cx='12' cy='12' rx='10' ry='4.6' transform='rotate(-32 12 12)' fill='none' stroke='%236159DD' stroke-width='1.7'/%3E%3Ccircle cx='12' cy='12' r='2.6' fill='%23B9BAFF'/%3E%3C/svg%3E">
+   changes live in this URI and `src/tokens.css`.
+   Mark = glass tile (periwinkle-to-teal gradient) with a dark cabin dot (SPATIAL). */
+const spinner = `<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23e9efff'/%3E%3Cstop offset='.5' stop-color='%238ea2ff'/%3E%3Cstop offset='1' stop-color='%234cd6c4'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='24' height='24' rx='7' fill='%2307080d'/%3E%3Crect x='3.5' y='3.5' width='17' height='17' rx='5.5' fill='url(%23g)'/%3E%3Ccircle cx='14.4' cy='13' r='2.5' fill='%2307080d'/%3E%3C/svg%3E">
 <div id="loading">
     <div class="spinner-box">
         <div class="blue-orbit leo"></div>
@@ -106,7 +106,7 @@ const CONFIG_BLOCK = `<!-- ===== 星轨 Stellaris · 配置（改这里就能调
 <script>
 window.XM = {
   theme: "auto",   // "auto" 跟随系统 | "dark" 常驻深色 | "light" 常驻浅色
-  accent: null,    // 例："#FF7A59"，留 null 用默认靛紫（深色 #8f90ff / 浅色 #5a55d6）
+  accent: null,    // 例："#38bdf8"，留 null 用默认舱内靛蓝（深色 #93a8ff / 浅色 #4f63e6）
   logo: null,      // 例："https://.../avatar.png"，留 null 用平台默认（占位图隐藏）
   analyticsId: null,   // Baidu Tongji ID; null disables the request entirely
   cursorEffects: "https://blog-static.cnblogs.com/files/home/cursor-effects.js", // null disables; replace with your own URL

@@ -124,13 +124,18 @@ const probe = String.raw`(async function(){
   out.cssRulesFound = found;
   out.customCssSheet = sheetList.filter(function(s){ return /custom\.css/.test(s.href); });
 
-  /* 6. dark/light parity: code block stays dark in both modes */
+  /* 6. code block follows the active mode (light -> light, dark -> dark).
+     Platform CSS animates pre background, so wait for the transition to settle. */
+  var sleep = function(ms){ return new Promise(function(r){ setTimeout(r, ms); }); };
   var root = document.documentElement;
   var before = root.getAttribute("data-theme");
   out.modes = {};
-  ["dark", "light"].forEach(function(m){
+  var modeList = ["dark", "light"];
+  for (var mi = 0; mi < modeList.length; mi++) {
+    var m = modeList[mi];
     root.setAttribute("data-theme", m);
     void document.body.offsetHeight;
+    await sleep(650);
     var g = document.querySelector(".xm-code-ln");
     var pre = document.querySelector("#cnblogs_post_body pre, .postCon pre");
     var b = document.querySelector(".xm-copy");
@@ -140,7 +145,7 @@ const probe = String.raw`(async function(){
       preBg: pre ? getComputedStyle(pre).backgroundColor : null,
       btnBg: b ? getComputedStyle(b).backgroundColor : null
     };
-  });
+  }
   if (before === null) root.removeAttribute("data-theme");
   else root.setAttribute("data-theme", before);
 
@@ -276,7 +281,7 @@ const mobileProbe = String.raw`(function(){
       add("native mode: pre NOT flex", b.every(x => x.preDisplay !== "flex"), b.map(x => x.preDisplay));
       add("native table has one tr per line", o.hljs.trCount > 1, o.hljs.trCount);
       add("native number cell padding reset", o.hljs.numCell && o.hljs.numCell.padding === "0px 12px 0px 0px", o.hljs.numCell && o.hljs.numCell.padding);
-      add("native number cell muted color", o.hljs.numCell && /139, 155, 176/.test(o.hljs.numCell.color || ""), o.hljs.numCell && o.hljs.numCell.color);
+      add("native number cell muted color", o.hljs.numCell && /69, 78, 102|160, 170, 196/.test(o.hljs.numCell.color || ""), o.hljs.numCell && o.hljs.numCell.color);
       add("copy payload: no tabs", o.copyPayload && o.copyPayload.indexOf("\t") === -1, o.copyPayload ? JSON.stringify(o.copyPayload.slice(0, 90)) : null);
       add("copy payload: no doubled blank lines", o.copyPayload && o.copyPayload.indexOf("\n\n") === -1, o.copyPayload ? JSON.stringify(o.copyPayload.slice(0, 90)) : null);
     } else {
@@ -289,7 +294,7 @@ const mobileProbe = String.raw`(function(){
     }
     add("pre is position:relative", b.every(x => x.prePosition === "relative"), b.map(x => x.prePosition));
     add("copy btn anchored to own pre", b.every(x => x.btnOffsetParentIsPre === true), b.map(x => x.btnOffsetParentName));
-    add("copy btn dark glass bg", b.every(x => /11, 17, 24/.test(x.btnBg || "")), b.map(x => x.btnBg));
+    add("copy btn glass bg", b.every(x => /255, 255, 255|16, 19, 32/.test(x.btnBg || "")), b.map(x => x.btnBg));
   }
   if (o.readmeta) add("reading-time meta exists", o.readmeta.exists, o.readmeta);
   if (o.readmeta && o.readmeta.exists) {
@@ -312,8 +317,10 @@ const mobileProbe = String.raw`(function(){
     Object.keys(o.cssRulesFound).forEach(k => add("cssRule parsed: " + k, o.cssRulesFound[k] > 0, o.cssRulesFound[k]));
   }
   if (o.modes) {
-    add("code block dark in BOTH modes", /11, 17, 24|rgb\(11/.test(o.modes.dark.preBg || "") && /11, 17, 24|rgb\(11/.test(o.modes.light.preBg || ""), o.modes);
-    add("gutter bg dark in BOTH modes", o.modes.dark.gutterBg === o.modes.light.gutterBg, [o.modes.dark.gutterBg, o.modes.light.gutterBg]);
+    add("code block light in LIGHT, dark in DARK", /12, 15, 26|rgb\(12/.test(o.modes.dark.preBg || "") && /245, 247, 251|rgb\(245/.test(o.modes.light.preBg || ""), o.modes);
+    add("copy btn glass matches mode", /16, 19, 32/.test(o.modes.dark.btnBg || "") && /255, 255, 255/.test(o.modes.light.btnBg || ""), [o.modes.dark.btnBg, o.modes.light.btnBg]);
+    var sameAsCode = function(mode){ return mode.gutterBg === null || mode.gutterBg === mode.preBg; };
+    add("gutter bg equals code bg in each mode", sameAsCode(o.modes.dark) && sameAsCode(o.modes.light), [o.modes.dark.gutterBg, o.modes.light.gutterBg]);
   }
   o.checks = checks;
   o.summary = { total: checks.length, passed: checks.filter(c => c.pass).length, failed: checks.filter(c => !c.pass).length };

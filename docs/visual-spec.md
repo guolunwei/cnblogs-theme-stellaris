@@ -1,271 +1,182 @@
-# 星轨 Stellaris · 视觉规范（深空极光 · 玻璃质感）
+# 星轨 Stellaris · 视觉规范（空间光舱 SPATIAL OS）
 
-> 本文件是**当前视觉系统的描述与约束**，不是待办清单。所有数值均与 `src/*.css` 实际实现一致，
-> 改样式前先读这里，改完同步这里。令牌逐项定义见 `docs/tokens.md`，组件契约见 `docs/components.md`，
-> 验收断言见 `docs/qa-checklist.md`。
->
-> 上一版规范（Linear 式工程极简：近黑画布、1px 发丝线、零阴影、纯靛蓝单色）已整体废止。
-> 若在代码或旧文档中看到「发丝线分区」「无阴影」「Linear」，那是残留，不是设计意图。
+> 深空为舱，玻璃为窗，靛蓝为光，等宽为尺。
+
+本规范描述 0.5.0 起的视觉方向，是 `src/tokens.css`、`src/layout.css`、`src/components.css` 的设计依据。
+数值以源码为准，本文只写规则与缘由。
 
 ## 1. 方向声明
 
-「深夜为底，轨道为线，光有温度，等宽为骨」的具象化。四条不能违背的判断：
+**空间光舱**不是一个比喻，而是三条可检查的约束：
 
-1. **深空是画布，极光是气氛。** 画布 `#05060f`，固定三层径向极光（左上紫、右上青、底部靛），
-   叠加一层只在顶部可见的稀薄星点。光不参与排版，只负责让玻璃有东西可透。
-2. **内容放在玻璃上。** 所有卡片都是半透明玻璃：三层背景一次成型（顶部高光 → 半透明面 → 渐变描边），
-   加 `backdrop-filter: blur(18px)` 与向下投射的柔影。层级靠亮度与描边，不靠粗边框。
-3. **极光是唯一彩色。** 强调不是单一色值，而是一条色带 `#a78bfa → #818cf8 → #38bdf8`
-   （紫 → 靛 → 青）；实心按钮落在足够深的靛紫阶 `#5a55d6` 起的渐变上，保证白字 ≥4.5:1。
-4. **等宽是骨架，紧凑是节奏。** 日期、元信息、模块标题、按钮、计数全部等宽小字；
-   正文 15.5px / 1.8，卡片标题 22px / 620，Hero 32px / 660，字号层次拉开但不喧哗。
+1. **有空间**：页面有一个固定的深空舱壁（背景 + 三团环境光），内容是一层层浮在它前面的玻璃 pane，有明确的前后与厚度，而不是贴在平面上的卡片。
+2. **有光**：光只来自三处——舱壁环境光、顶部体积光、交互时的靛蓝反馈。正文区永远不发光，读字时没有东西和它抢注意力。
+3. **有仪器感**：等宽数字与标签（序号、日期、阅读时长、分类标签）像舱内读数；中文正文用无衬线体，冷静、不装饰。
 
-不追求的东西：拟物、多层玻璃叠玻璃、渐变文字、彩色图标、侧栏装饰插画、多色标签体系。
+空间版的重心是「层次 + 玻璃」：卡片之间有真实的舱距，每扇 pane 有顶边高光和悬浮影；页头是三座彼此分开的悬浮玻璃岛（品牌胶囊 / 居中导航胶囊 / 右侧动作），首页顶部是 Hero 舱（大标题 + 主按钮 + 3D 浮窗场景），文章列表是一扇整 pane 里的可悬停行。
 
 ## 2. 画布与氛围
 
-| 项 | 值 | 说明 |
-|---|---|---|
-| 画布 | `--xm-bg` `#05060f` | 深空靛黑，不是纯黑 |
-| 页面最大宽 | `--xm-page-w` `1200px` | 视角集中 |
-| 侧栏宽 | `--xm-sidebar-w` `284px` | 固定宽度，不参与 flex 伸缩 |
-| 栏间距 | `36px`（`#main` gap） | 双栏之间留出呼吸 |
-| 页面左右留白 | `--xm-s8` `32px` | 移动端降到 `16px` |
-| 主体上边距 | `--xm-s6` `24px` | 页头是悬浮胶囊，不需要额外大留白 |
+全部在 `base.css`，固定层、`pointer-events: none`、位于内容之下：
 
-**氛围**（`base.css`）：
+- `body::before`：三团径向环境光拼在一次 `background` 里——左上靛蓝 `--xm-bloom-1`、右上青绿 `--xm-bloom-2`、底部居中紫 `--xm-bloom-3`，各自淡出到透明。不加模糊滤镜：径向渐变本身就是软的，再叠 `filter: blur()` 只会烧 GPU。
+- `body::after`：顶部偏右一束体积光 `radial-gradient(58% 32% at 72% -10%, var(--xm-glow-color), transparent 72%)`，随 `XM.accent` 变色。
+- 两张固定层铺在 `#07080d` 上，亮处不超过 `#141a2e`，保证 `--xm-text` 始终 ≥ 12:1。
+- **没有星点、没有网格、没有刻度尺**：注意力留给玻璃层次。
 
-- `body::before` 固定铺满视口的三层径向光晕：
-  - 左上 `--xm-aurora-1`（= `var(--xm-glow-color)`，默认紫 24%，跟随 `XM.accent`）
-  - 右上 `--xm-aurora-2`（青 16%）
-  - 底部居中 `--xm-aurora-3`（靛 20%）
-- `body::after` 固定铺满视口的 10 颗星点（1–1.6px 圆点，`--xm-star`），
-  用 `mask-image` 在 78% 高度处完全透明，只在首屏可见。
-- 两层都在 `z-index: var(--xm-z-base)`，`#home` 是 `z-index: 1`，光晕永远在内容之下。
-- 浅色套把三层光晕换成更淡的紫/青/靛、星点换成 28% 靛紫（「晨雾白」）。
+## 3. 玻璃 pane 与描边
 
-## 3. 玻璃卡片与描边
-
-全站只有一种「卡片」材质，由一组令牌组合：
-
-| token | 作用 |
+| 令牌 | 作用 |
 |---|---|
-| `--xm-card-bg` | `fill(padding-box)` + `surface(padding-box)` + `渐变描边(border-box)` 三层背景 |
-| `--xm-card-bg-hover` | 同一结构，描边与顶部高光提亮一档（hover 用） |
-| `--xm-shadow-card` | 顶部 1px 内高光 + 两层向下柔影（深色为黑，浅色为靛蓝淡影） |
-| `--xm-shadow-card-hover` | hover 态投影（略深 + 极光色外溢） |
-| `--xm-glass-blur` | `18px`；页头用 22px，TOC / FAB 用 16–24px |
+| `--xm-pane` | 渐变厚玻璃：上 11.5% 白 → 下 4.5% 白（浅色 86% → 58%） |
+| `--xm-pane-deep` | 需要盖住底下内容的小浮层（TOC、Hero 浮窗与站点卡）：深色 90% 不透明 |
+| `--xm-pane-edge` | 顶边高光色，用于 1px 高光线、hover 描边、`is-stuck` 描边 |
+| `--xm-shadow-pane` | `inset 0 1px 0` 顶高光 + `inset 0 -1px 0` 底暗线 + `0 44px 90px -34px` 悬浮影 |
+| `--xm-shadow-pane-hover` | 悬浮影加深 + 靛蓝外溢 `0 0 60px -24px rgba(110,132,255,.35)` |
+| `--xm-pane-blur` | `26px`，只给小面积浮层 |
 
-用法纪律：
+规则：
 
-- 卡片 = `border: 1px solid transparent` + `background: var(--xm-card-bg)` + `border-radius: var(--xm-r-card)`。
-  **不要**再给卡片叠 `border-color`（会把渐变描边盖掉）；hover 直接换 `--xm-card-bg-hover`。
-- 圆角：卡片 `18px`、Hero 与文章卡 `24px`、侧栏小卡 `16px`、按钮/输入 `10px`、chip 与 FAB `999px`、代码块 `14px`。
-- 描边 token `--xm-border`（深 `rgba(150,160,255,.17)` / 浅 `rgba(70,84,160,.16)`）只用于**卡片内部**
-  的分隔线（元信息行、表头、作者卡内沿）；`--xm-border-strong`（深 `#7c86b8` / 浅 `#6b7396`）用于需要
-  「看见边界」的独立控件。渐变描边的亮端 `--xm-border-hi`、暗端 `--xm-border-lo` 只在令牌内部组合。
-- 互动件阴影与描边另有一组随模式变化的令牌：`--xm-shadow-cta` / `--xm-shadow-cta-lg`（实心按钮与
-  主徽标）、`--xm-ring-accent-soft`（浅紫控件的 1px 内描边）、`--xm-accent-line`（极光色描边）、
-  `--xm-shadow-dot`（模块标题小圆点光晕）、`--xm-shadow-progress`、`--xm-avatar-ring`、
-  `--xm-brand-spark` / `--xm-brand-glow`（品牌伴星与光晕）。
-- **禁止卡片套卡片**：文章页 `#topics > .post > #cnblogs_post_body` 两层里只保留外层；
-  侧栏的 `#leftcontentcontainer / #blog-sidecolumn` 是透明 flex 列，只有 `.newsItem / .sidebar-block /
-  #blog-calendar / #sidebar_categories` 才是卡片；`#sidebar_categories` 内嵌的 `.sidebar-block`
-  （如 `#sidebar_postarchive`）退回纯排版容器，背景/圆角/阴影/毛玻璃全部清空。
+- 一扇 pane = `background: var(--xm-pane)` + `1px solid var(--xm-border)` + `border-radius: var(--xm-r-card)`（28px）+ `--xm-shadow-pane`。
+- **一屏最多两层玻璃**：页面级的 pane（首页信息流 `#mainContent .forFlow:has(> .day)`、`#topics`、侧栏模块、`.entrylistItem`）里面只允许再嵌一层「浅玻璃」（`--xm-surface`，如作者卡、引用块、表格底、tag chip），不允许再套 pane。三层以上就糊了。
+- `backdrop-filter` 只给页头各岛、侧栏模块、TOC（以及 Hero 里的浮窗 / 小卡）：面积小、位置固定。信息流 pane / `#topics` 这类整屏大的容器不挂，滚动性能优先。
+- pane 圆角统一 28px；内嵌浅玻璃 22–24px；chip / 按钮是全圆胶囊 `999px`；输入框 16px；代码块 18px；行内代码 8px。
+- 1px 高光细线（`linear-gradient(90deg, transparent, var(--xm-pane-edge), transparent)`）只出现在信息流 pane、`#topics` 与 `.day` 的 `::before`，左右各留 10% 淡出。
 
 ## 4. 排版标尺
 
-| 角色 | token / 值 | 桌面 | ≤640px | 字重 | 行高 |
-|---|---|---|---|---|---|
-| 品牌标题 | `--xm-fs-display` | 17px | 16px | 650 | 1.2 |
-| 文章标题 | 直接写 `32px` | 32px | 24px | 680 | 1.3 |
-| Hero 卡片标题 | `clamp(25px, 2.4vw, 32px)` | 32px | 24px | 660 | 1.3 |
-| 卡片标题（h2 级） | `--xm-fs-h2` | 22px | 20px | 620 | 1.42 |
-| 正文 | `--xm-fs-body` | 15.5px | 15px | 400 | 1.8 |
-| 小字（摘要、按钮） | `--xm-fs-small` | 13.5px | 13px | — | 1.62 |
-| 元信息（caption） | `--xm-fs-caption` | 11.5px | 11.5px | 400 | 1.5 |
+| 元素 | 字号 | 字重 | 行高 | 字距 |
+|---|---|---|---|---|
+| 品牌 `#blogTitle h1` | 15.5px | 600 | 1.2 | -0.01em |
+| Hero 站名 `.xm-hero__title` | `clamp(42px, 5vw, 72px)` | 600 | 1.04 | -0.04em |
+| Hero 副标 `.xm-hero__sub` | 0.48em | 450 | 1.25 | -0.02em |
+| 列表标题 `.forFlow > .day > .postTitle` | 18.5px | 600 | 1.35 | -0.022em |
+| 文章标题 `#cb_post_title_url` | `clamp(28px, 3.4vw, 42px)` | 650 | 1.18 | -0.03em |
+| 正文 `#cnblogs_post_body` | 16.5px | 400 | 1.9 | 0 |
+| 正文 `h2` | 25px | 600 | 1.4 | -0.02em |
+| 正文 `h3` | 18px | 600 | 1.5 | -0.01em |
+| 摘要 | 13.8px（Hero lede 16px） | 400 | 1.7（Hero 1.8） | 0 |
+| 等宽读数（日期 / 阅读时长 / 序号 / 元信息） | 11–11.5px | 400–600 | 1.5 | 0.04–0.18em |
 
-- 文章标题 680 是全场最重，Hero 660，卡片标题 620，其余标题 ≤600；层次靠字号与颜色，不靠堆粗。
-- **等宽字体承担「标签」角色**：`.dayTitle`（日期）、`.postDesc`（元信息）、`.catListTitle`（侧栏模块标题）、
-  `.entrylistTitle`、`.xm-readmeta`、复制按钮、代码行号、所有按钮文案。侧栏标题 `0.1em + uppercase`。
-- 标题字距负向补偿：文章标题 `-0.024em`，Hero `-0.024em`，卡片标题 `-0.016em`。
-- 字体栈前置 `"Inter"`，缺失退回 PingFang SC / HarmonyOS Sans SC。**不引 webfont**，守零依赖。
+- 中文正文最大宽度 780px（`#topics .post`），列表摘要 640px，Hero lede 480px；超过就换行，不靠缩放字号。
+- 标题用 `text-wrap: balance`，正文段落用 `text-wrap: pretty`。
+- 等宽体只做"读数"：日期、序号、时长、元信息、眉标、模块标签、代码。正文中不出现大段等宽。
+- 模块标签（`.catListTitle` / `#blog-calendar::before` / 眉标 `ARTICLE · 文章`）统一：等宽 10.5px、600、`letter-spacing: .16–.18em`、大写、`--xm-text-muted`，行首配一条 14×2 的 `linear-gradient(90deg, accent, accent-2)` 短线（伪元素，不是文字）。
 
 ## 5. 强调色纪律
 
-极光色带 `--xm-accent-grad`（`120deg, #a78bfa → #818cf8 → #38bdf8`）与实心阶 `--xm-accent-grad-deep`
-（`135deg, #6159dd → #4a45c0`）只出现在下面这些位置，新增类别前先改本章：
-
-| 类别 | 具体位置 | 用哪个令牌 |
-|---|---|---|
-| 品牌标记 | 页头双星芒（主星 + 右上伴星）、favicon | `--xm-accent-grad` / `--xm-brand-spark` |
-| 强调线 | 文章标题下 68×3 短线、`h2` 左 4px 竖柱、引用块左 3px 竖条、Hero 顶部 1px 光丝 | `--xm-accent-grad` / `--xm-hero-line` |
-| 实心主控件 | Hero「阅读全文」、推荐/好文要顶、评论提交、搜索按钮、`+加关注` hover、日历今日、「最新」徽标 | `--xm-accent-grad-deep` + 白字 |
-| 浅底控件 | 常规「阅读全文」胶囊、阅读时长胶囊、当前导航项、`+加关注`、推荐按钮、模块标题小圆点 | `--xm-accent-soft` / `--xm-accent-text` |
-| 状态与焦点 | 进度条、焦点环、输入框 focus 光晕、正文链接下划线 | `--xm-accent` / `--xm-accent-grad` |
-| 氛围 | 三层极光、Hero 右上角极光叠层、卡片 hover 投影 | `--xm-aurora-1/2/3` / `--xm-accent-soft` |
-
-**硬约束：白字只能压在深阶上。** `#8f90ff` 与白色只有 2.76:1；实心控件统一用
-`--xm-accent-grad-deep`（最浅端 `#6159dd`，白字 ≥4.9:1）或 `--xm-accent-deep`（5.67:1），
-hover 用 `filter: brightness(.94)` 压暗或保持不变，**不能**提亮到白字失格。
+- 一个强调色：舱内靛蓝。深色 `--xm-accent: #93a8ff`，浅色 `#4f63e6`；承载白字的实心面 `--xm-accent-deep`（深 `#3b4bc4` / 浅 `#3a49c9`，白字 ≥ 7:1）。
+- 冷色光谱 `--xm-spectrum`（靛 → 青绿 → 紫）只允许四处：进度条、页脚中心短线、文章标题下 56×4 刻度、TOC 标题短线。
+- 青绿 `--xm-accent-2`（深 `#bcc9ff` / 浅 `#3243c4`）只做 h3 圆点、虚线渐变右端与 hover 文字。
+- 实心靛蓝只给「主要动作」：信息流行悬停时的序号块（反白）、好文要顶、评论提交、搜索按钮、日历今天、作者关注按钮。
+- Hero 主按钮「阅读最新文章」用反色对 `--xm-cta-bg` / `--xm-cta-fg`（深色模式浅底深字、浅色模式深底白字）——不占用强调色。
+- 描边控制用 `--xm-border-strong`（≥ 3:1），不用 `--xm-border`（纯装饰）。胶囊按钮默认是「浅玻璃底 + border-strong 描边」，不是蓝天白云的描边蓝。
+- 状态只由一处表达：导航当前项只换底与字色加一层内高光，不再叠下划线；tab 选中只换下划线颜色。
 
 ## 6. 组件规范
 
-### 6.1 首页文章卡 `.day`
+### 6.1 首页 Hero 舱与信息流 `.day`
 
-```
-padding 24/28 · border 1px transparent · radius 18px · bg --xm-card-bg · shadow --xm-shadow-card · 卡间距 12px
-hover：bg → --xm-card-bg-hover，translateY(-2px)，shadow → --xm-shadow-card-hover（200ms）
-```
-
-- 内部顺序固定：`.dayTitle`（日期 · 阅读时长，等宽 caption）→ `.postTitle`（22px/620）→ 摘要 → `.xm-more`。
-- 摘要 `.c_b_p_desc` 截断为 **2 行**，「阅读全文」由 JS 克隆成独立的 `.xm-more` 移到摘要之外。
-- `.xm-more` 是浅底胶囊（`--xm-accent-soft` + `--xm-ring-accent-soft` 内描边），hover 变实心 `--xm-accent-deep` 白字。
-- **Hero**：`#mainContent .forFlow > .day:first-of-type`（纯 CSS，不依赖 JS）：
-  `padding 32/36/24`、圆角 `24px`、右上角一缕极光径向叠层、顶部 1px 极光光丝（`--xm-hero-line`）、
-  日期前「最新」实心徽标、标题 `clamp(25px, 2.4vw, 32px)`、摘要 3 行、「阅读全文」升级为实心渐变按钮。
-- `.postDesc` 用 `border-top` 与正文分开，等宽 caption；元信息文本由 JS 规整（去 `posted @`、
-  `2026年11月9日` → `2026.11.09`、`(30)` → `30`、计数之间补 ` · `）。
+- Hero 舱 `.xm-hero`（enhance.js 仅首页注入，`#main` 第一行跨两栏）：左列眉标胶囊（`--xm-surface` + 细边，靛蓝圆点带光晕）→ 渐变大标题站名 + 副标 → 一句简介 → 主按钮 `--xm-cta-bg` 反色胶囊 + 「浏览归档」玻璃胶囊（`--xm-border-strong` 描边）→ 元信息胶囊组；右列 3D 场景（圆球 `--xm-orb-core` + 三色径向、`stellaris.css` 浮窗用 `--xm-pane-deep` + `--xm-shadow-float`、右下站点小卡含最新篇阅读 / 评论 / 推荐实数），悬停 `stage` 轻转 10deg，`reduced-motion` 停掉 bob 动画。
+- 整组文章是浮在舱壁上的一扇大 pane（`#mainContent .forFlow:has(> .day)`，`padding 8px 10px 10px`，圆角 28，顶部高光细线，不挂 `backdrop-filter`）；每篇 `.day` 是一条可悬停的行：`grid: 46px 1fr`，`padding 20px 16px 20px 12px`，圆角 22。
+- 行首序号块：`.dayTitle` 定位在左列，`::before` 用 CSS 计数器 `xm-post` 画 38px 圆角方块（`--xm-surface` 底 + 细边 + 内高光，等宽 12px `--xm-text-secondary`）；日期链接视觉隐藏但保留给读屏。
+- 右列：标题 18.5px（`text-wrap: balance`）、摘要 1 行截断（`.xm-more` 在行内隐藏，标题即入口）、元信息等宽 11.5px（阅读时长由脚本追加到 `.postDesc`）。
+- 悬停：整行 `--xm-surface-active` 底 + `--xm-shadow-row` + `translateY(-1px)`；序号块反白为 `--xm-tile-hover-bg` / `--xm-tile-hover-fg`（深色浅底深字、浅色深底白字）。
+- 首行标题后挂「最新」签（`::after`，`--xm-accent-soft` 底 + `--xm-accent-text`）；`prefers-reduced-motion` 下取消位移与过渡。
 
 ### 6.2 文章页
 
-- 外层 `#topics` 是唯一卡片（`padding: 40px 48px 40px`，圆角 `24px`），内层 `#cnblogs_post_body` 拍平（背景、描边、圆角、阴影、毛玻璃一并清空，避免残留内高光/投影在正文顶部显出一条幽灵边）。
-  **浅色晨雾白例外**：`html[data-theme="light"] #topics` 与自动浅色（`@media (prefers-color-scheme: light)` 下
-  `html:not([data-theme="dark"]) #topics`）把底板、描边、柔影、毛玻璃与左右内边距全部去掉，正文直接落在
-  `#f3f5fc` 画布上（上下内边距保持 `40px`，`≤640px` 为 `24px`）。原因：浅色下近白大卡 + 墨蓝字 + 48px 白边
-  像一张生硬的白纸；深色仍保留玻璃卡。
-- 标题 `#cb_post_title_url` 32px/680，下方 `border-bottom` 发丝线 + 左起 68×3 极光短线（`::after`）。
-- 阅读时长 `.xm-readmeta` 是浅底胶囊（带 5px 极光圆点）；列表卡里的 `.xm-readmeta--inline` 退回纯文字。
-- `h2` 左侧 4px 极光竖柱（`::before`，`top/bottom: .24em`），`h3` 17px/600。
-- 引用 `blockquote`：玻璃内嵌面板（`--xm-surface-inset`）+ 左侧 3px 极光竖条。
-- 表格：**只留横线**（`tbody` 行间 `border-bottom`），无竖线、无外框、无斑马纹；
-  外层 `.xm-table-wrap` 提供横向滚动，`≤640px` 时表格 `min-width: 460px`。
-- 行内代码：`--xm-code-bg` 浅紫底 + `--xm-code-border` 描边 + `--xm-accent-text` 文字，圆角 7px。
-- 图片：`max-width: 100%` + `radius 14px`，点击走灯箱。
-- `#green_channel`（互动条）全部是胶囊按钮：次要为玻璃浅底，`#green_channel_digg` 为实心渐变 + 白字；
-  `#div_digg`（推荐/反对）同为胶囊，`.diggit` 默认浅紫底、`.diggit_on` 实心渐变 + 白字。
-  布局：`#green_channel` 覆盖平台的 `width: 350px` 锁宽，桌面/平板一行排开四颗按钮，`#div_digg` 右侧对齐同一行
-  居中；`≤640px` 四颗动作按钮改等宽 2×2 网格（文字居中），推荐/反对独占下一行右对齐。
-- `#author_profile` 是卡片内的玻璃内嵌面板（`--xm-surface-inset` + 发丝边 + 圆角 14px，`box-sizing: border-box`
-  防止 34px 探出正文栏），44px 圆头像带极光环（`--xm-avatar-ring`），昵称 + 数据 + 右侧 `+加关注` 浅底胶囊。
-- `#blog_post_info_block` 独立出现时是玻璃卡片；在 `#topics` 内部时拍平成 `border-top` 发丝线分区。
+- `#topics` 是整页唯一的阅读 pane：`padding 36px 38px 38px`，圆角 28，`--xm-pane` + `--xm-shadow-pane`，内部 `.post` 居中最大 780px。
+- 标题上方 `ARTICLE · 文章` 眉标（`--xm-accent-text`）；标题下 1px 分隔线，左端压一条 56×4 渐变刻度；阅读时长是胶囊签（圆点 + `约 N 分钟阅读`）。
+- `h2`：左侧 4px `--xm-accent` 圆角竖标（`::before`，高 1em），不是下划线也不是整条色带；`h3`：行首 7px 圆点（`--xm-accent-2`）。
+- `blockquote`：浅玻璃底（`--xm-surface`）+ 细边 + 左侧 3px 靛蓝竖边，圆角 `4px 18px 18px 4px`。
+- `hr`：1px 发丝线；`img`：18px 圆角 + 细边。
+- 表格：圆角 16 的浅玻璃片，只留横线，`thead` 等宽大写字，最后一行去掉底边。
+- 互动条：`#green_channel` 四颗胶囊，主按钮「好文要顶」靛蓝实心；`#div_digg` 两枚胶囊（推荐为淡靛底）；`#author_profile` 是 pane 内的一层浅玻璃（圆角 22），头像圆角方形 44px（圆角 15px）。
 
 ### 6.3 代码块
 
-- 固定深色，**浅色模式下也不反转**：`--xm-code-block-bg #070912`，前景 `#dce6f2`，描边 `--xm-code-block-border`，
-  投影 `--xm-code-block-shadow`（含 1px 内高光与极光色微光），圆角 `14px`。
-- mac 三点保留红黄绿（`--xm-code-dot-1/2/3`），通过覆写平台变量 `--mac-style-color-red/orange/green` 实现。
-- 平台把三点位置让给 `code` 的 `padding-top`，而本主题的 `pre code { padding: 0 }` 优先级更高，
-  必须显式补 `padding-top: 34px`，否则三点压在第 1 行行号上。
-- 行号槽 `.xm-code-ln` 与原生 `table.hljs-ln` 互斥，`aria-hidden` + `user-select: none`，不进复制文本。
-- 复制按钮是描边小按钮（`<button type=button>`），成功态文字变绿 `#7ee0a6`。
+- 代码块与语法高亮同源随模式切换（`--xm-code-*`）：深色为深底 `#0c0f1a` + Atom One Dark，浅色为浅底 `#f5f7fb` + One Light 调色板，由主题显式覆盖平台的 `prefers-color-scheme` 分支；18px 圆角、1px 细边、`--xm-shadow-code`（顶部内高光 + 悬浮影）。首页 Hero 宣传卡的 `stellaris.css` 代码区 `.xm-hero__code` 复用同一底色、前景与关键字 / 数值 / 字符串三色，深浅各自一致。
+- 行内代码：`--xm-code-bg` 圆角 8px 小玻璃片，文字 `--xm-accent-text`。
+- 行号槽与复制按钮仍按原契约：复制按钮胶囊，hover 代码块才显形（触屏常显）；mac 三点保留真实红黄绿。
+- 右侧滚动、`tab-size: 2`、13px / 1.7 行高；≤640px 收到 12.5px 并取消负外边距。
 
 ### 6.4 侧栏
 
-- `#sideBarMain { display: flex; flex-direction: column; gap: 12px }`，每个模块（`.newsItem` /
-  `.sidebar-block` / `#blog-calendar` / `#sidebar_categories`）都是小玻璃卡片：`padding 20/18`、圆角 `16px`、
-  `--xm-card-bg` + `--xm-shadow-card` + 18px 毛玻璃。
-- 模块标题 `.catListTitle`：`display: flex`，前置 6px 极光圆点（`::before`，`--xm-shadow-dot` 光晕），
-  等宽 11px / 500 / `0.1em` / `uppercase` / muted。
-- 公告 `#profile_block`：13.5px / 行高 1.95，标签 muted、值 secondary（hover 极光色）；
-  `#p_b_follow a` 是浅紫胶囊，hover 实心 `--xm-accent-deep` 白字。
-- 日历：紧凑格（11.5px），今日用 `--xm-accent-grad-deep` 实心圆角块（9px）+ 白字 + `--xm-shadow-cta`。
-- 搜索：`.div_my_zzk` 一行 flex，输入框 `--xm-surface-inset` 玻璃底 40px 高；`#btnZzk` 是实心渐变按钮（白字）。
-- 空模块（无内容的 widget）由 JS 加 `.xm-empty` → `display: none`，不留空卡。
-- `#sidebar_categories` 内的 `.sidebar-block`（当前为 `#sidebar_postarchive`）不画第二张卡：外层卡承担玻璃底板与内边距，内层只留排版。
+- 每个模块（`.newsItem` / `.sidebar-block` / `#blog-calendar` / `#sidebar_categories`）是一扇独立 pane，`padding 20px 22px`，圆角 24，带 26px 毛玻璃；模块之间 `gap: 18px`（`#leftcontentcontainer` 自身也是 18px flex 列）。
+- `#sidebar_categories` 内嵌的 `.sidebar-block` 拍平为零内边距纯排版容器，不叠第二层 pane。
+- 模块标签：14×2 渐变短线 + 等宽大写字；日历标题是 `CALENDAR · 日历` 同样式。
+- 日历：等宽小字、今天靛蓝实心胶囊；搜索：胶囊输入框（`--xm-surface` 底、`border-strong` 边）+ 靛蓝胶囊按钮。
+- 侧栏吸顶偏移与 `h2` 锚点共用 `--xm-header-offset`（运行时由 `enhance.js` 写入，兜底 104px 对应悬浮页头高度 + 缝隙）。
 
-### 6.5 导航与页头
+### 6.5 页头与导航
 
-- **悬浮玻璃胶囊**：`#header` `position: sticky; top: 12px`，`margin-top: 16px`，`border-radius: 18px`，
-  `--xm-card-bg` + 22px 毛玻璃；滚动后 `.is-stuck` 换成更深的 `--xm-shadow-header-stuck`。
-- brand：32px 圆头像（可选）+ 双星芒标记（主星 15px `--xm-accent-grad` + 伴星 9px `--xm-brand-spark`，
-  均带 `--xm-brand-glow` 微光）+ 17px 标题；后台副标题在 `h2` 非空时以 `/ 副标题` 形式跟在右侧。
-- 导航项 `padding 7/13` 圆角胶囊，hover 加 `--xm-surface-inset` 底；当前项 `.is-current` 用
-  `--xm-accent-soft` 底 + `--xm-accent-text` 字 + 1px 极光内描边（`--xm-ring-accent-soft`）。
-- 平台自带的 1×1 透明 `logo.gif` 占位要隐藏，否则 32px 圆形框里是空的。
+- `#header`：`position: sticky; top: 12px`，自身透明无框，内含三座彼此分开的玻璃岛：品牌胶囊 `#blogTitle`（左）、绝对居中的导航胶囊 `#navList`（中）、动作岛 `.xm-head-actions`（右，RSS 胶囊 + 主题圆钮）。
+- 三座岛共用同一玻璃配方：`--xm-pane` 底 + 1px `--xm-border` + 圆角 999 + `--xm-shadow-pane` + `blur(var(--xm-header-blur)) saturate(170%)`；品牌岛高 48px、导航岛高 48px 内边距 4px；动作岛里 RSS 高 40px（等宽 11px、`letter-spacing:.14em`），主题圆钮 42px 圆形（从右下角 FAB 迁入）。
+- 滚动后 `.is-stuck`：每座岛描边提到 `--xm-pane-edge` 并叠 `--xm-shadow-header`。
+- 品牌 `#blogTitle::before`：26px 圆角方块（圆角 9px），`--xm-brand-mark` 为博客园个人头像（`center / cover` 裁切），首页站点卡 `.xm-hero__ava` 复用同一张头像。
+- 导航项胶囊（`13.5px / 500`）；当前项（`.is-current`）用 `--xm-surface-active` 亮面 + `--xm-text` + `--xm-shadow-nav-active`。
+- ≤760px：导航脱离绝对居中改为顺序排布并内部横向滚动；≤640px：品牌岛 44px、导航 44px 横滚、RSS 隐藏、主题圆钮 40px；无博客 logo 时平台占位 `logo.gif` 仍隐藏。
 
 ### 6.6 归档 / 标签 / 分类
 
-- `.entrylistTitle`（年月）：等宽小标签，无装饰节点（无极光点）。
-- `.entrylistItem`：条目之间发丝线分隔，hover 用 `--xm-surface-hover` 浅底。
-- `.entrylistItemPostDesc` 与首页 `.postDesc` 同一字阶与同一套 ` · ` 分隔规则，跨页不跳字号。
-- 标签云：玻璃 chip（`--xm-surface-inset` + 发丝边），hover 浅紫底 + 极光描边 + `--xm-glow-accent`；
-  **不做权重分级、不用 `:nth-child` 伪造热门**。
+- 月归档：`entrylistTitle` 是渐变短线 + 等宽大写的分组标签；每篇 `.entrylistItem` 是一扇玻璃 pane（圆角 22，`padding 18px 22px`，hover 同 `.day` 轻抬）。
+- 日归档复用 `.day` 结构；两套并存，互不嵌套。
+- 标签云：浅玻璃胶囊（`--xm-surface` + 细边），hover 淡靛底 + 靛蓝边 + `--xm-accent-text`；等权，不做字号加权。
 
 ### 6.7 悬浮层
 
-- 进度条 `.xm-progress`：2px 高 `--xm-accent-grad`，`--xm-shadow-progress` 微光，右端 2px 圆角。
-- FAB `.xm-fab__btn`：42px 圆形玻璃按钮（`--xm-card-bg` + 16px 毛玻璃），hover 换 `--xm-card-bg-hover` + 极光字 + `--xm-glow-accent`。
-- TOC `.xm-toc`：玻璃浮层（`--xm-card-bg` + 24px 毛玻璃 + `--xm-shadow-popover`），圆角 16px。
-- 灯箱 `.xm-lightbox`：原生 `<dialog>.showModal()`，遮罩 `rgba(4,6,15,.86)` + 6px 毛玻璃。
-- 隐藏态一律用 `hidden` 属性 + `[hidden]{display:none}`，**禁止 `opacity: 0` 假隐藏**。
+- 进度条 `.xm-progress`：3px `--xm-spectrum`，右端圆角。
+- FAB `.xm-fab__btn`：44px 圆形，`--xm-bg-elevated` 底 + `border-strong` 边 + `--xm-shadow-popover`，hover 淡靛底。
+- TOC `.xm-toc`：`--xm-pane-deep` + `blur(26px)`，圆角 24，`--xm-shadow-popover`；条目 12px 圆角，选中淡靛底 + `--xm-accent-text`，无左边框。
+- 灯箱：`rgba(4,5,10,.9)` 遮罩 + 6px 毛玻璃；关闭按钮 44px 圆形。
 
-## 7. 浅色套「晨雾白」的独立推导
+## 7. 浅色套「雾白舱」的独立推导
 
-浅色不是取反，是另一套晨雾玻璃：
-
-- 画布 `#f3f5fc`，卡片 `rgba(255,255,255,.72)`，**极光光晕更淡**（紫 20% / 青 16% / 靛 12%），
-  星点改为 28% 靛紫；玻璃描边亮端从近白起阶（`rgba(255,255,255,.95)`），
-  这样卡片的「上亮下暗」在浅色里仍然成立。
-- 投影从黑改为靛蓝淡影（`rgba(40,52,120,.32)`），避免白底上的脏灰。
-- 强调色压深：`--xm-accent: #5a55d6`，文字 `--xm-accent-text: #4d49c4`（最低 5.73:1），
-  实心按钮 `--xm-accent-grad-deep` 白字 5.72:1 起。
-- 文字：`#0b1024 / #3c4463 / #5b648a`；弱文字在 `#f3f5fc` 上 5.30:1、在卡片白上 5.64:1，
-  最低是 hover 底上的 4.83:1。
-- 浅色阅读态：文章 `#topics` 不再画白卡（见 §6.2），正文直接落在画布上；首页 `.day`、侧栏、页头仍是玻璃卡。
-- 两套浅色覆写块（`@media` 与 `html[data-theme="light"]`）必须各含完整 50 项令牌，改一处就同步另一处；
-  深色的 `--xm-hero-line` / `--xm-brand-*` / `--xm-shadow-cta*` / `--xm-loader-*` 等都不允许靠继承漏到浅色块。
-
-代码块常量、mac 三点、灯箱遮罩**不在浅色块覆写**：它们是跨模式常量，覆写会让代码区刷白。
+- 画布 `#eaeef6`，三团环境光换成更浅的靛/青/紫（`--xm-bloom-1/2/3`）。
+- 玻璃 pane 是白玻璃（86% → 58%），不是灰玻璃：`--xm-pane-edge` 近乎纯白，阴影换成 `rgba(42,56,110,.42)` 的靛蓝淡影。
+- 文字 `#0c1020 / #454e66 / #5d6780`；`--xm-text-muted` 在雾白上要压到 `#5d6780` 才过 4.5:1。
+- 强调色 `#4f63e6`（图形）/ `#3f52d9`（文字）/ `#3a49c9`（实心底）；`--xm-accent-2` 在浅色反而更深（`#3243c4`），因为它同时承担 hover 文字。
+- 灯箱、mac 三点保持深色，不做浅色变体；代码块随模式成套切换（见 §6.3）。
 
 ## 8. 动效
 
-| 项 | 值 |
-|---|---|
-| 时长 | `--xm-dur-fast 140ms` / `--xm-dur 200ms` / `--xm-dur-slow 320ms` |
-| 曲线 | `--xm-ease: cubic-bezier(.2,.7,.3,1)`，只有这一条 |
-| 入场 | 页头 `xm-rise`（-10px 落下）、`#main` `xm-fade`（淡入），均 `both` 且受 reduced-motion 包裹 |
-| 页面过渡 | `#loading` 全屏 3D 轨道：`spin3D` 几何/时序不变，底色 `--xm-bg` + 三层 `--xm-aurora-*`，三环 `--xm-loader-ring-1/2/3`（紫/青/靛）+ 小圈 `--xm-loader-ring-soft`，外圈 `--xm-loader-glow`；加载完由 `enhance.js` 300ms 淡出 |
-| hover 允许 | 卡片 `translateY(-2px)`；其余只允许 `color` / `background` / `border-color` / `box-shadow` / `filter` |
-| `:active` 允许 | `transform: translateY(1px)`（按压反馈，**不进 transition**，即时生效） |
-| 禁止 | 缩放、旋转、无限循环动画、Marquee |
+| 位置 | 动画 | 时长 / 缓动 |
+|---|---|---|
+| 页头入场 `xm-rise` | 透明度 + 上移 10px 落定 | 480ms / `cubic-bezier(.2,.8,.2,1)` |
+| 主体入场 `xm-fade` | 透明度 | 480ms |
+| pane hover | `translateY(-2px)` + 影子加深 | 240ms |
+| 导航项 / 按钮 / chip | 底色、描边、文字色 | 140ms |
+| 进度条 | 宽度随滚动 | 80ms linear |
+| `#loading` | 3D 三环 `spin3D`（几何与时序不动） | 3s / 2s / 1s |
 
-- 卡片是唯一的位移：2px 上浮 + 投影加深 + 描边提亮，三者同一时长；没有扫光、没有指针跟随。
-- 实心主按钮 hover **压暗**（`brightness(.94)`）或保持，不提亮。
-- 局部 reduced-motion 兜底写在 `components.css` §16，**不改**全局规则。
+- 没有常驻的呼吸动画、漂浮球、旋转光斑：主题是阅读场景，动效只在交互与入场时出现。
+- `prefers-reduced-motion: reduce`：全局把动画/过渡压到 0.01ms，并对 `.day`、`.entrylistItem` 的 hover 位移、按钮 active 位移、FAB 过渡单独兜底。
 
 ## 9. 这一版明确不做的东西
 
-| 不做 | 原因 |
-|---|---|
-| 渐变文字 / 彩色标题 | 渐变在中文大字上易糊，且第二个色相没有语义 |
-| 多层玻璃叠玻璃 | 玻璃只做一层卡片，内部用内嵌浅底（`--xm-surface-inset`）表达层级 |
-| 卡片装饰插画 / 封面图 | 平台 DOM 不提供可控封面，不伪造 |
-| 侧栏彩色图标、多色标签 | 极光是唯一彩色；标签只有中性玻璃一种形态 |
-| 无限动画（流光边框、极光漂移） | 阅读页要安静；极光是静态的 |
-| 滚动视差 | 固定光晕已经足够，视差只会晕 |
+- 不在阅读区做任何悬浮光斑或渐变文字（会压对比度）。
+- 不用纯 CSS 伪造"精选/置顶"标记（「最新」只由计数器首行自动获得）。
+- 不做多层玻璃套娃：pane 内只允许一层浅玻璃。
+- 不给大 pane 加 `backdrop-filter`。
+- 不用 `!important` 以外的 hack 去改平台 DOM 结构；平台容器的选择器覆盖只改视觉属性。
 
 ## 10. 验收清单
 
-改完样式后逐条过，任一条不过就是回归：
-
-- [ ] 深/浅两态、1440 / 1024 / 390 三宽度，首页 + 文章页目视无异常，无横向溢出
-- [ ] 语义层零色值字面量：`grep -cnE '#[0-9a-fA-F]{3,8}|rgba?\(' src/{base,layout,components}.css` 全为 0
-- [ ] 无空挂令牌：见 `docs/tokens.md` §9，期望只输出 4 个断点令牌
-- [ ] 文章页无双层卡片；侧栏模块各自一张玻璃卡；`#leftcontentcontainer` 无背景无边框
-- [ ] 浅色文章页 `#topics` 无白底板（自动浅色与手动 light 一致），深色文章页仍是玻璃大卡
-- [ ] 代码块三点不压第 1 行行号；浅色模式下代码块仍是深色
-- [ ] 白字只出现在深阶（`--xm-accent-grad-deep` / `--xm-accent-deep`）上
-- [ ] `≤640px` 无横向溢出（表格走 `.xm-table-wrap` 内部滚动）
-- [ ] `prefers-reduced-motion: reduce` 下页头与主体可见（淡入终态），卡片 hover 不位移
-- [ ] 对比度未退化：深色 muted ≥6:1、浅色 muted ≥4.8:1、UI 边界 ≥3:1、白字按钮 ≥4.5:1
-- [ ] `keep.css` 的光标与 `#loading` 未被删改：光标仍读 `--xm-cursor`，`#loading` 的 3D 轨道/层级未变，
-      配色为深空底 + 紫/青/靛轨道环（深/浅各一套），无旧冷蓝底 `#1d2630` 与青/绿/橙环残留
+- [ ] 页头是三座分开的悬浮玻璃岛（品牌 / 居中导航 / RSS + 主题圆钮），滚动后 `.is-stuck` 描边变亮；内容能从岛与岛之间、下方滑过。
+- [ ] 首页有 Hero 舱；文章列表是一扇整 pane，行序号从 `01` 递增，「最新」只出现在首行标题后；悬停整行变亮、序号块反白。
+- [ ] 文章页只有一扇阅读 pane，内部正文居中 780px，无横向滚动。
+- [ ] 侧栏每个模块独立 pane、间距 18px，内层 `.sidebar-block` 没有第二层边框/阴影/毛玻璃。
+- [ ] 白字只出现在 `--xm-accent-deep`（或 `--xm-bg-elevated` 上的普通文字）上。
+- [ ] 深/浅切换（含 `auto` 与手动 `data-theme`）时，页头、侧栏、TOC、FAB、代码块无残留色。
+- [ ] `≤640px`：页头单行、导航可横滚，`#topics` / `.day` 内边距收紧，互动条 2×2。
+- [ ] `prefers-reduced-motion`：无位移、无过渡。
+- [ ] 令牌自检两条通过（见 `tokens.md` §10）。
 
 ## 11. 未核实 / 已知取舍
 
-- 玻璃材质依赖 `backdrop-filter`；不支持该属性的旧浏览器会退化为半透明纯色卡片（`--xm-surface` 自带 62–72% 不透明度），仍可读。
-- `body::before/::after` 是 `position: fixed` 的两层整屏图层；低端设备滚动时只有卡片的毛玻璃有重绘开销（页面卡片数量在个位数）。
-- Inter 是否安装取决于用户机器；缺失时字距观感会有细微差异，不引 webfont 是有意取舍。
-- 归档 / 标签 / 分类页的真实 DOM 沿用历史 CDP 结论，平台改版后需重新核对选择器注册表（见 `docs/adapter.md`）。
-- `#blogLogo` 是用户自定义挂载点，除圆形框外不做任何假设。
+- 变量字体（Inter / JetBrains Mono）走 jsDelivr；CDN 不可达时拉丁字形回落系统无衬线/等宽，中文不受影响（系统黑体），版式会略有字宽差异。
+- 文章页底部平台注入的推广位（`#blog_c1.under-post-card`）不在主题隐藏清单内，会以平台原样显示；如需隐藏可在页脚补充 CSS 或反馈给平台。
+- 两套模式都是 pane 玻璃舱，只换材质明暗，没有单独的浅色无卡阅读态。
+- `--xm-bp-*` 断点令牌仍不被消费（媒体查询条件不支持 `var()`），保留作为文档常量。
+- 全页背景固定层在"滚动截长图"工具里会只覆盖首屏高度（`position: fixed` 的固有表现），真实滚动时始终跟随视口。

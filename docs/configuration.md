@@ -17,7 +17,7 @@
   ④ 增强主脚本（`adapter.js` + `enhance.js`，整段内联）。
 - **精简版**（`dist/page-end.cdn.paste.html`）：**3 段内联 + 1 个同步外链**——前 3 段同上，
   第 4 段换成 `<script src="https://cdn.jsdelivr.net/gh/guolunwei/cnblogs-theme-stellaris@main/dist/stellaris.js"></script>`。
-  `dist/stellaris.js` 即 `adapter.js` + `enhance.js` 拼接产物（约 58 KB），由 jsDelivr 下发；
+  `dist/stellaris.js` 即 `adapter.js` + `enhance.js` 拼接产物（约 65 KB），由 jsDelivr 下发；
   仓库无 tag，URL 用 `@main`。两种装法的 CSS 都仍整框内联，不能外链。
 
 配置段必须排在最前：两个注入器要先读到 `window.XM`，才能决定要不要加载资源。
@@ -35,7 +35,7 @@
 <script>
 window.XM = {
   theme: "auto",   // "auto" 跟随系统 | "dark" 常驻深色 | "light" 常驻浅色
-  accent: null,    // 例："#FF7A59"，留 null 用默认靛紫（深色 #8f90ff / 浅色 #5a55d6）
+  accent: null,    // 例："#38bdf8"，留 null 用默认舱内靛蓝（深色 #93a8ff / 浅色 #4f63e6）
   logo: null,      // 例："https://.../avatar.png"，留 null 用平台默认（占位图隐藏）
   analyticsId: null,   // 百度统计 ID；留 null 完全不加载
   cursorEffects: "https://blog-static.cnblogs.com/files/home/cursor-effects.js", // 换博客请替换或置 null
@@ -76,9 +76,9 @@ window.XM = {
 
 - `theme`：只有 `"auto" / "dark" / "light"` 合法；其它值（含 `null`、数字、拼错的字符串）
   等同未设置，回落 `"auto"`。
-- `accent`：非十六进制字符串在解析时回落到默认靛紫，不会写入坏掉的 CSS 变量。
-  只写 `--xm-accent / --xm-accent-text / --xm-accent-soft / --xm-glow-color` 四项（`--xm-glow-color` 被深色 `--xm-aurora-1` 引用，换主色时左上极光跟随），
-  不会连带改掉 `--xm-accent-grad` / `--xm-accent-grad-deep` / `--xm-accent-deep`（实心控件底色，需自证 ≥4.5:1）与 `--xm-accent-2`（同色浅阶）。
+- `accent`：非十六进制字符串在解析时回落到默认舱内靛蓝，不会写入坏掉的 CSS 变量。
+  只写 `--xm-accent / --xm-accent-text / --xm-accent-soft / --xm-glow-color` 四项（`--xm-glow-color` 被 `body::after` 的顶部体积光引用，换主色时体积光跟随），
+  不会连带改掉 `--xm-accent-deep`（实心控件底色，需自证 ≥4.5:1）、`--xm-accent-2`、`--xm-spectrum`、`--xm-brand-mark`、`--xm-bloom-*` 与 `--xm-loader-ring-*` 等派生或固定色带（完整清单见 [tokens.md](tokens.md) §8）。
 - `logo`：非字符串、空串、非法 URL、非 http/https/data 协议、或图片加载失败/超时，
   一律静默回退平台默认头像，不改动 DOM、不抛错（参考 `initLogo` 的独立 try/catch）。
 - `selectors`：非法选择器字符串被 try/catch 丢弃并回落默认候选（见 `docs/adapter.md`）。

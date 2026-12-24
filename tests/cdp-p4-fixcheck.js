@@ -129,7 +129,7 @@ const probe = String.raw`(function(){
     add("pre NOT flex in native mode", o.native.display !== "flex", o.native.display);
     add("native number cell padding reset", o.native.numCellPadding === "0px 12px 0px 0px", o.native.numCellPadding);
     add("native number cell right border", o.native.numCellBorderRight === "1px", o.native.numCellBorderRight);
-    add("native number cell muted color", /139, 155, 176/.test(o.native.numCellColor || ""), o.native.numCellColor);
+    add("native number cell muted color", /69, 78, 102|160, 170, 196/.test(o.native.numCellColor || ""), o.native.numCellColor);
     add("code row excluded from table hover", o.native.codeRowExcludedFromHover === true, o.native.codeRowExcludedFromHover);
   }
   if (o.plain) {

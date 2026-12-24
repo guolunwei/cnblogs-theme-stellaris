@@ -1,7 +1,7 @@
 /* ==========================================================================
-   星轨 Stellaris · 布局层
-   页面骨架：悬浮玻璃页头 / 导航 / 主体双栏 / 侧栏 / 页脚
-   方向：一条悬浮的玻璃胶囊工具条 + 1200px 居中双栏。
+   星轨 Stellaris · 空间光舱 SPATIAL OS — 布局层
+   页面骨架：悬浮胶囊工具栏（玻璃厚边框）/ 1220 居中双栏 /
+   右侧悬浮玻璃侧栏 / 页脚
    ========================================================================== */
 
 #home {
@@ -12,28 +12,46 @@
   padding: 0 var(--xm-s8) var(--xm-s18);
 }
 
-/* Floating glass capsule toolbar: brand + navigator share one compact row. */
+/* ---------- 顶栏：三座悬浮岛（品牌胶囊 / 居中导航胶囊 / 右侧动作） ----------
+   对应 demo 的 floating toolbar：不是一整条通栏白棒，而是三块彼此分开的
+   玻璃片浮在星图上，内容从它们下方滑过。 */
 #header {
   position: sticky;
   top: var(--xm-s3);
   z-index: var(--xm-z-sticky);
   display: flex;
   align-items: center;
-  gap: var(--xm-s6);
-  margin: var(--xm-s4) 0 0;
-  padding: var(--xm-s2) var(--xm-s2) var(--xm-s2) var(--xm-s5);
-  background: var(--xm-card-bg);
-  border: var(--xm-bw) solid transparent;
-  border-radius: var(--xm-r-card);
-  box-shadow: var(--xm-shadow-card);
-  backdrop-filter: blur(22px) saturate(160%);
-  -webkit-backdrop-filter: blur(22px) saturate(160%);
-  transition: box-shadow var(--xm-dur) var(--xm-ease);
+  justify-content: space-between;
+  gap: var(--xm-s4);
+  margin-top: var(--xm-s4);
+  padding: 0;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
 }
 
-/* Scrolled state: a slightly deeper shadow so the capsule lifts off content. */
-#header.is-stuck {
-  box-shadow: var(--xm-shadow-header-stuck);
+/* 三座岛共用的玻璃质感，逐块指定圆角与内距 */
+#blogTitle,
+#navList,
+.xm-head-rss,
+.xm-head-actions .xm-fab__btn {
+  background: var(--xm-pane);
+  border: var(--xm-bw) solid var(--xm-border);
+  box-shadow: var(--xm-shadow-pane);
+  -webkit-backdrop-filter: blur(var(--xm-header-blur)) saturate(170%);
+  backdrop-filter: blur(var(--xm-header-blur)) saturate(170%);
+  transition:
+    border-color var(--xm-dur) var(--xm-ease),
+    box-shadow var(--xm-dur) var(--xm-ease),
+    background-color var(--xm-dur-fast) var(--xm-ease),
+    color var(--xm-dur-fast) var(--xm-ease);
+}
+#header.is-stuck #blogTitle,
+#header.is-stuck #navList,
+#header.is-stuck .xm-head-rss,
+#header.is-stuck .xm-head-actions .xm-fab__btn {
+  border-color: var(--xm-pane-edge);
+  box-shadow: var(--xm-shadow-pane), var(--xm-shadow-header);
 }
 
 #lnkBlogLogo {
@@ -41,15 +59,15 @@
   margin-bottom: 0;
 }
 #blogLogo {
-  width: 32px;
-  height: 32px;
-  border-radius: var(--xm-r-chip);
-  border: var(--xm-bw) solid var(--xm-border);
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 10px;
   object-fit: cover;
 }
 
 /* SimpleMemory ships a 1x1 transparent logo.gif when no blog logo is set.
-   Hide only that placeholder; a real uploaded logo keeps the circular frame. */
+   Hide only that placeholder; a real uploaded logo keeps its tile. */
 #blogLogo[src*="/skins/custom/images/logo.gif"] {
   display: none;
 }
@@ -57,69 +75,35 @@
   display: none;
 }
 
-/* Brand block: a double-sparkle mark in the aurora gradient. ::before is the
-   main 4-point star, ::after is the smaller companion star at its upper right.
-   Pure CSS, no images; both pseudo elements are absolute so the decoration
-   cannot grow the toolbar; padding-left reserves room. */
+/* ---------- 品牌岛：渐变玻璃方块 + 站点名 ---------- */
 #blogTitle {
   position: relative;
   flex: 0 0 auto;
   min-width: 0;
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: var(--xm-s2);
-  padding-left: 26px;
+  gap: 9px;
+  height: 48px;
+  padding: 0 18px 0 10px;
+  border-radius: var(--xm-r-button);
 }
 #blogTitle::before {
   content: "";
-  position: absolute;
-  pointer-events: none;
-  left: 0;
-  top: 50%;
-  width: 15px;
-  height: 15px;
-  background: var(--xm-accent-grad);
-  clip-path: polygon(
-    50% 0%,
-    61% 39%,
-    100% 50%,
-    61% 61%,
-    50% 100%,
-    39% 61%,
-    0% 50%,
-    39% 39%
-  );
-  transform: translateY(-50%);
-  filter: var(--xm-brand-glow);
-}
-#blogTitle::after {
-  content: "";
-  position: absolute;
-  pointer-events: none;
-  left: 13px;
-  top: calc(50% - 11px);
-  width: 9px;
-  height: 9px;
-  background: var(--xm-brand-spark);
-  opacity: 0.9;
-  clip-path: polygon(
-    50% 0%,
-    61% 39%,
-    100% 50%,
-    61% 61%,
-    50% 100%,
-    39% 61%,
-    0% 50%,
-    39% 39%
-  );
+  position: static;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 9px;
+  background: var(--xm-brand-mark) center / cover no-repeat;
+  box-shadow: var(--xm-brand-shadow);
 }
 
 #blogTitle h1 {
   margin: 0;
   font-size: var(--xm-fs-display);
-  font-weight: 650;
+  font-weight: 600;
   line-height: var(--xm-lh-display);
-  letter-spacing: -0.012em;
+  letter-spacing: -0.01em;
   white-space: nowrap;
 }
 
@@ -133,8 +117,7 @@
   color: var(--xm-text);
 }
 
-/* The blog admin "博客子标题" field renders into <h2>. Show it only when it has
-   content, on the same flex row as h1 so it never adds height. */
+/* 博客子标题（平台渲染为 h2）：等宽小字，斜杠当分隔，有内容才出现 */
 #blogTitle h2 {
   display: none;
   margin: 0;
@@ -142,7 +125,7 @@
   font-size: var(--xm-fs-caption);
   font-weight: 400;
   line-height: var(--xm-lh-caption);
-  letter-spacing: 0.04em;
+  letter-spacing: 0.06em;
   color: var(--xm-text-muted);
   white-space: nowrap;
 }
@@ -152,26 +135,32 @@
 #blogTitle h2:not(:empty)::before {
   content: "/";
   margin-right: var(--xm-s2);
-  opacity: 0.55;
+  color: var(--xm-accent);
+  opacity: 0.9;
 }
 
-/* ---------- 导航 ---------- */
+/* ---------- 导航岛：绝对居中，当前项是浮起的亮面片 ---------- */
 #navigator {
-  flex: 1 1 auto;
-  min-width: 0;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
   display: flex;
   align-items: center;
-  justify-content: flex-end;
-  margin-top: 0;
+  max-width: calc(100% - 360px);
+  margin: 0;
 }
 
 #navList {
   display: flex;
   flex-wrap: nowrap;
+  align-items: center;
   gap: 2px;
+  height: 48px;
   margin: 0;
-  padding: 0;
+  padding: 4px;
   list-style: none;
+  border-radius: var(--xm-r-button);
 }
 
 #navList li {
@@ -179,12 +168,15 @@
 }
 
 #navList a.menu {
+  position: relative;
   display: block;
-  padding: 7px 13px;
-  border-radius: var(--xm-r-chip);
-  font-size: 13px;
+  padding: 7px 16px;
+  border-radius: var(--xm-r-button);
+  font-size: 13.5px;
+  font-weight: 500;
   line-height: 1.5;
-  color: var(--xm-text-muted);
+  letter-spacing: 0;
+  color: var(--xm-text-secondary);
   transition:
     color var(--xm-dur-fast) var(--xm-ease),
     background-color var(--xm-dur-fast) var(--xm-ease),
@@ -193,18 +185,56 @@
 
 #navList a.menu:hover {
   color: var(--xm-text);
-  background: var(--xm-surface-inset);
+  background: var(--xm-surface-hover);
 }
-/* Current item: the only tinted pill in the bar. */
 #navList a.menu.is-current {
-  color: var(--xm-accent-text);
-  background: var(--xm-accent-soft);
-  box-shadow: var(--xm-ring-accent-soft);
+  color: var(--xm-text);
+  background: var(--xm-surface-active);
+  box-shadow: var(--xm-shadow-nav-active);
 }
 
-/* ---------- 统计 ---------- */
-/* Independent stats row removed: lowest information value, and the user
-   explicitly objected to the reading space it consumed. */
+/* ---------- 右侧动作岛：RSS 胶囊 + 主题圆钮（enhance.js 注入 / 迁移） ---------- */
+.xm-head-actions {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.xm-head-rss {
+  display: inline-flex;
+  align-items: center;
+  height: 40px;
+  padding: 0 14px;
+  border-radius: var(--xm-r-button);
+  font-family: var(--xm-font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.14em;
+  color: var(--xm-text-secondary);
+}
+.xm-head-rss:hover {
+  color: var(--xm-text);
+  background: var(--xm-surface-active);
+}
+/* 主题圆钮从右下角 FAB 迁进顶栏后，按 demo 的圆形玻璃钮呈现 */
+.xm-head-actions .xm-fab__btn {
+  position: static;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  color: var(--xm-text);
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+.xm-head-actions .xm-fab__btn:hover {
+  border-color: var(--xm-border-strong);
+  background: var(--xm-surface-active);
+  color: var(--xm-text);
+}
+
+/* ---------- 统计（保留平台节点，不占版面） ---------- */
 .blogStats {
   display: none;
 }
@@ -213,9 +243,13 @@
 #main {
   display: grid;
   grid-template-columns: minmax(0, 1fr) var(--xm-sidebar-w);
-  gap: 36px;
+  column-gap: 28px;
   align-items: start;
-  margin-top: var(--xm-s6);
+  margin-top: 28px;
+}
+/* 首页有 Hero 舱时由它自己撑开与顶栏的距离 */
+#main:has(> .xm-hero) {
+  margin-top: 0;
 }
 
 /* 平台在 #main 末尾有一个 <div class="clear">。它作为 grid 的第三项会落到
@@ -232,33 +266,45 @@
   margin: 0;
 }
 
-/* ---------- 侧栏 ---------- */
+/* ---------- 侧栏：一列悬浮玻璃 pane，与主栏留出舱距 ---------- */
 #sideBar {
   position: sticky;
   /* 与 components.css 的 scroll-margin-top 共用同一运行时变量 */
-  top: var(--xm-header-offset, var(--xm-s18));
+  top: var(--xm-header-offset, 104px);
   min-width: 0;
 }
 
 #sideBarMain {
   display: flex;
   flex-direction: column;
-  gap: var(--xm-s3);
+  gap: 18px;
 }
 
 /* ---------- 页脚 ---------- */
 #footer {
-  margin-top: var(--xm-s14);
-  padding-top: var(--xm-s5);
+  position: relative;
+  margin-top: var(--xm-s10);
+  padding-top: 26px;
   border-top: var(--xm-bw) solid var(--xm-border);
   font-family: var(--xm-font-mono);
   font-size: var(--xm-fs-caption);
   line-height: var(--xm-lh-caption);
-  letter-spacing: 0.02em;
+  letter-spacing: 0.04em;
   color: var(--xm-text-muted);
   text-align: center;
 }
-
+#footer::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -2px;
+  width: 64px;
+  height: 3px;
+  margin-left: -32px;
+  border-radius: 3px;
+  background: var(--xm-spectrum);
+  opacity: 0.9;
+}
 #footer a {
   color: var(--xm-text-secondary);
 }
@@ -270,10 +316,10 @@
 @media (max-width: 1200px) {
   :root {
     --xm-page-w: 100%;
-    --xm-sidebar-w: 264px;
+    --xm-sidebar-w: 272px;
   }
   #main {
-    gap: var(--xm-s6);
+    column-gap: 22px;
   }
 }
 
@@ -283,52 +329,93 @@
   }
   #sideBar {
     position: static;
+    margin-top: 22px;
+  }
+  #sideBarMain {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 18px;
+    align-items: start;
+  }
+  #sideBarMain > #leftcontentcontainer {
+    grid-column: 1 / -1;
   }
 }
 
-@media (max-width: 640px) {
-  #home {
-    padding: 0 var(--xm-s4) var(--xm-s14);
-  }
-  #header {
-    /* Keep ONE row on phones. nowrap forces the navigator to shrink
-       (min-width:0) and scroll its own menu horizontally instead. */
-    flex-wrap: nowrap;
-    margin-top: var(--xm-s3);
-    top: var(--xm-s2);
-    padding: var(--xm-s1) var(--xm-s2) var(--xm-s1) var(--xm-s4);
-  }
-  /* The navigator scrolls horizontally instead of wrapping, so the sticky
-     header stays compact and the page never overflows sideways. */
+@media (max-width: 760px) {
+  /* 居中岛在窄屏会压到品牌/动作，改为顺序排布并允许导航内部横向滚动 */
   #navigator {
-    flex-wrap: nowrap;
-    justify-content: flex-start;
+    position: static;
+    transform: none;
+    flex: 0 1 auto;
+    min-width: 0;
+    margin-left: auto;
+    max-width: none;
     overflow-x: auto;
     scrollbar-width: none;
   }
   #navigator::-webkit-scrollbar {
     display: none;
   }
-  #navList {
-    flex-wrap: nowrap;
+}
+
+@media (max-width: 640px) {
+  #home {
+    padding: 0 14px var(--xm-s14);
   }
-  /* Do not let the 6 links shrink: otherwise each label word-wraps inside a
-     squeezed column. Non-shrinking items make the list overflow the navigator,
-     which is exactly what #navigator's overflow-x:auto is for. */
+  #header {
+    gap: var(--xm-s2);
+    margin-top: var(--xm-s2);
+    top: var(--xm-s2);
+  }
+  #blogTitle {
+    height: 44px;
+    padding: 0 14px 0 8px;
+  }
+  #blogTitle::before {
+    width: 24px;
+    height: 24px;
+    border-radius: 8px;
+  }
+  #blogTitle h2 {
+    display: none !important;
+  }
+  #navigator {
+    flex: 1 1 auto;
+    justify-content: flex-start;
+  }
+  #navList {
+    height: 44px;
+    padding: 3px;
+  }
   #navList li {
     flex: 0 0 auto;
   }
   #navList a.menu {
-    padding: 6px 10px;
+    padding: 6px 11px;
+    font-size: 13px;
     white-space: nowrap;
   }
+  .xm-head-rss {
+    display: none;
+  }
+  .xm-head-actions .xm-fab__btn {
+    width: 40px;
+    height: 40px;
+  }
+  #main {
+    margin-top: var(--xm-s4);
+  }
+  #sideBarMain {
+    display: flex;
+  }
   :root {
-    --xm-fs-display: 16px;
-    --xm-fs-h1: 23px;
-    --xm-fs-h2: 20px;
+    --xm-fs-display: 15px;
+    --xm-fs-h1: 25px;
+    --xm-fs-h2: 21px;
     --xm-fs-h3: 16.5px;
-    --xm-fs-body: 15px;
+    --xm-fs-body: 15.5px;
     --xm-fs-small: 13px;
-    --xm-lh-body: 1.75;
+    --xm-lh-body: 1.84;
   }
 }
