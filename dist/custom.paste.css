@@ -2444,6 +2444,16 @@ color: var(--xm-accent-text);
 #blogCalendar td a:hover {
 color: var(--xm-accent-2);
 }
+#blogCalendar td.CalToday a,
+#blogCalendar td.CalTodayDay a,
+#blogCalendar td.CalToday a:hover,
+#blogCalendar td.CalTodayDay a:hover {
+color: var(--xm-accent-contrast);
+}
+#blogCalendar td.CalToday u,
+#blogCalendar td.CalTodayDay u {
+text-decoration: none;
+}
 #sidebar_search_box {
 margin: 0;
 }

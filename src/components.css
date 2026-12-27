@@ -1685,6 +1685,17 @@
 #blogCalendar td a:hover {
   color: var(--xm-accent-2);
 }
+/* 今天有归档链接时内部是 <a><u>，必须压回白字并去掉下划线 */
+#blogCalendar td.CalToday a,
+#blogCalendar td.CalTodayDay a,
+#blogCalendar td.CalToday a:hover,
+#blogCalendar td.CalTodayDay a:hover {
+  color: var(--xm-accent-contrast);
+}
+#blogCalendar td.CalToday u,
+#blogCalendar td.CalTodayDay u {
+  text-decoration: none;
+}
 
 /* ---------- 搜索：胶囊输入框 + 靛蓝胶囊按钮 ---------- */
 #sidebar_search_box {
