@@ -22,10 +22,11 @@
 CDP 用 `Emulation.setDeviceMetricsOverride`、`Emulation.setTouchEmulationEnabled`、
 `Emulation.setEmulatedMedia`（features: `hover` / `pointer` / `prefers-reduced-motion` / `prefers-color-scheme`）。
 
-**Harness**：固定 fixture HTML，模拟 SimpleMemory 骨架（header / navList / mainContent /
-sideBar / postBody 含 h2、h3、被 `<a>` 包裹的 img、裸 img、两个 `pre`、logo 位），
-直接注入 `src/adapter.js` + `src/enhance.js`；离线可跑，不依赖博客园线上。
-另保留一组 CDP 冒烟跑真实页面。
+**自动化套件**（`node tests/run.js`，共 3 个断言套件）：
+- `cdp-home-verify.js`：真实首页冒烟（`#header` sticky、1440 / 390px 无横向溢出）；
+- `cdp-post-verify.js`：真实文章页运行时断言（代码块行号槽 / 复制按钮、阅读时长、灯箱真实 Esc 关闭、进度条、FAB、模式令牌、390px 无横向溢出）；
+- `cdp-fixture-verify.js`：本地离线 fixture，直接注入 `dist/custom.paste.css` 与 `dist/page-end.paste.html` 构建脚本（复制载荷纯净度、hljs-ln 行号表、表格 hover 选择器），不依赖线上缓存。
+下表 A01–A51 为完整验收清单，含需人工核对的部分，并非全部由自动化套件逐条覆盖。
 
 ## 2. 断言清单
 
@@ -76,14 +77,14 @@ sideBar / postBody 含 h2、h3、被 `<a>` 包裹的 img、裸 img、两个 `pre
 | A43 | E1 | 页面存在可见搜索框时 `keydown{'/'}` 使其聚焦并全选，`Escape` 失焦；无搜索框时不拦截、不抛错 | yes |
 | A44 | E1/E4 | 细指针下 `pointermove` 给 `.day` / `.xm-hero__*` 写入 `--xm-mx/--xm-my`；reduced-motion 下 `.xm-hero__stage` 无 transform、光斑 `::after` `display:none` | yes |
 | A45 | E1 | 文章页 `#sideBar` 为 `display:none`，`#main` 单栏宽 882（≥1440 带目录轨时 1056 = 882 + 28 + 146）；首页 / 归档 `#sideBar` 仍可见且为两栏 | yes |
-| A46 | E1 | 文章页无 `Aa` 按钮 / `.xm-fab__btn--read` / `#xm-readpanel`；≥1440px 目录轨头部有 `.xm-tocrail__close`（`aria-label="收起目录"`），点击后 `html[data-xm-rail="off"]`、`.xm-tocrail` 不显示、`#main` 单栏 1080px（正文 920px）、`.xm-fab__btn--toc` 可见且获得焦点、`localStorage["xm-rail-mode"] === "off"` | yes |
+| A46 | E1 | ≥1440px 目录轨头部有 `.xm-tocrail__close`（`aria-label="收起目录"`），点击后 `html[data-xm-rail="off"]`、`.xm-tocrail` 不显示、`#main` 单栏 1080px（正文 920px）、`.xm-fab__btn--toc` 可见且获得焦点、`localStorage["xm-rail-mode"] === "off"` | yes |
 | A47 | E1 | 收起后点 `.xm-fab__btn--toc` 打开浮层 TOC，其头部 `.xm-toc__pin` 可见且 `aria-label="固定目录到侧边"`；点击后移除 `data-xm-rail`、恢复 1056px 两栏（正文 780px）、浮层关闭、焦点回到 `.xm-tocrail__close`、`localStorage["xm-rail-mode"] === "on"`；首页 / 归档不出现上述控件 | yes |
 | A48 | E1 | 文章页登录态评论框：`.commentbox_main.comment_textarea` 宽度等于玻璃舱内容宽（不再固定 600px），外框单层描边；`#tbCommentBody` 无边框 / 圆角 / 独立聚焦光圈，聚焦时 `.comment_textarea:focus-within` 出 `--xm-accent` 边 + 4px `--xm-accent-soft` 光圈；深色下编辑区底色随令牌、`.comment_svg` 继承 `--xm-text-muted`；≤640px 工具栏两行左对齐且不溢出 | yes |
 | A49 | E1/E3 | 首页 / 文章 / 归档在 360 / 390 / 768 / 1024 / 1280 / 1440px 下 `documentElement.scrollWidth === clientWidth`（Hero 装饰不再撑出横向滚动条）；≤760px 且 `#navigator.scrollWidth > clientWidth` 时带 `.is-overflowing` 且 `mask-image` 生效，滚到最右带 `.is-scroll-end`、渐隐取消 | yes |
-| A50 | E1 | 上下篇：`fetchMonth` 对 404 归档按空月处理，当前月已到首 / 末篇时向对应方向最多扫 6 个月，命中首个有文章的月份取首 / 末篇；两侧均无相邻篇时写入 `{p:null,n:null,empty:true}` 缓存且 30 分钟内不重复请求，不注入空 `<nav>` | yes |
+| A50 | E1 | 上下篇：`fetchMonth` 对 404 归档按空月处理，当前月已到首 / 末篇时向对应方向最多扫 6 个月（向后方向封顶当前真实年月，不请求未来月份归档），命中首个有文章的月份取首 / 末篇；结果以 `{p, n, empty, t}` 缓存 30 分钟且不重复请求，无相邻篇时不注入 `<nav>` | yes |
 | A51 | E1 | 后台开启「显示目录导航」时，文章页 DOM 中 `.cnblogs-toc-button` / `.cnblogs-toc` / `.winbox.cnblogs-toc-pinned-navigator` 均为 0，`tocManager.enabled === false`，左上角不再叠出平台「目录导航」弹窗；主题目录轨与 FAB 浮层目录（4 项左右、位于右下）不受影响 | yes |
 
-**P0 必跑子集**：A01–A13、A16–A23、A25、A26、A29–A33、A34、A35。其余为 P1 扩展。
+**最小必跑子集**：A01–A13、A16–A23、A25、A26、A29–A35；其余为扩展场景。
 
 ## 3. 硬契约（实现不得偏离）
 
@@ -93,11 +94,11 @@ sideBar / postBody 含 h2、h3、被 `<a>` 包裹的 img、裸 img、两个 `pre
 |---|---|
 | `postBody` | 不建 TOC / 灯箱 / 阅读时长 / 标题 id / `contentObs`；**主题切换、进度条、FAB、代码块复制仍可用** |
 | `header` | `measureHeader()` 直接 return，保留 CSS 兜底 `var(--xm-s14)`，**不写 0** |
-| `sideBar` | 不改 `top`，不留空框、不插占位 |
+| `#sideBar` | 不补占位、不留空框 |
 | `navList` | 跳过 `is-current`，不插空导航 |
 | `blogLogo` | `initLogo()` 直接 return，不新建 img、不留空心圈 |
 | `codeBlocks` 空 | 不加复制按钮 / 行号槽 / **不注册 `lnObs`** |
-| `tagList` / `mainContent` | 不注入容器、不插 skip link |
+| `postBody` 与 `mainContent` 均缺失 | 不注入跳转正文链接（`.xm-skip`）与目标锚点 |
 | 月归档列表为空 / 无 `.entrylistItem` | 不画时间轴（`:has()` 不匹配）；`.postSeparator` 保持平台原样 |
 | 当月归档页取不到 / 无匹配篇目 | `.xm-postnav` 整个不注入，无空 `nav` |
 | 页面无可见搜索框 | `/` 不拦截、不聚焦任何元素 |
@@ -112,12 +113,12 @@ sideBar / postBody 含 h2、h3、被 `<a>` 包裹的 img、裸 img、两个 `pre
 - `XM.theme`：`auto|dark|light`；非法值回落 `auto`；`auto` 必须显式写 `localStorage`，**绝不 `removeItem`**。
 - `XM.accent`：`#RGB` / `#RRGGBB`；合法时 `--xm-accent` / `--xm-accent-text` / `--xm-accent-soft` / `--xm-glow-color` 四项**全部**写入；非法时**全不写**。
 - `XM.logo`：预加载 `onload && naturalWidth>1` 才写 `width/height/alt/src`；失败时与「未配置」呈现完全一致。
-- `XM.features.*`（`toc/copy/lineNumbers/lightbox/readingTime/progress`）：`false` 时组件 **DOM 完全不出现**（不是 hidden），监听不注册。
+- `XM.features.*`（`toc/copy/lineNumbers/lightbox/readingTime/progress/metaText`）：`false` 时组件 **DOM 完全不出现**（不是 hidden），监听不注册。
 - `XM.selectors`：合法覆盖**合并**进映射表（非替换），非法选择器被 try/catch 吞掉回落默认。
 - `window.XM` 非对象（字符串 / 数组 / 未定义）→ 一律 `{}`。
 
 ## 4. 证据边界（必须如实保留）
 
-P0 全绿后，「结构化 / 可自动化证据」从 5/10 提升到约 8/10。
-**剩余 2 分必须靠真机移动端视觉、人工读屏（NVDA / VoiceOver）与真实读者数据**，
-不能靠断言补齐。任何对外报告都不得把「断言全绿」写成「已完成无障碍验收」。
+自动化断言覆盖 DOM 结构、计算样式与几何关系；**真机移动端视觉、人工读屏
+（NVDA / VoiceOver）与真实读者体验仍需人工验收**，不能靠断言替代。
+任何对外报告都不得把「断言全绿」写成「已完成无障碍验收」。

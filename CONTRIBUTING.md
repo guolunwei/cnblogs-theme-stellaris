@@ -5,7 +5,7 @@
 ## 原则
 
 - **不引入依赖**：不添加 `package.json` 依赖、不引入框架或打包器、不搞 monorepo。`build.js` 只用 Node 内置模块，运行时（页脚脚本）是零依赖原生 JS。
-- **保持三框形态**：交付物始终是「页面定制CSS代码 / 页首HTML代码 / 页脚HTML代码」三个粘贴框；`dist/config.paste.html` 只是配置段快照，不是第四个框。
+- **保持三框形态**：交付物始终是「页面定制CSS代码 / 页首HTML代码 / 页脚HTML代码」三个粘贴框，`dist/` 只输出这三个框的粘贴文件与 CDN 用 `stellaris.js`。
 - **不改 SimpleMemory 前提**：博客皮肤保持 SimpleMemory，并勾选「禁用模板默认CSS」。
 - **不操作线上**：PR 不涉及博客园后台、不重贴线上三个框、不做任何浏览器自动化上线动作。
 - **语言约定**：代码注释使用英文，只写「为什么」和非显而易见的前提；文档（README / docs）使用中文；脚本输出与提示使用英文。
@@ -31,7 +31,7 @@ node build.js
 
 - 仅使用 Node 内置模块，推荐 Node 18+。
 - 产物写入 `dist/`。`dist/*.paste.*` 是给用户粘贴的版本（已去掉每行前导空白，保证重复粘贴幂等）。
-- `dist/stellaris.js` 由 `src/adapter.js` + `src/enhance.js` 拼接生成，供 jsDelivr 外链；`dist/page-end.cdn.paste.html` 是精简版页脚（配置段 + 两个条件注入器 + 外链脚本）。
+- `dist/stellaris.js` 由 `src/adapter.js` + `src/enhance.js` 拼接生成，供 jsDelivr 外链；`dist/page-end.cdn.paste.html` 是精简版页脚（配置段 + 两个条件注入器内联 + 外链脚本）。
 - 只校验构建结果、不覆盖现有产物时，输出到临时目录：
 
   ```bash

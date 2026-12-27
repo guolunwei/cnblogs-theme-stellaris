@@ -102,7 +102,7 @@ box-shadow: var(--xm-shadow-pane);   /* 顶部内高光 + 底部内暗线 + 悬�
 | `--xm-pane-edge` | `rgba(255,255,255,.20)` | `rgba(255,255,255,.95)` |
 | `--xm-shadow-pane` 投影 | `rgba(0,0,0,.85)` | `rgba(42,56,110,.42)` |
 | `--xm-border` / `--xm-border-strong` | `rgba(255,255,255,.10)` / `#8d95a9` | `rgba(16,24,52,.10)` / `#737b90` |
-| `--xm-text` / `-secondary` / `-muted` | `#f1f4fb` / `#aab2c5` / `#868ea3` | `#0c1020` / `#454e66` / `#5d6780` |
+| `--xm-text` / `-secondary` / `-muted` | `#f1f4fb` / `#aab2c5` / `#868ea3` | `#0c1020` / `#454e66` / `#535c74` |
 | `--xm-accent` / `-2` / `-deep` | `#93a8ff` / `#bcc9ff` / `#3b4bc4` | `#4f63e6` / `#3243c4` / `#3a49c9` |
 | `--xm-accent-soft` / `-text` / `-line` | `rgba(124,146,255,.16)` / `#aebdff` / `rgba(147,168,255,.5)` | `rgba(79,99,230,.10)` / `#3f52d9` / `rgba(79,99,230,.45)` |
 | `--xm-bloom-1/2/3` | 靛 `.30` / 青 `.18` / 紫 `.20` | 靛 `.34` / 青 `.26` / 紫 `.26` |
@@ -127,7 +127,7 @@ box-shadow: var(--xm-shadow-pane);   /* 顶部内高光 + 底部内暗线 + 悬�
 |---|---|---|---|
 | 正文 `--xm-text` | 14.03 | 16.26 | ≥4.5 |
 | 次要 `--xm-text-secondary` | 7.27 | 7.12 | ≥4.5 |
-| 弱文字 `--xm-text-muted` | 4.72 | 4.86 | ≥4.5 |
+| 弱文字 `--xm-text-muted` | 4.72 | 5.73 | ≥4.5 |
 | 链接 `--xm-accent-text` | 8.48 | 5.28 | ≥4.5 |
 | 强调 `--xm-accent`（只做图形） | 6.83 | 4.24 | ≥3 |
 | UI 边界 `--xm-border-strong` | 5.15 | 3.64 | ≥3 |

@@ -17,14 +17,11 @@
   ④ 增强主脚本（`adapter.js` + `enhance.js`，整段内联）。
 - **精简版**（`dist/page-end.cdn.paste.html`）：**3 段内联 + 1 个同步外链**——前 3 段同上，
   第 4 段换成 `<script src="https://cdn.jsdelivr.net/gh/guolunwei/cnblogs-theme-stellaris@main/dist/stellaris.js"></script>`。
-  `dist/stellaris.js` 即 `adapter.js` + `enhance.js` 拼接产物（约 93 KB），由 jsDelivr 下发；
+  `dist/stellaris.js` 即 `adapter.js` + `enhance.js` 拼接产物（约 92 KB），由 jsDelivr 下发；
   仓库无 tag，URL 用 `@main`。两种装法的 CSS 都仍整框内联，不能外链。
 
 配置段必须排在最前：两个注入器要先读到 `window.XM`，才能决定要不要加载资源。
 正因为配置单独成段且排在最前，「改配置不用重贴主脚本」才成立（两种装法都一样）。
-
-> `dist/config.paste.html` 是**配置段独立快照**（只含 `window.XM` 那一个 `<script>` 块），
-> 供查看与单独复制，**不是第四个粘贴框**。不要把它贴到页首或另开一个框。
 
 ## 改配置只动这一小段
 
@@ -45,7 +42,7 @@ window.XM = {
 ```
 
 **主脚本与其它两个框完全不用动**；保存页脚框即生效，不需要重新构建 `dist/`，
-也不需要重贴 CSS / 页首。想对照完整配置段，可直接看 `dist/config.paste.html`。
+也不需要重贴 CSS / 页首。
 
 > "这一小段" 指上面配置 `<script>` 块（`window.XM = { ... }` 及其注释），
 > 不含其后的统计注入器、光标特效注入器与增强主脚本。两个注入器都从第 1 段读
@@ -72,7 +69,7 @@ window.XM = {
 
 ## 目录轨收起（0.6.0，无需配置）
 
-宽屏（≥1440px）文章页的目录轨标题栏右侧有一个「收起目录」图标按钮（`.xm-tocrail__close`）；没有 `Aa` 阅读设置按钮，也没有单独的阅读宽度档位。
+宽屏（≥1440px）文章页的目录轨标题栏右侧有一个「收起目录」图标按钮（`.xm-tocrail__close`），点击收起目录轨并把阅读舱自动加宽一档。
 
 | 操作 | 结果 |
 |---|---|

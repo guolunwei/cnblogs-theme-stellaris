@@ -4,9 +4,6 @@ node_modules/
 .DS_Store
 Thumbs.db
 
-# CDP regression scripts write their results next to themselves.
-tests/*-result.json
-
 # Local build/scratch outputs.
 dist/.preview/
 *.tmp

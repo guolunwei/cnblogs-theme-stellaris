@@ -3,8 +3,8 @@
 ## 解决什么
 
 `src/enhance.js` 若把博客园平台私有选择器硬编码在逻辑里（`#cnblogs_post_body`、`#header`、
-`#sideBar`、`#navList a.menu`、`#blogLogo`、`#lnkBlogLogo`、`.catListTag`、`.entrylistItem`、
-`.day > .postTitle`、`table.hljs-ln`、`.cnblogs-toc-button`），一旦平台换骨架、换皮肤、
+`#navList a.menu`、`#blogLogo`、`#lnkBlogLogo`、`.day .postDesc`、`.day`、`.c_b_p_desc`、
+`.postDesc`、`#sideBarMain` 等），一旦平台换骨架、换皮肤、
 或某些节点改为运行时生成，写死的选择器就会整体失效。
 
 适配层把这些私有名字收进一张 **`XM_SELECTORS` 注册表**，对外只暴露一个 **`pick(key)`**：
@@ -34,32 +34,34 @@ XM_SELECTORS = {
 
 平台实测有三类不确定性，一个键写死一个选择器必然踩坑：
 
-- `.catListTag`：CSS 规则存在，但线上**零匹配**（标签云实际挂在别的容器上）——需要额外候选兜底。
-- 归档页有**两套结构**：月归档用 `.entrylistItem`，日归档用 `.day > .postTitle`；分别建成
-  `archiveMonthItems` / `archiveDayTitles` 两个键，各自带候选。
-- `table.hljs-ln`：由前端高亮脚本**运行时生成**，初始化时可能还不存在——`pick()` 每次现查，
-  不缓存、不预置，脚本生成后再取即可得到节点。
+- 头像容器有多种写法：`.blogLogo` 可能是链接也可能是图片，`blogLogo` 按 `#blogLogo` →
+  `.blogLogo` → `#blogLogo img` 顺序兜底，`pick()` 始终返回首个实际命中的元素。
+- 列表日期卡跨皮肤差异大：`postDays` 在 `simplememory` 用 `.day`，不放进 `fallback`（避免把
+  `article` 当成日期卡导致阅读时长重复注入）。
+- 节点可能由平台脚本**晚一点生成**（如评论区、代码高亮）：`pick()` / `pickAll()` 每次现查，
+  不缓存结果，配合 `MutationObserver` 在新增节点出现时重新处理。
 
 ### 当前键表（`simplememory` 组）
 
+只登记 `enhance.js` 实际通过 `pick()` / `pickAll()` 消费的 14 个键：
+
 | 键 | 消费方 | 用途 |
 |---|---|---|
-| `postBody` / `header` / `sideBar` / `mainContent` | 多处 | 骨架根节点 |
-| `navMenuLinks` | `initNav` | 导航当前项 |
-| `blogLogo` / `blogLogoLink` | `initLogo` | 头像挂载点（占位 1×1 gif 条件隐藏） |
-| `tagCloud` / `tagList` | `initTags` | 标签云 |
-| `archiveMonthItems` / `archiveDayTitles` | 归档页 | 两套结构并列，各带候选 |
+| `postBody` | `initSkipLink` / `initLightbox` 及初始化节点解析 | 正文容器（首匹配节点作为 `postBody`） |
+| `header` | `initHeader` / `initHeaderActions` | 页头骨架 |
+| `mainContent` | `initHero` / `initSkipLink` | 主内容容器（首页 Hero 宿主定位、跳转正文锚点兜底） |
+| `navMenuLinks` | `initNav` | 导航链接（当前项高亮与溢出同步） |
+| `blogLogo` / `blogLogoLink` | `initLogo` | 头像挂载点与链接（占位图条件隐藏、自定义头像替换） |
 | `postMeta` | `initMetaText` | 列表/归档元信息文本规整（去 `posted @`、括号计数、日期格式） |
 | `postDateLink` | `initMetaText` | 日期链接（保留可点，只改文本形态） |
 | `excerptDesc` | `initMetaText` | 摘要容器（截断 2 行） |
 | `readMoreLink` | `initMetaText` | 「阅读全文」原链接，克隆为 `.xm-more` 移出被截断区域 |
-| `sidebarBlocks` | `initSidebarClean` | 侧栏模块（空模块加 `.xm-empty` 隐藏） |
-| `postDays` | `initReadingTime` | 列表页文章卡；命中则把「· N 分钟」追加进 `.dayTitle` |
-| `hljsLineTable` | 行号 | 原生行号表，与自实现 `.xm-code-ln` 互斥 |
-| `codeBlocks` | `initCopy` | 代码块 |
-| `tocButton` / `loading` | TOC / 加载层 | 平台自带节点 |
+| `sidebarBlocks` | `initSidebarClean` | 侧栏模块（空模块隐藏） |
+| `postDays` | `initReadingTime` | 列表页日期卡 `.day`；命中则在 `.postDesc` 末尾追加「· N 分钟」 |
+| `codeBlocks` | `initCopy` / `initLineNumbers` / `initCodeExtras` 等 | 正文代码块列表（共享给复制、行号与语言签/折叠） |
+| `loading` | `initLoadingGuard` | 加载层节点（动画结束后隐藏兜底） |
 
-`fallback` 组为跨皮肤兜底，**不保证每个键都有对应项**：例如 `postDays` 只有 `simplememory` 组有，
+`fallback` 组为跨皮肤兜底，**不保证每个键都有对应项**：例如 `postDays` 与 `loading` 只有 `simplememory` 组有，
 在其它骨架上 `pick("postDays")` 返回 `null`，`initReadingTime` 会改走文章页单块渲染路径——
 这是有意的降级，不是遗漏（`article` 这类通用选择器不能当 `postDays` 候选，否则会把每篇文章当成
 一个「日期卡」，把阅读时长重复写进标题）。
@@ -114,7 +116,7 @@ window.XM = {
 
 ## 全局暴露
 
-`window.XM_ADAPTER` 提供 `SELECTORS`（注册表）、`pick()`、`pickAll()`，供 `enhance.js` 与控制台查看。
+`window.XM_ADAPTER` 提供 `SELECTORS`（注册表，可通过 `window.XM.selectors` 合并覆盖）、`pick()`、`pickAll()`，供 `enhance.js` 与控制台查看。
 **只暴露这一个句柄**：多余的全局别名会与「按 key 合并后的注册表」脱节，因此不提供
 第二个全局变量。适配层是独立 IIFE、零依赖，由 `build.js` 的 `JS_ORDER` 排在
 `enhance.js` **之前**拼进页脚，两者作用域互不干扰。

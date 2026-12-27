@@ -62,13 +62,9 @@ var XM_SELECTORS = {
 simplememory: {
 postBody:          ["#cnblogs_post_body", ".postCon", "#post_detail", ".postBody"],
 header:            ["#header", "#blogTitle", "header.site"],
-sideBar:           ["#sideBar", "#sidebar", ".sideBar"],
 navMenuLinks:      ["#navList a.menu", "#navList a", ".menu a"],
 blogLogo:          ["#blogLogo", ".blogLogo", "#blogLogo img"],
 blogLogoLink:      ["#lnkBlogLogo", "a#lnkBlogLogo"],
-tagCloud:          [".catListTag", "#sidebar_tag", ".tag-cloud", "#tagCloud"],
-archiveMonthItems: [".entrylistItem", ".entrylistItemPostCon", ".post-list-item"],
-archiveDayTitles:  [".day > .postTitle", ".day .postTitle", ".postTitle"],
 /* List-page meta cleanup: platform strings ("posted @", "阅读(12)") and
 the read-more link trapped inside the clamped excerpt. */
 postMeta:          [".day .postDesc", ".postDesc", ".entrylistItemPostDesc"],
@@ -77,36 +73,24 @@ excerptDesc:       [".c_b_p_desc"],
 readMoreLink:      [".c_b_p_desc_readmore"],
 sidebarBlocks:     ["#sideBarMain .sidebar-block", "#sideBarMain #sidebar_categories"],
 postDays:          [".day"],
-hljsLineTable:     ["table.hljs-ln", ".hljs-ln"],
-tocButton:         [".cnblogs-toc-button", ".toc-button"],
-/* Root-level nodes that enhance.js used to hard-code via getElementById /
-querySelectorAll. Keeping them here lets missing skeletons degrade. */
 loading:           ["#loading"],
 codeBlocks:        ["#cnblogs_post_body pre, .postCon pre"],
-mainContent:       ["#mainContent"],
-tagList:           ["#taglist, .catListTag, #sidebar_toptags"]
+mainContent:       ["#mainContent"]
 },
 fallback: {
 postBody:          ["article", ".post-content", ".entry-content", "#content"],
 header:            ["header", "#top", ".site-header"],
-sideBar:           ["aside", "#side", ".sidebar"],
 navMenuLinks:      ["nav a", ".nav a"],
 blogLogo:          [".logo img", "header img"],
 blogLogoLink:      ["a.logo", 'a[href="/"]'],
-tagCloud:          [".tags", ".tagcloud", ".widget_tag_cloud"],
-archiveMonthItems: [".archive-item", ".post-list-item", ".entry-list > li"],
-archiveDayTitles:  [".post-title", "h2.postTitle", ".entry-title"],
 postMeta:          [".post-meta", ".post-info", ".postDesc"],
 postDateLink:      [".post-date a", "time a"],
 excerptDesc:       [".excerpt", ".summary", ".c_b_p_desc"],
 readMoreLink:      [".read-more", ".more-link"],
 sidebarBlocks:     ["aside .widget", ".sidebar .widget", "#sidebar .widget"],
-hljsLineTable:     ["table.hljs-ln"],
-tocButton:         [".toc-toggle", ".toc-button"],
 /* Keep code-copy usable on skins without the SimpleMemory containers. */
 codeBlocks:        ["pre"],
-mainContent:       ["main", "#content"],
-tagList:           [".tags", ".tagcloud"]
+mainContent:       ["main", "#content"]
 }
 };
 
@@ -1160,7 +1144,7 @@ a.textContent = "RSS";
 a.setAttribute("aria-label", "RSS 订阅");
 box.appendChild(a);
 }
-/* 文章页：阅读设置入口由目录轨自身的收起按钮承担，顶栏不再放 Aa */
+/* Post pages: rail collapse lives on the rail header itself */
 if (themeBtn) box.appendChild(themeBtn);
 if (box.childNodes.length) header.appendChild(box);
 }

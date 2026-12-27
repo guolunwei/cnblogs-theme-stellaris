@@ -12,11 +12,9 @@ const HERE = __dirname;
 const NODE = process.execPath;
 
 const SUITES = [
-  "cdp-verify.js",
-  "cdp-header.js",
-  "cdp-p0-verify.js",
-  "cdp-p4-verify.js",
-  "cdp-p4-fixcheck.js"
+  "cdp-home-verify.js",
+  "cdp-post-verify.js",
+  "cdp-fixture-verify.js"
 ];
 
 function firstExisting(list) {

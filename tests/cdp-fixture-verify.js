@@ -18,7 +18,7 @@ const hlRows = [":root {", "  --xm-bg: #0f151d;", "}"].map((t, i) =>
   '<tr><td class="hljs-ln-line hljs-ln-numbers" data-line-number="' + (i + 1) + '"><div class="hljs-ln-n" data-line-number="' + (i + 1) + '"></div></td>' +
   '<td class="hljs-ln-line hljs-ln-code" data-line-number="' + (i + 1) + '"><span>' + t.replace(/</g, "&lt;") + '</span></td></tr>').join("");
 
-const fixture = `<!doctype html><html><head><meta charset="utf-8"><title>p4 fixcheck</title>
+const fixture = `<!doctype html><html><head><meta charset="utf-8"><title>stellaris fixture</title>
 <style>${css}</style>
 <script>
 window.__copied = [];
@@ -44,7 +44,6 @@ const c = 3;</code></pre>
 const fixturePath = path.join(os.tmpdir(), "p4-fixcheck.html");
 fs.writeFileSync(fixturePath, fixture, "utf8");
 
-const outFile = path.join(__dirname, "cdp-p4-fixcheck-result.json");
 const port = 9920 + Math.floor(Math.random() * 150);
 const userDir = fs.mkdtempSync(path.join(os.tmpdir(), "p4f-"));
 const chrome = spawn(CHROME, ["--headless=new", "--disable-gpu", "--no-first-run", "--no-default-browser-check", "--window-size=1440,900", "--remote-debugging-port=" + port, "--user-data-dir=" + userDir, "about:blank"], { stdio: "ignore" });
@@ -155,11 +154,9 @@ const probe = String.raw`(function(){
 
   o.checks = checks;
   o.summary = { total: checks.length, passed: checks.filter(c => c.pass).length, failed: checks.filter(c => !c.pass).length };
-  console.log("\n===== Phase 4 FIX verification (built dist, local fixture) =====");
+  console.log("\n===== Fixture verification (built dist, local fixture) =====");
   checks.forEach(c => console.log((c.pass ? "  PASS  " : "  FAIL  ") + c.check + "  ->  " + JSON.stringify(c.detail)));
   console.log("\nSUMMARY: " + o.summary.passed + "/" + o.summary.total + " passed, " + o.summary.failed + " failed");
-  fs.writeFileSync(outFile, JSON.stringify(o, null, 2), "utf8");
-  console.log("RESULT -> " + outFile);
   ws.close(); chrome.kill();
   process.exit(o.summary && o.summary.failed ? 1 : 0);
 })().catch(e => { console.error("FAIL", e.message); try { chrome.kill(); } catch (_) {} process.exit(1); });

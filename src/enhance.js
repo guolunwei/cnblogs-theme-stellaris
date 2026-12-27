@@ -941,7 +941,7 @@
         a.setAttribute("aria-label", "RSS 订阅");
         box.appendChild(a);
       }
-      /* 文章页：阅读设置入口由目录轨自身的收起按钮承担，顶栏不再放 Aa */
+      /* Post pages: rail collapse lives on the rail header itself */
       if (themeBtn) box.appendChild(themeBtn);
       if (box.childNodes.length) header.appendChild(box);
     }

@@ -19,7 +19,7 @@
 |---|---|---|
 | 页面定制CSS代码 | `dist/custom.paste.css` | `dist/custom.paste.css` |
 | 页首HTML代码 | `dist/page-begin.paste.html` | `dist/page-begin.paste.html` |
-| 页脚HTML代码 | `dist/page-end.cdn.paste.html`（约 2 KB） | `dist/page-end.paste.html`（约 81 KB） |
+| 页脚HTML代码 | `dist/page-end.cdn.paste.html`（约 2 KB） | `dist/page-end.paste.html`（约 80 KB） |
 
 **精简版**的页脚由 3 段内联脚本与 1 个同步外链组成：`window.XM` 配置段、统计注入器、光标特效注入器，以及：
 
@@ -27,7 +27,7 @@
 <script src="https://cdn.jsdelivr.net/gh/guolunwei/cnblogs-theme-stellaris@main/dist/stellaris.js"></script>
 ```
 
-`dist/stellaris.js` 是 `src/adapter.js` + `src/enhance.js` 的拼接产物（约 93 KB），托管在 jsDelivr。仓库当前无 tag，URL 使用 `@main`。
+`dist/stellaris.js` 是 `src/adapter.js` + `src/enhance.js` 的拼接产物（约 92 KB），托管在 jsDelivr。仓库当前无 tag，URL 使用 `@main`。
 
 - **CDN 不可达时的降级**：内联的 CSS、页首与统计/光标注入器不受影响，视觉与布局完整；只有 `stellaris.js` 提供的交互增强暂时失效，页面不会白屏。需要完全离线可用时，把页脚框换成 `dist/page-end.paste.html` 即可，另外两框无需改动。
 - **CSS 不可外链**：两种方式都必须把 `dist/custom.paste.css` 整框内联，否则会先以平台默认皮肤渲染再重排（FOUC）。
@@ -38,7 +38,7 @@
 
 - 一律粘贴 `*.paste.*` 文件：已去掉每行前导空白，保证后台 CodeMirror 自动缩进不累积，重复粘贴结果幂等。
 - 升级或修改时**整框覆盖粘贴**，不要在原有内容末尾手工追加补丁片段。
-- 不要粘贴 `dist/custom.min.css`（单行压缩版会让 CodeMirror 渲染卡顿），使用 `dist/custom.paste.css`。
+- `dist/` 只提供 `.paste.*` 与 CDN 脚本 `stellaris.js`，直接用对应的 `.paste.*` 文件即可。
 
 ### 3.2 CodeMirror 隐藏 textarea 与二次 Ctrl+A
 

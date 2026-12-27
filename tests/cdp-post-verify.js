@@ -1,14 +1,13 @@
 const { spawn } = require("child_process");
 const os = require("os"), path = require("path"), fs = require("fs");
 const CHROME = process.env.XM_CHROME || "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe";
-const outFile = path.join(__dirname, "cdp-p4-verify-result.json");
 const port = 9920 + Math.floor(Math.random() * 150);
-const userDir = fs.mkdtempSync(path.join(os.tmpdir(), "p4v-"));
+const userDir = fs.mkdtempSync(path.join(os.tmpdir(), "postv-"));
 const chrome = spawn(CHROME, ["--headless=new", "--disable-gpu", "--no-first-run", "--no-default-browser-check", "--window-size=1440,900", "--remote-debugging-port=" + port, "--user-data-dir=" + userDir, "about:blank"], { stdio: "ignore" });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // READ-ONLY probe on a standalone headless Chrome. Verifies runtime-injected
-// Phase 4 DOM (gutter / readmeta / copy button / lightbox) and computed styles.
+// post DOM (gutter / readmeta / copy button / lightbox) and computed styles.
 // Theme switching is done in memory and restored; nothing is written to the site.
 const probe = String.raw`(async function(){
   var out = { url: location.href, ua: navigator.userAgent };
@@ -100,7 +99,7 @@ const probe = String.raw`(async function(){
     dataTheme: document.documentElement.getAttribute("data-theme")
   };
 
-  /* 5. Phase 4 rules actually parsed into document.styleSheets */
+  /* 5. Post component rules actually parsed into document.styleSheets */
   var wanted = [".xm-code-ln", "pre.has-ln", ".xm-lightbox", ".xm-readmeta", "tbody tr:hover", ".xm-copy", "body.xm-lb-open"];
   var found = {};
   wanted.forEach(function(w){ found[w] = 0; });
@@ -341,15 +340,13 @@ const mobileProbe = String.raw`(function(){
   o.checks = checks;
   o.summary = { total: checks.length, passed: checks.filter(c => c.pass).length, failed: checks.filter(c => !c.pass).length };
 
-  console.log("\n===== Phase 4 runtime verification =====");
+  console.log("\n===== Post page runtime verification =====");
   console.log("url: " + o.url);
   console.log("custom css sheet: " + JSON.stringify(o.customCssSheet));
   checks.forEach(c => console.log((c.pass ? "  PASS  " : "  FAIL  ") + c.check + "  ->  " + JSON.stringify(c.detail)));
   console.log("\nSUMMARY: " + o.summary.passed + "/" + o.summary.total + " passed, " + o.summary.failed + " failed");
   console.log("mobile: " + JSON.stringify(o.mobile));
 
-  fs.writeFileSync(outFile, JSON.stringify(o, null, 2), "utf8");
-  console.log("RESULT -> " + outFile);
   ws.close(); chrome.kill();
   process.exit(o.summary && o.summary.failed ? 1 : 0);
 })().catch(e => { console.error("FAIL", e.message); try { chrome.kill(); } catch (_) {} process.exit(1); });

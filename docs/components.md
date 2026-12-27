@@ -118,7 +118,7 @@
 | 20 | 面包屑 `.xm-crumb` + 复制链接 `.xm-copylink` + 署名 `.xm-postfoot` | `.postTitle` 前 `nav.xm-crumb > ol`；`.postDesc` 末尾 `button`；`.postDesc` 后 `div.xm-postfoot` | 复制链接成功「已复制」+ `.is-done` 1.6s | 无 | 当前项 `aria-current="page"`；复制按钮 `aria-label="复制文章链接"`，成功 `announce` | `--xm-text-muted/-accent-text/-accent-soft/-r-chip/-surface` |
 | 21 | 代码语言签 + 折叠 `.xm-lang` / `.xm-fold` | `pre` 内 `span.xm-lang[aria-hidden]`（`pre.xm-has-lang`）；>22 行 `pre.xm-foldable.is-folded` + 后插 `button.xm-fold` | 折叠态 `max-height:420px` + 底部渐隐；按钮「展开全部 ⇄ 收起」，`aria-expanded` 同步 | 无 | 语言签 `aria-hidden`；按钮 `aria-label="展开全部代码 / 收起代码"`；折叠后重开把 `pre` 滚回视口 | `--xm-code-ln-fg/-code-comment/-surface/-border-strong/-accent-text/-r-chip` |
 | 22 | 图片图注 `.xm-figcap` / `.xm-figzoom` | 仅「整段一张图」的 `<p>` 加 `.xm-figure`；追加 `span.xm-figcap` 与 `span.xm-figzoom[aria-hidden]` | 静态；内容观测器回调幂等重扫 | 无 | 图注文本取自 `alt / title`；角标仅装饰 | `--xm-text-muted/-fs-caption/-accent/-bg-elevated` |
-| 24 | 目录轨收起 / 固定 `.xm-tocrail__close` / `.xm-toc__pin` | 目录轨头部 `button.xm-tocrail__close`（`aria-label="收起目录"`）；浮层 TOC 头部 `button.xm-toc__pin`（`aria-label="固定目录到侧边"`） | 收起写 `html[data-xm-rail="off"]`，固定移除该属性；`localStorage["xm-rail-mode"]` 存 `on` / `off` 并在首帧前读入；不含 `Aa` 阅读设置按钮与宽度档位 | 无 | 无目录轨时不注入收起按钮；固定按钮只在 ≥1440px 且已收起时可用；操作后焦点交给 FAB 目录按钮 / 目录轨收起按钮 | `--xm-text-muted/-accent/-accent-soft/-accent-text/-border-strong/-surface/-dur-fast/-ease` |
+| 24 | 目录轨收起 / 固定 `.xm-tocrail__close` / `.xm-toc__pin` | 目录轨头部 `button.xm-tocrail__close`（`aria-label="收起目录"`）；浮层 TOC 头部 `button.xm-toc__pin`（`aria-label="固定目录到侧边"`） | 收起写 `html[data-xm-rail="off"]`，固定移除该属性；`localStorage["xm-rail-mode"]` 存 `on` / `off` 并在首帧前读入 | 无 | 无目录轨时不注入收起按钮；固定按钮只在 ≥1440px 且已收起时可用；操作后焦点交给 FAB 目录按钮 / 目录轨收起按钮 | `--xm-text-muted/-accent/-accent-soft/-accent-text/-border-strong/-surface/-dur-fast/-ease` |
 | 23 | 光标光斑 / Hero 视差 | 无新增节点；`.day / .xm-hero__win/__cta/__ghost` 的 `::after`；`.xm-hero__stage` 内联 `transform` | `--xm-mx / --xm-my` 由 rAF 节流写入；光斑 hover 淡入；视差 ±8° / ±5° | 无 | 纯装饰，不承载信息；仅 `(hover:hover) and (pointer:fine)` 且非 reduced-motion 生效 | `--xm-spot/-dur/-ease` |
 
 ### 4.1 值得固化的既有裁决
@@ -163,17 +163,16 @@
 
 ## 6. Acceptance checklist
 
-- 结构化断言以 `docs/qa-checklist.md` 为唯一源；P0 必跑子集
-  **A01–A13、A16–A23、A25、A26、A29–A33、A34、A35**。
+- 验收断言以 `docs/qa-checklist.md` 为唯一源（最小必跑子集 A01–A13、A16–A23、A25、A26、A29–A35）；
+  自动化回归运行 `node tests/run.js`（3 个断言套件）。
 - 硬编码色值：`base.css / layout.css / components.css` grep `#<hex>` 与 `rgba?\(` 应为 **0 命中**（令牌与 `keep.css` 的 fallback 除外）。
 - 五档底色对比度：文字 ≥4.5:1、UI 边界 ≥3:1（实测表见 `docs/tokens.md` §6）。
 - `keep.css` 的 `*{cursor:var(--xm-cursor,auto)}` 仍在（默认值见 `tokens.css`）；正文 img 无内联 `style.cursor`；
   `#loading` 的 `z-index:99999999` 未变；loading 用 `--xm-bg` + `--xm-accent-soft` + `--xm-spectrum` + `--xm-loader-*`（无旧 `#1d2630` / 青绿橙硬编码）。
 - `XM.accent` 改色后 `--xm-glow-color` 跟随（体积光变压）；`--xm-accent-deep` 与 `--xm-accent-2` 不跟随；
   reduced-motion 下入场/复制按钮处于终态且可见；≤640px 无横向溢出。
-- **证据边界**：P0 全绿只把「结构化 / 可自动化证据」从 5/10 提到约 8/10；剩余 2 分必须靠
-  真机移动端视觉 + 人工读屏（NVDA / VoiceOver）+ 真实读者数据，不得把「断言全绿」写成
-  「已完成无障碍验收」。
+- **证据边界**：自动化断言只覆盖结构化 DOM、计算样式与几何；真机移动端观感、人工读屏
+  （NVDA / VoiceOver）与真实读者反馈仍需人工验收，不得把「断言全绿」写成「已完成无障碍验收」。
 
 ## 7. Known limitations（如实保留，不臆断）
 

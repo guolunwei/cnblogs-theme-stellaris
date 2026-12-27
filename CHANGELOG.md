@@ -57,6 +57,12 @@
 - **平台「目录导航」弹窗错位叠在顶栏**（2026-12-27 反馈「目录导航都错位了」）：平台 `tocManager` 生成的 `.cnblogs-toc-button` 被主题 `display:none` 隐藏后仍绑定弹层点击，触发时 tippy 弹层锚定到不可见按钮的 `(0,0)` 矩形（且背景透明），左上角叠在顶栏头像 / 博客名上、列表文字向左溢出。改为整套停用平台目录：`enhance.js` 新增 `disablePlatformToc()`（置 `tocManager.enabled = false`、销毁 `popup` / `pinnedNavigator`、移除按钮与浮层节点并做 `tocready` / `load` / 延迟复查），`components.css` §14 同步 `display: none !important` 兜底；只保留主题目录轨与浮层目录。
 - **主按钮顶高光像错位**（2026-12-27 反馈「好文要顶按钮不贴合」）：实心胶囊主按钮的 `inset 0 1px 0 var(--xm-highlight)` 在浅色主题下是 95% 不透明的 1px 白线，沿 999px 全圆胶囊上半弧走，看上去像内层胶囊错位。删除 `#green_channel_digg`、`.xm-hero__cta`（含 hover）与 `.xm-btn / .comment_btn / input[type="submit"] / button.xm-primary` 的内高光，只保留外发光；`--xm-highlight` 仅剩 Hero 轨道球高光点使用。
 
+### 移除
+
+- 仓库整理（2026-12-27）：`dist/` 收敛为 5 个实际交付文件（`custom.paste.css`、`page-begin.paste.html`、`page-end.paste.html`、`page-end.cdn.paste.html`、`stellaris.js`），删除配置快照、单行压缩与无消费者的非粘贴可读副本（`config.paste.html`、`custom.min.css`、`custom.css`、`page-begin.html`、`page-end.html`、`page-end.cdn.html`）；`custom.paste.css` 与 `page-begin.paste.html` 字节不变。
+- 测试收敛为 3 个纯断言套件并语义化命名：`cdp-home-verify.js`（原 `cdp-verify.js`）、`cdp-post-verify.js`（原 `cdp-p4-verify.js`）、`cdp-fixture-verify.js`（原 `cdp-p4-fixcheck.js`）；删除无断言、恒以 0 退出的诊断探针 `cdp-header.js` / `cdp-p0-verify.js` 与无人读取的 `*-result.json` 落盘。
+- `src/adapter.js` 删除 7 组无消费方的选择器键（`sideBar` / `tagCloud` / `archiveMonthItems` / `archiveDayTitles` / `hljsLineTable` / `tocButton` / `tagList`），只保留 `enhance.js` 实际调用的 14 键（运行时行为完全等价）。
+
 ### 已知取舍
 
 - Hero 视差与鼠标光斑只在精细指针设备触发；触屏与 reduced-motion 保持静态。

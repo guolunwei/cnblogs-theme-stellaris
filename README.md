@@ -46,7 +46,7 @@
 - **阅读增强**：悬浮目录（TOC，滚动高亮）与宽屏（≥1440px）文章页两栏吸顶目录轨（文章页隐藏侧栏，阅读区 1056px；首页 / 列表 / 归档保留侧栏；目录轨标题右侧可一键收起，收起后正文自动加宽到 1080px / 920px 并由 FAB 目录按钮接管，浮层里可再固定回侧边）、标题 `#` 锚点跳转与复制、代码块一键复制与行号槽、语言签与超长代码折叠、图片灯箱（原生 `<dialog>`，焦点陷阱与 Esc 回焦）、图注与放大角标、顶部阅读进度条、回顶按钮（带滚动进度环）、阅读时长估算、标题前归档面包屑、复制文章链接、上下篇玻璃卡、文末「全文完」署名、归档时间轴。
 - **轻交互**：Hero 浮窗鼠标视差、首页信息流行与 Hero 按钮的光标柔光斑、`/` 聚焦搜索、`Esc` 退出浮层 / 失焦；全部只在精细指针设备或键盘触发，`prefers-reduced-motion` 下自动收束。
 - **内置无障碍**：两套配色经对比度复算（正文 ≥ 4.5:1、UI 边界 ≥ 3:1），跳转正文链接、可见焦点环、复制结果由 live region 播报、空模块不生成占位。
-- **响应式**：`≤640px` 列表页侧栏落到正文下方，文章页不显示侧栏，文章互动条改等宽 2×2 网格，不产生横向滚动。
+- **响应式**：`≤640px` 列表页侧栏落到正文下方，文章页不显示侧栏，文章互动按钮排成 2 列 × 3 行等宽网格，不产生横向滚动。
 - **两种安装方式**：完整离线版（零外部请求）与精简版（仅增强脚本走 jsDelivr），共享同一份 CSS 与页首代码。
 
 ### 对比度实测
@@ -56,7 +56,7 @@
 | 配色 | 正文 | 次要文字 | 弱文字 | 链接 | 强调色（图形） | UI 边界 | 主按钮 |
 |---|---|---|---|---|---|---|---|
 | 深色 | 14.03:1 | 7.27:1 | 4.72:1 | 8.48:1 | 6.83:1 | 5.15:1 | 7.02:1 |
-| 浅色 | 16.26:1 | 7.12:1 | 4.86:1 | 5.28:1 | 4.24:1 | 3.64:1 | 7.06:1 |
+| 浅色 | 16.26:1 | 7.12:1 | 5.73:1 | 5.28:1 | 4.24:1 | 3.64:1 | 7.06:1 |
 
 文字 ≥ 4.5:1、UI 边界 ≥ 3:1 全部达标。底色按 `bg / bg-elevated / surface / surface-hover / 玻璃 pane 最亮处` 五档逐一复算取最差值（深色 pane 顶 `#242429` 为最严刻度，`--xm-text-muted` 因此定为 `#868ea3`）；主按钮按白字压在 `--xm-accent-deep` 实底计算（深色 `#3b4bc4`、浅色 `#3a49c9`）；强调色只做竖条 / 圆点 / 边线等图形，按图形 3:1 计；代码块按各模式自身底色单独自检（深色 `#0c0f1a` 上正文 15.13:1，浅色 `#f5f7fb` 上 14.77:1）。以上数字由主题自检脚本计算，非第三方评测。
 
@@ -84,9 +84,9 @@
 
 | 后台输入框 | 粘贴文件 | 大小 |
 |---|---|---|
-| 页面定制CSS代码 | `dist/custom.paste.css` | 约 99 KB |
+| 页面定制CSS代码 | `dist/custom.paste.css` | 约 101 KB |
 | 页首HTML代码 | `dist/page-begin.paste.html` | 844 B |
-| 页脚HTML代码 | `dist/page-end.cdn.paste.html` | 2,098 B |
+| 页脚HTML代码 | `dist/page-end.cdn.paste.html` | 约 2.0 KB |
 
 页脚框的实际结构（整份复制 `dist/page-end.cdn.paste.html`，其中包含配置段、两个可选资源注入器与外链脚本）：
 
@@ -104,7 +104,7 @@ window.XM = {
 <script src="https://cdn.jsdelivr.net/gh/guolunwei/cnblogs-theme-stellaris@main/dist/stellaris.js"></script>
 ```
 
-- **优点**：修改配置、升级增强脚本都不需要重贴约 81 KB 的页脚大框。
+- **优点**：修改配置、升级增强脚本都不需要重贴约 80 KB 的页脚大框。
 - **代价**：依赖 jsDelivr 可用性；CDN 不可达时视觉样式与静态增强不受影响，TOC、复制、灯箱等交互增强暂时失效。
 
 ### 方式二：完整离线版
@@ -113,9 +113,9 @@ window.XM = {
 
 | 后台输入框 | 粘贴文件 | 大小 |
 |---|---|---|
-| 页面定制CSS代码 | `dist/custom.paste.css` | 约 99 KB |
+| 页面定制CSS代码 | `dist/custom.paste.css` | 约 101 KB |
 | 页首HTML代码 | `dist/page-begin.paste.html` | 844 B |
-| 页脚HTML代码 | `dist/page-end.paste.html` | 82,799 B |
+| 页脚HTML代码 | `dist/page-end.paste.html` | 约 80.3 KB |
 
 - **优点**：零外部请求，不依赖任何 CDN。
 - **代价**：页脚粘贴量大；升级增强脚本需要把页脚框整框重贴一遍。
@@ -178,17 +178,16 @@ window.XM = {
 │   ├── page-begin.paste.html    页首HTML代码
 │   ├── page-end.paste.html      完整离线版页脚
 │   ├── page-end.cdn.paste.html  精简版页脚
-│   ├── stellaris.js             增强脚本独立产物（供 CDN 外链）
-│   └── ...                      可读版 / 压缩版 / 配置快照
+│   └── stellaris.js             增强脚本独立产物（供 CDN 外链）
 ├── docs/                      文档（见下方文档导航）
-└── tests/                     CDP 回归诊断（node tests/run.js）
+└── tests/                     CDP 断言回归（node tests/run.js，3 个套件）
 ```
 
 `src/*.css` 的级联顺序固定为 `keep → tokens → base → layout → components`；`dist/` 是交付物，需要随源码一起提交。
 
 ## 开发与测试
 
-环境要求：**Node.js 18+**（测试脚本推荐 22+，使用全局 `fetch` 与 `WebSocket`）以及本机 **Chrome 或 Edge**（CDP 诊断用，可用 `XM_CHROME` 指定路径）。
+环境要求：**Node.js 18+**（测试脚本推荐 22+，使用全局 `fetch` 与 `WebSocket`）以及本机 **Chrome 或 Edge**（CDP 断言用，可用 `XM_CHROME` 指定路径）。
 
 ```bash
 node build.js                 # 重建 dist/（仅修改 src/ 后需要）
