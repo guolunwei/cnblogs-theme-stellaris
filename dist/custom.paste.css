@@ -2658,9 +2658,9 @@ max-width: none;
 margin-bottom: 0;
 padding: var(--xm-s3) var(--xm-s4) var(--xm-s2);
 background: var(--xm-bg-elevated);
-border: var(--xm-bw) solid var(--xm-border-strong);
+border: var(--xm-bw) solid var(--xm-border);
 border-radius: var(--xm-r-input);
-box-shadow: none;
+box-shadow: inset 0 1px 2px var(--xm-border);
 transition:
 border-color var(--xm-dur-fast) var(--xm-ease),
 box-shadow var(--xm-dur-fast) var(--xm-ease);
