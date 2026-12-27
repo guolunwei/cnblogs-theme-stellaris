@@ -3830,11 +3830,16 @@ textarea {
 /* ==========================================================================
    14. 平台目录按钮 / FAB 隐藏态 / skip link
    ========================================================================== */
-/* 平台注入的 5 个 .cnblogs-toc-button（H1 + 4 个正文标题内）必须隐藏 */
+/* 平台内置目录导航（触发按钮 / tippy 弹层 / WinBox 固定窗）整套停用，只保留主题目录 */
 .cnblogs-toc-button,
 #cnblogs_post_body .cnblogs-toc-button,
-.postTitle .cnblogs-toc-button {
-  display: none;
+.postTitle .cnblogs-toc-button,
+.cnblogs-toc,
+.winbox.cnblogs-toc-pinned-navigator {
+  display: none !important;
+}
+.tippy-box:has(.cnblogs-toc) {
+  display: none !important;
 }
 /* 隐藏态真隐藏：display:none 移出 Tab 序列与无障碍树（与 JS 的 hidden 属性一致） */
 .xm-fab__btn[hidden] {

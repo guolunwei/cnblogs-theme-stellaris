@@ -1362,6 +1362,41 @@ if (!tiltRaf) tiltRaf = window.requestAnimationFrame(paintTilt);
 }
 }
 
+/* Platform tocManager duplicates theme TOC; hiding only its trigger buttons
+leaves popups anchored to display:none rects (0,0). Disable it cleanly. */
+function disablePlatformToc() {
+var tm = window.tocManager;
+function clean() {
+try {
+if (tm) {
+tm.enabled = false;
+if (tm.popup) {
+tm.popup.hide();
+tm.popup.destroy();
+tm.popup = null;
+}
+if (tm.pinnedNavigator) {
+tm.pinnedNavigator.close(true);
+tm.pinnedNavigator = null;
+}
+tm.tocButtons = [];
+}
+} catch (e) {}
+var tippies = document.querySelectorAll(".tippy-box");
+Array.prototype.forEach.call(tippies, function (box) {
+if (box.querySelector(".cnblogs-toc") && box.parentNode) box.parentNode.removeChild(box);
+});
+var nodes = document.querySelectorAll(".cnblogs-toc, .cnblogs-toc-button, .winbox.cnblogs-toc-pinned-navigator");
+Array.prototype.forEach.call(nodes, function (n) {
+if (n.parentNode) n.parentNode.removeChild(n);
+});
+}
+clean();
+window.addEventListener("tocready", clean);
+window.addEventListener("load", clean, { once: true });
+setTimeout(clean, 800);
+}
+
 function initTocPanel() {
 if (!cfg.features.toc || !headings.length) return;
 buildTocPanel();
@@ -2278,6 +2313,7 @@ guard("reduced-motion", initReducedMotion);
 guard("header", initHeader);
 guard("nav", initNav);
 guard("progress", initProgress);
+guard("platform-toc", disablePlatformToc);
 guard("headings", function () {
 if (cfg.features.toc && postBody) headings = collectHeadings(postBody);
 });

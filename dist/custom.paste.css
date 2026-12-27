@@ -3389,8 +3389,13 @@ color: var(--xm-accent-text);
 }
 .cnblogs-toc-button,
 #cnblogs_post_body .cnblogs-toc-button,
-.postTitle .cnblogs-toc-button {
-display: none;
+.postTitle .cnblogs-toc-button,
+.cnblogs-toc,
+.winbox.cnblogs-toc-pinned-navigator {
+display: none !important;
+}
+.tippy-box:has(.cnblogs-toc) {
+display: none !important;
 }
 .xm-fab__btn[hidden] {
 display: none;

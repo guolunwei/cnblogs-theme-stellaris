@@ -17,7 +17,7 @@
   ④ 增强主脚本（`adapter.js` + `enhance.js`，整段内联）。
 - **精简版**（`dist/page-end.cdn.paste.html`）：**3 段内联 + 1 个同步外链**——前 3 段同上，
   第 4 段换成 `<script src="https://cdn.jsdelivr.net/gh/guolunwei/cnblogs-theme-stellaris@main/dist/stellaris.js"></script>`。
-  `dist/stellaris.js` 即 `adapter.js` + `enhance.js` 拼接产物（约 92 KB），由 jsDelivr 下发；
+  `dist/stellaris.js` 即 `adapter.js` + `enhance.js` 拼接产物（约 93 KB），由 jsDelivr 下发；
   仓库无 tag，URL 用 `@main`。两种装法的 CSS 都仍整框内联，不能外链。
 
 配置段必须排在最前：两个注入器要先读到 `window.XM`，才能决定要不要加载资源。

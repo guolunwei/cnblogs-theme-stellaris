@@ -154,7 +154,9 @@
 `#sidebar_toptags` · `#taglist` · `.entrylistTitle` · `.entrylistItem` · `.entrylistItemTitle` ·
 `.entrylistDescription` · `.entrylistPosttitle` · `.entrylistPostSummary` · `.c_b_p_desc*` ·
 `.feedbackItem` · `.feedbackCon` · `#comment_form_container`（含 `.comment_textarea` / `#tbCommentBody` / `.commentbox_title_right` / `.comment_icon`）· `.topicListFooter` · `#nav_next_page` ·
-`#green_channel_*` · `.cnblogs-toc-button` · `#loading`。
+`#green_channel_*` · `.cnblogs-toc-button` · `.cnblogs-toc` · `#loading`。
+
+> **平台内置目录导航停用**：后台「显示目录导航」开启时，平台 `tocManager` 会往每个标题注入 `.cnblogs-toc-button` 并构建 `.cnblogs-toc`（tippy 弹层 / WinBox 固定窗「目录导航」）。主题已有目录轨 `.xm-tocrail` 与浮层目录 `.xm-toc`，平台这套按钮被隐藏后弹层仍会锚定到不可见按钮的 `(0,0)` 矩形，叠在左上角顶栏上。因此 `disablePlatformToc()` 在 `headings` 之前设置 `tocManager.enabled = false`、销毁 `popup` / `pinnedNavigator` 并移除 `.cnblogs-toc` / `.cnblogs-toc-button` / `.winbox.cnblogs-toc-pinned-navigator`（含 `tocready`、`load` 与 800ms 延迟复查）；CSS §14 同步对 `.cnblogs-toc` 与相关浮层 `display: none !important` 兜底。若只想后台彻底不生成，可在博客园偏好设置里关闭「目录导航」。
 
 > `#blogLogo` 是用户自定义挂载点，主题只做条件隐藏（占位 1×1 gif），不新建 img、不留空心圈。
 > `#loading` 与 `keep.css` 的节点/动画结构冻结，不在本契约内；其配色由 `keep.css` 读 `--xm-bg` / `--xm-accent-soft` / `--xm-spectrum` / `--xm-loader-*` 令牌。

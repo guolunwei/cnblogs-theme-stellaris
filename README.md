@@ -104,7 +104,7 @@ window.XM = {
 <script src="https://cdn.jsdelivr.net/gh/guolunwei/cnblogs-theme-stellaris@main/dist/stellaris.js"></script>
 ```
 
-- **优点**：修改配置、升级增强脚本都不需要重贴约 80 KB 的页脚大框。
+- **优点**：修改配置、升级增强脚本都不需要重贴约 81 KB 的页脚大框。
 - **代价**：依赖 jsDelivr 可用性；CDN 不可达时视觉样式与静态增强不受影响，TOC、复制、灯箱等交互增强暂时失效。
 
 ### 方式二：完整离线版
@@ -115,7 +115,7 @@ window.XM = {
 |---|---|---|
 | 页面定制CSS代码 | `dist/custom.paste.css` | 约 99 KB |
 | 页首HTML代码 | `dist/page-begin.paste.html` | 844 B |
-| 页脚HTML代码 | `dist/page-end.paste.html` | 81,735 B |
+| 页脚HTML代码 | `dist/page-end.paste.html` | 82,799 B |
 
 - **优点**：零外部请求，不依赖任何 CDN。
 - **代价**：页脚粘贴量大；升级增强脚本需要把页脚框整框重贴一遍。

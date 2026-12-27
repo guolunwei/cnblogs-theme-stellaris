@@ -81,6 +81,7 @@ sideBar / postBody 含 h2、h3、被 `<a>` 包裹的 img、裸 img、两个 `pre
 | A48 | E1 | 文章页登录态评论框：`.commentbox_main.comment_textarea` 宽度等于玻璃舱内容宽（不再固定 600px），外框单层描边；`#tbCommentBody` 无边框 / 圆角 / 独立聚焦光圈，聚焦时 `.comment_textarea:focus-within` 出 `--xm-accent` 边 + 4px `--xm-accent-soft` 光圈；深色下编辑区底色随令牌、`.comment_svg` 继承 `--xm-text-muted`；≤640px 工具栏两行左对齐且不溢出 | yes |
 | A49 | E1/E3 | 首页 / 文章 / 归档在 360 / 390 / 768 / 1024 / 1280 / 1440px 下 `documentElement.scrollWidth === clientWidth`（Hero 装饰不再撑出横向滚动条）；≤760px 且 `#navigator.scrollWidth > clientWidth` 时带 `.is-overflowing` 且 `mask-image` 生效，滚到最右带 `.is-scroll-end`、渐隐取消 | yes |
 | A50 | E1 | 上下篇：`fetchMonth` 对 404 归档按空月处理，当前月已到首 / 末篇时向对应方向最多扫 6 个月，命中首个有文章的月份取首 / 末篇；两侧均无相邻篇时写入 `{p:null,n:null,empty:true}` 缓存且 30 分钟内不重复请求，不注入空 `<nav>` | yes |
+| A51 | E1 | 后台开启「显示目录导航」时，文章页 DOM 中 `.cnblogs-toc-button` / `.cnblogs-toc` / `.winbox.cnblogs-toc-pinned-navigator` 均为 0，`tocManager.enabled === false`，左上角不再叠出平台「目录导航」弹窗；主题目录轨与 FAB 浮层目录（4 项左右、位于右下）不受影响 | yes |
 
 **P0 必跑子集**：A01–A13、A16–A23、A25、A26、A29–A33、A34、A35。其余为 P1 扩展。
 
