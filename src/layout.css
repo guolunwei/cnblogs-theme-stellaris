@@ -10,6 +10,8 @@
   max-width: var(--xm-page-w);
   margin: 0 auto;
   padding: 0 var(--xm-s8) var(--xm-s18);
+  /* Hero 装饰（轨道环 / 浮卡）可越出场景右缘；clip 防止撑出横向滚动条，且不建立滚动容器（sticky 顶栏不受影响） */
+  overflow-x: clip;
 }
 
 /* ---------- 顶栏：三座悬浮岛（品牌胶囊 / 居中导航胶囊 / 右侧动作） ----------
@@ -262,6 +264,19 @@
   min-width: 0;
 }
 
+/* ---------- 文章页阅读模式：隐藏侧栏，正文舱单栏居中 ----------
+   页宽 1220 只约束页头 / 页脚；列表与首页仍保留侧栏。
+   宽屏目录轨可收起（html[data-xm-rail="off"]，由目录轨标题栏按钮写入）：
+   收起后 ≥1440px 网格回到单栏并自动加宽一档（阅读舱 882 → 1080px）。 */
+#home:has(#topics) #sideBar {
+  display: none;
+}
+#main:has(#topics) {
+  grid-template-columns: minmax(0, 1fr);
+  max-width: var(--xm-read-w);
+  margin-left: auto;
+  margin-right: auto;
+}
 .forFlow {
   margin: 0;
 }
@@ -280,6 +295,36 @@
   gap: 18px;
 }
 
+/* ---------- 文章页宽屏目录轨（≥1440 正文 / 目录两栏；侧栏已在文章页隐藏） ----------
+   轨道标题栏带收起按钮：点击写 html[data-xm-rail="off"]，轨道隐藏、网格回到单栏、
+   阅读舱自动加宽一档，右下角 FAB 目录按钮恢复（浮层目录里可再固定回侧边）。
+   ≤1439 轨道始终不占位。 */
+.xm-tocrail {
+  display: none;
+}
+@media (min-width: 1440px) {
+  html:not([data-xm-rail="off"]) #main:has(#topics):has(> .xm-tocrail) {
+    grid-template-columns: minmax(0, 1fr) var(--xm-tocrail-w);
+    max-width: calc(var(--xm-read-w) + 28px + var(--xm-tocrail-w));
+  }
+  /* 目录轨收起：单栏自动加宽一档（阅读舱 882 → 1080，正文 780 → 920） */
+  html[data-xm-rail="off"] #main:has(#topics):has(> .xm-tocrail) {
+    max-width: var(--xm-read-w-wide);
+  }
+  html:not([data-xm-rail="off"]) #main > .xm-tocrail {
+    position: sticky;
+    top: var(--xm-header-offset, 104px);
+    display: flex;
+    flex-direction: column;
+    align-self: start;
+    max-height: calc(100vh - var(--xm-header-offset, 104px) - var(--xm-s8));
+    min-width: 0;
+  }
+  /* 宽屏已有常驻目录轨：收起 FAB 目录按钮（目录轨收起后该规则不再命中，按钮自动恢复） */
+  html:not([data-xm-rail="off"]) .xm-fab .xm-fab__btn--toc {
+    display: none;
+  }
+}
 /* ---------- 页脚 ---------- */
 #footer {
   position: relative;
@@ -356,6 +401,15 @@
   }
   #navigator::-webkit-scrollbar {
     display: none;
+  }
+  /* 导航真的溢出时右缘渐隐提示可滑动；滚到最右取消渐隐（状态由 enhance.js 的 initNav 同步） */
+  #navigator.is-overflowing {
+    -webkit-mask-image: linear-gradient(to right, var(--xm-text) calc(100% - 20px), transparent);
+    mask-image: linear-gradient(to right, var(--xm-text) calc(100% - 20px), transparent);
+  }
+  #navigator.is-overflowing.is-scroll-end {
+    -webkit-mask-image: none;
+    mask-image: none;
   }
 }
 

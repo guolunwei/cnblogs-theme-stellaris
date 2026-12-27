@@ -61,12 +61,13 @@ const probe = String.raw`(async function(){
     });
   });
 
-  /* 2. reading-time meta */
-  var rm = postBody ? postBody.querySelector(".xm-readmeta") : null;
+  /* 2. reading-time meta (injected into .post, right before the post body wrapper) */
+  var postWrap = document.querySelector("#topics .post") || (postBody && postBody.closest ? postBody.closest(".post") : null);
+  var rm = (postWrap || postBody).querySelector(".xm-readmeta");
   out.readmeta = rm ? {
     exists: true,
     text: rm.textContent,
-    isFirstChild: rm === postBody.firstChild,
+    beforeBody: !!(rm.compareDocumentPosition(postBody) & Node.DOCUMENT_POSITION_FOLLOWING),
     ariaHidden: rm.getAttribute("aria-hidden"),
     fontSize: getComputedStyle(rm).fontSize,
     color: getComputedStyle(rm).color,
@@ -76,20 +77,17 @@ const probe = String.raw`(async function(){
     })()
   } : { exists: false };
 
-  /* 3. lightbox open/close through real DOM events */
+  /* 3. lightbox open; closing is driven by a real Esc keypress sent over CDP (native <dialog>) */
   var imgs = postBody ? Array.prototype.slice.call(postBody.querySelectorAll("img")) : [];
   out.lightbox = { imgCount: imgs.length, firstImgCursor: imgs[0] ? getComputedStyle(imgs[0]).cursor : null };
   if (imgs[0]) {
     imgs[0].dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
     var lb = document.querySelector(".xm-lightbox");
-    out.lightbox.opened = !!lb && !lb.hidden;
+    out.lightbox.opened = !!lb && !lb.hidden && lb.open !== false;
     out.lightbox.bodyLocked = document.body.classList.contains("xm-lb-open");
     out.lightbox.hasImg = lb ? !!lb.querySelector("img") : false;
     out.lightbox.role = lb ? lb.getAttribute("role") : null;
     out.lightbox.bg = lb ? getComputedStyle(lb).backgroundColor : null;
-    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
-    out.lightbox.closedAfterEsc = lb ? lb.hidden : null;
-    out.lightbox.unlockedAfterEsc = !document.body.classList.contains("xm-lb-open");
   }
 
   /* 4. runtime-injected FAB / progress / TOC */
@@ -212,6 +210,9 @@ const mobileProbe = String.raw`(function(){
   var cs = pb ? getComputedStyle(pb) : null;
   return JSON.stringify({
     innerWidth: window.innerWidth,
+    scrollWidth: document.documentElement.scrollWidth,
+    clientWidth: document.documentElement.clientWidth,
+    overflowX: document.documentElement.scrollWidth - document.documentElement.clientWidth,
     postBodyPadding: cs ? (cs.paddingTop + " / " + cs.paddingLeft) : null,
     dayPadding: day ? getComputedStyle(day).paddingTop + " / " + getComputedStyle(day).paddingLeft : null,
     imgMaxWidth: (function(){ var im = document.querySelector("#cnblogs_post_body img, .postCon img"); return im ? getComputedStyle(im).maxWidth : null; })()
@@ -258,6 +259,20 @@ const mobileProbe = String.raw`(function(){
   let o;
   try { o = JSON.parse(val); } catch (e) { o = { error: "parse-fail", raw: String(val).slice(0, 800), exception: r.result && r.result.exceptionDetails }; }
 
+  /* Close the lightbox with a real Esc keypress: a synthetic KeyboardEvent cannot
+     trigger the native <dialog> cancel behaviour. */
+  if (o.lightbox && o.lightbox.opened) {
+    await send("Input.dispatchKeyEvent", { type: "keyDown", key: "Escape", code: "Escape", windowsVirtualKeyCode: 27, nativeVirtualKeyCode: 27 });
+    await send("Input.dispatchKeyEvent", { type: "keyUp", key: "Escape", code: "Escape", windowsVirtualKeyCode: 27, nativeVirtualKeyCode: 27 });
+    await sleep(500);
+    const er = await send("Runtime.evaluate", { expression: "(function(){var lb=document.querySelector('dialog.xm-lightbox, .xm-lightbox');if(!lb)return JSON.stringify({closed:null,unlocked:false});var cs=getComputedStyle(lb);return JSON.stringify({closed:lb.open===false||(!lb.hasAttribute('open')&&cs.display==='none'),unlocked:!document.body.classList.contains('xm-lb-open')});})()", returnByValue: true });
+    try {
+      const eo = JSON.parse(er.result.result.value);
+      o.lightbox.closedAfterEsc = eo.closed;
+      o.lightbox.unlockedAfterEsc = eo.unlocked;
+    } catch (e) { o.lightbox.closedAfterEsc = null; o.lightbox.unlockedAfterEsc = null; }
+  }
+
   await send("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
   await sleep(1800);
   const rm = await send("Runtime.evaluate", { expression: mobileProbe, returnByValue: true });
@@ -298,8 +313,9 @@ const mobileProbe = String.raw`(function(){
   }
   if (o.readmeta) add("reading-time meta exists", o.readmeta.exists, o.readmeta);
   if (o.readmeta && o.readmeta.exists) {
-    add("readmeta is first child + below title", o.readmeta.isFirstChild && o.readmeta.belowTitle !== false, [o.readmeta.isFirstChild, o.readmeta.belowTitle, o.readmeta.text]);
+    add("readmeta below title + before post body", o.readmeta.belowTitle !== false && o.readmeta.beforeBody !== false, [o.readmeta.belowTitle, o.readmeta.beforeBody, o.readmeta.text]);
   }
+  if (o.mobile) add("no horizontal overflow at 390px", o.mobile.overflowX === 0, { overflowX: o.mobile.overflowX, scrollWidth: o.mobile.scrollWidth, clientWidth: o.mobile.clientWidth });
   if (o.lightbox) {
     add("article has images", o.lightbox.imgCount > 0, o.lightbox.imgCount);
     if (o.lightbox.imgCount > 0) {
@@ -334,5 +350,6 @@ const mobileProbe = String.raw`(function(){
 
   fs.writeFileSync(outFile, JSON.stringify(o, null, 2), "utf8");
   console.log("RESULT -> " + outFile);
-  ws.close(); chrome.kill(); process.exit(0);
+  ws.close(); chrome.kill();
+  process.exit(o.summary && o.summary.failed ? 1 : 0);
 })().catch(e => { console.error("FAIL", e.message); try { chrome.kill(); } catch (_) {} process.exit(1); });

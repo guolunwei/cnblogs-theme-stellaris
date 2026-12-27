@@ -40,5 +40,27 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   })()`;
   const r = await send("Runtime.evaluate", { expression: probe, returnByValue: true, awaitPromise: true });
   console.log("VERIFY:", r.result.result.value);
-  ws.close(); chrome.kill(); process.exit(0);
+
+  /* Horizontal overflow guards: desktop first, then narrow mobile viewport. */
+  const overflowProbe = "JSON.stringify({scrollWidth:document.documentElement.scrollWidth,clientWidth:document.documentElement.clientWidth,overflowX:document.documentElement.scrollWidth-document.documentElement.clientWidth,innerWidth:window.innerWidth})";
+  const d = await send("Runtime.evaluate", { expression: overflowProbe, returnByValue: true });
+  let desk = {}; try { desk = JSON.parse(d.result.result.value); } catch (e) {}
+  await send("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
+  await sleep(1200);
+  const m = await send("Runtime.evaluate", { expression: overflowProbe, returnByValue: true });
+  let mob = {}; try { mob = JSON.parse(m.result.result.value); } catch (e) {}
+  console.log("OVERFLOW:", JSON.stringify({ desktop: desk, mobile: mob }));
+
+  let parsed = {};
+  try { parsed = JSON.parse(r.result.result.value); } catch (e) {}
+  const checks = [
+    ["header sticky on desktop", parsed.computedPosition === "sticky", parsed.computedPosition],
+    ["no horizontal overflow at 1440px", desk.overflowX === 0, desk],
+    ["no horizontal overflow at 390px", mob.overflowX === 0, mob]
+  ];
+  checks.forEach(c => console.log((c[1] ? "  PASS  " : "  FAIL  ") + c[0] + "  ->  " + JSON.stringify(c[2])));
+  const failed = checks.filter(c => !c[1]).length;
+  console.log("SUMMARY: " + (checks.length - failed) + "/" + checks.length + " passed, " + failed + " failed");
+  ws.close(); chrome.kill();
+  process.exit(failed ? 1 : 0);
 })().catch((e) => { console.error("FAIL", e.message); chrome.kill(); process.exit(1); });

@@ -2,6 +2,55 @@
 
 本文件记录「星轨 Stellaris」面向使用者的版本变更，格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 
+## [0.6.0] - 2026-12-26
+
+阅读交互层：在不改动视觉方向的前提下，补齐 12 项阅读与浏览细节（A1–A4 / B1–B8），全部只作用于交互与辅助信息，正文排版与配色不变。
+
+### 新增
+
+- **A1 标题锚点复制**：`h2 / h3` 末尾追加 `#` 按钮 `.xm-anchor`（默认透明，hover / focus-visible 显现，触屏 0.6 透明度），点击先平滑滚到本节（标题落在吸顶头下方），再复制 `...html#id` 并以 live region 播报「已复制本节链接」；`aria-label="复制本节链接"`，不进 TOC 文本与标题锚文本。
+- **A2 回顶进度环**：回顶按钮内叠一圈 50px SVG 进度环 `.xm-ring`（`pathLength=100`，以按钮中心绝对居中），`--xm-scroll-pct` 由 `initScroll` 的 rAF 写入，`stroke-dashoffset: calc(100 - var(--xm-scroll-pct))` 直接兑换为弧长。
+- **A3 鼠标聚焦光斑**：仅 `(hover: hover) and (pointer: fine)` 且非 reduced-motion 时，`pointermove` 经 rAF 节流给 `.day`、Hero 浮窗 / 主按钮 / 玻璃胶囊写 `--xm-mx / --xm-my`，`::after` 以 `radial-gradient(circle 170px at ...)` 画一团 `--xm-spot` 柔光（悬停淡入）；归档条目自用 `::before / ::after` 画时间轴，不参与光斑。
+- **A4 代码语言签 + 超长代码折叠**：从 `language-*` / `lang-*` 类识别语言并追加 `.xm-lang`（`CSS / Python / JavaScript …`，`aria-hidden`）；mac 三点块让到三点右侧（`left: 88px`），普通块上内边距加到 40px；行数 > 22 的代码块默认折叠到 420px（`.xm-foldable.is-folded`，底部渐隐），后接 `.xm-fold` 胶囊按钮（「展开全部 ⇄ 收起」，`aria-expanded` 与 `aria-label` 同步），收起时把代码块滚回视口。
+- **B1 宽屏吸顶目录轨**：`≥1440px` 的文章页在 `#main` 末尾注入 `aside.xm-tocrail`（`--xm-tocrail-w: 146px`，无框无底的页边细目录：1px 竖导轨 + 单行截断小字，active 项 2px 靛蓝竖条 + 淡靛渐隐底，`title` 保留全称），文章页隐藏侧栏后与正文舱组成两栏（`calc(var(--xm-read-w) + 28px + var(--xm-tocrail-w))` = 882 + 28 + 146 = 1056px），`sticky` 吸顶、`max-height` 随视口；标题栏右侧带 24px「»」收起按钮 `.xm-tocrail__close`；与浮层 TOC 共用同一个 `updateSpy()`，同时高亮 `aria-current="location"`，此宽度下隐藏 FAB 目录按钮，缩回窄屏时自动关闭浮层 TOC。
+- **B2 面包屑 + 复制链接**：文章页标题前注入 `nav.xm-crumb`（首页 / `YYYY 年 M 月` 归档 / 当前标题 `aria-current="page"`）；`.postDesc` 末尾追加 `button.xm-copylink`「复制链接」，成功变「已复制」1.6s。
+- **B3 上下篇玻璃卡**：读取 `#post-date` 年月与路径博客名，`fetch` 当月（及相邻月）`/p/archive/YYYY/M` 列表定位当前篇，在 `.postDesc` 前注入 `nav.xm-postnav` 两张玻璃卡（「← 上一篇」/「下一篇 →」+ 标题），仅一侧存在时单卡居右（`.xm-postnav--next-only`）；结果按 `app + 年月 + 规范化路径` 缓存 30 分钟（`sessionStorage`），请求失败静默不显示。
+- **B4 月归档时间轴**：月归档列表隐藏 `.postSeparator`，条目左移 30px，左边 `::before` 空心靛蓝圆点（4px 光环）、相邻条目 `::after` 画竖向连线（`--xm-border-strong` 40% 混色）；≤640px 间距同步收窄。
+- **B5 图片图注**：只处理「整段仅一张图」的正文 `<p>`（含 `<a><img></a>`），追加 `p.xm-figure`；`alt` / `title` 非空时在图下渲染 `.xm-figcap`，可放大的图右下加 `.xm-figzoom`「+」角标；正文观测器新增节点时同样处理（幂等）。
+- **B6 Hero 鼠标视差**：首页 Hero 3D 舞台在精细指针下随光标轻转（`rotateY ±8° / rotateX ±5°`），`prefers-reduced-motion` 时清空。
+- **B7 `/` 聚焦搜索**：非输入状态下按 `/` 聚焦页面上第一个可见搜索框并全选（兼容首页侧栏搜索与平台搜索框），`Esc` 失焦；页面没有搜索框（如 SimpleMemory 未启用搜索模块）时静默不拦截。
+- **B8 文末署名**：文章 `.postDesc` 后注入 `.xm-postfoot`：圆点 + 「全文完 · SPATIAL OS」。
+- **B9 目录轨收起 / 固定**：目录轨标题栏右侧放 24px 图标按钮 `.xm-tocrail__close`（「»」，`aria-label="收起目录"`）：点击写 `html[data-xm-rail="off"]`，≥1440px 隐藏目录轨、网格回到单栏，阅读舱与正文自动加宽一档（882 → 1080px / 780 → 920px），右下角 FAB 目录按钮恢复并接管焦点；收起后点 FAB 目录按钮打开浮层 TOC，头部 `.xm-toc__pin`（「固定目录到侧边」）仅在 ≥1440px 且已收起时出现，点击恢复两栏（1056px / 780px）并关闭浮层；偏好写 `localStorage["xm-rail-mode"]`，首次渲染前读入避免跳动。不设 `Aa` 按钮、阅读设置弹层与宽度档位。
+- **B10 评论编辑器重整**（2026-12-27）：新评论编辑器铺满玻璃舱、只保留外层一道描边，见「变更」。
+- **令牌**：`--xm-spot`（深色 `rgba(147,168,255,.20)` / 浅色 `rgba(79,99,230,.12)`，两套浅色块一致）、`--xm-read-w: 882px`、`--xm-read-w-wide: 1080px`（目录轨收起后自动加宽）、`--xm-read-post-w: 780px` / `-wide: 920px`、`--xm-tocrail-w: 146px`。
+
+### 变更
+
+- `src/layout.css`：`#main:has(> .xm-tocrail)` 两栏网格（正文舱 + 目录轨）与 `#main:has(#topics)` 阅读区宽度仅在 ≥1440px 切为 `calc(var(--xm-read-w) + 28px + var(--xm-tocrail-w))`；`html[data-xm-rail="off"]` 时回到单栏并自动加宽到 `--xm-read-w-wide`；`≤1439px` 目录轨 `display: none`。
+- 文章页阅读模式（2026-12-27 反馈）：`#home:has(#topics) #sideBar` 隐藏（公告 / 日历 / 常用链接只在首页、列表与归档显示）；`#main:has(#topics)` 单栏 `max-width: var(--xm-read-w)`（882px）居中，≥1440px 加目录轨后 1056px；页头 / 页脚壳宽沿用 `--xm-page-w` 1220px，不再为三栏扩到 1440px；移除 `--xm-page-w-wide`。
+- 目录轨按反馈收窄为「页边细目录」（2026-12-27）：去掉玻璃 pane 外框 / 底色 / 投影，轨宽 196 → 146px，条目 12.5 → 11.5px 单行截断（`title` 保留全称）、行距收紧，活动态改左侧 2px 靛蓝竖条。
+- 回顶进度环按反馈贴齐按钮（2026-12-27）：`.xm-ring` 54 → 50px，圆环描边内缘正好落在 44px 按钮边缘；再改为 `top/left: 50%` + `margin: -25px` 居中（原 `top/left: -3px` 相对 padding box 偏移，被 1px 边框带歪了 1px）。
+- 标题锚点点击反馈（2026-12-27）：点击立即以 `scrollIntoView({ block: "start", behavior: smooth })` 滚到本节（沿用标题 `scroll-margin-top` 避开吸顶头）；复制成功时按钮变实心靛蓝 + `✓` 1.6s，并把 `#id` 写进地址栏（`replaceState`）；复制被浏览器拒绝时同样滚到本节并更新 hash，仅播报复制失败。
+- 目录轨可收起（2026-12-27 反馈「目录可以收起，收起后正文自动变宽，不要 Aa 按钮」）：`src/layout.css` 以 `html[data-xm-rail="off"]` 驱动单双栏切换与阅读舱自动加宽（882 → 1080px），移除 `data-xm-read` 宽 / 超宽档与对应令牌；`src/components.css` 新增 `.xm-tocrail__close` / `.xm-toc__pin` 样式（含 reduced-motion 与焦点环），删除 `.xm-readpanel` / `.xm-switch` / `.xm-seg` 弹层；`src/enhance.js` 删除 `initReadSettings()`、`Aa` 按钮与宽度偏好，新增 `setRail()` 处理收起 / 固定与焦点交接。
+- 评论编辑器样式（2026-12-27 反馈「评论框怪怪的」）：平台 `.comment_textarea` 写死 `width: 600px`，在千像素阅读舱里只占左半条，且内层 `textarea` 吃进主题的 16px 圆角与聚焦光圈，叠出双层边。改为 `#comment_form_container .comment_textarea { width: 100%; max-width: none }`，统一用 `--xm-bg-elevated` 底、`--xm-border-strong` 描边与 `--xm-r-input` 圆角；`#tbCommentBody` 去掉边框 / 圆角 / 阴影，聚焦由外框 `:focus-within` 换 `--xm-accent` 边 + 4px `--xm-accent-soft` 光圈表达；`#commentform_title` 去掉平台 gif，改靛蓝圆点 + `--xm-font-sans` 标题与 VIP 小胶囊链；工具栏图标 `.comment_svg` 继承文字色（`--xm-text-muted` → hover `--xm-accent-text`），底部「自动补全」与 `#commentbox_opt` 间距对齐，≤640px 工具栏两行左对齐。
+- `src/components.css` 追加 §18「阅读交互层」（约 500 行），并在 §16 reduced-motion 块追加：Hero 舞台 `transform: none`、光斑 `::after` 不再显示、折叠 / 目录轨 / 上下篇卡过渡归零、上下篇卡 hover 不位移。
+- `src/enhance.js`：`headingText()` 排除 `.xm-anchor`；TOC 与目录轨共用 `updateSpy()`；live region 改为惰性共享 `statusNode()`；新增 12 个 `guard()` 初始化器，任一失败不影响其余组件。
+- 文档：`README.md`（特性与体积）、`docs/visual-spec.md` §6.8 / §8 / §10、`docs/tokens.md`、`docs/components.md`、`docs/configuration.md`（键盘快捷键）、`docs/qa-checklist.md`（A37–A47）。
+
+### 修复
+
+- **首页横向溢出**（2026-12-27 全面审计）：Hero 轨道环（`.xm-hero__orb::after` 3D 变换外扩）与 `.xm-hero__widget` 越出场景右缘，360–1280px 宽度下把文档 `scrollWidth` 撑大 12–51px 出现横向滚动条；`src/layout.css` 给 `#home` 加 `overflow-x: clip`（不建滚动容器，sticky 顶栏不受影响），360–1600px 均为 0。
+- **移动端导航裁切**：≤760px 导航横向滚动溢出时玻璃胶囊右端被硬切且无提示；`src/enhance.js` 的 `initNav()` 在 `#navigator.scrollWidth > clientWidth` 时加 `.is-overflowing`、滚到最右加 `.is-scroll-end`，`src/layout.css` 据此给右缘 20px 渐隐 `mask-image`。
+- **上下篇跨月探测**：`initPostNav()` 原只探相邻 1 个月，404 即止且空结果不缓存；改为把 404 当空月、向首 / 末篇方向最多扫 6 个月命中最近一篇，并把「两侧都没有」写入 `sessionStorage`（`empty:true`，30 分钟）避免重复请求。
+- **回归套件失真**：`cdp-p4-verify.js` 修正过时的阅读时长断言（改在 `.post` 内查、正文之前）与 Esc 断言（改用 CDP `Input.dispatchKeyEvent` 真实按键，查 `dialog.open === false` 与 body 解锁），新增 390px 无横向溢出断言；`cdp-p4-verify.js` / `cdp-p4-fixcheck.js` 按失败数返回非零退出码，不再恒为 0；`cdp-verify.js` 增加桌面 / 390px 溢出断言与失败退出码。
+- **文档体积校正**：README 精简版 CSS 96 → 99 KB；`configuration.md` / `deployment.md` 的 `stellaris.js` 65 → 92 KB；`deployment.md` 页脚 58 → 80 KB；`tests/README.md` 校准结果文件与断言套件说明。
+
+### 已知取舍
+
+- Hero 视差与鼠标光斑只在精细指针设备触发；触屏与 reduced-motion 保持静态。
+- 上下篇依赖平台月归档列表的顺序推断，首 / 末篇会向前 / 后最多探测 6 个月归档（404 按空月跳过），相邻月份请求可能较多；平台改版或归档页结构变化时该组件静默隐藏。
+- `/` 快捷键只在页面存在可见搜索输入框时生效，不新建搜索框。
+
 ## [0.5.0] - 2026-12-24
 
 视觉方向重制为「空间光舱 SPATIAL OS」：深空舱壁 + 厚玻璃 pane + 悬浮胶囊工具栏 + 舱内靛蓝强调。
@@ -28,6 +77,7 @@
 
 ### 移除
 
+- Hero 左列的最新文章元信息胶囊行（日期 / 阅读 / `SPATIAL OS`）：与右侧浮窗和列表首行重复，且把文章数据混进站点简介区；Hero 止于主按钮与「浏览归档」。
 - 极光版的 `--xm-aurora-*`、`--xm-card-bg(-hover)`、`--xm-glass-blur`、`--xm-shadow-card*`、`--xm-accent-grad*`、`--xm-brand-spark/-glow`、`--xm-shadow-dot/-cta/-cta-lg/-progress/-header-stuck`、`--xm-hero-line`、`--xm-ring-accent-soft`、`--xm-glow-accent` 等令牌全部撤下，由 pane 系列取代；语义层无残留引用。
 - 过时的旧品牌 SVG 资产（`docs/assets/stellaris-mark.svg`、`docs/assets/og-cover.svg`）；品牌标改为博客园个人头像，favicon 由 `build.js` 内联生成。
 

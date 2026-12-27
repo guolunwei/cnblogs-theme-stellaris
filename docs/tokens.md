@@ -34,7 +34,9 @@
 | 玻璃边与影 | `--xm-pane-edge` / `--xm-pane-blur` / `--xm-shadow-pane` / `--xm-shadow-pane-hover` | `rgba(255,255,255,.20)` / `26px` / 顶部内高光 + 底部内暗线 + 悬浮阴影 / hover 提亮并加靛蓝外溢 |
 | 高光 | `--xm-highlight` / `--xm-highlight-soft` | `rgba(255,255,255,.25)` / `.08`（实心钮、浅玻璃片顶边） |
 | 品牌 | `--xm-brand-mark` / `--xm-brand-shadow` | 博客园个人头像图（`https://pic.cnblogs.com/face/1672306/20250303075532.png`）+ 落地光晕 |
-| 环境光 | `--xm-bloom-1/2/3` / `--xm-glow-color` | `rgba(86,104,255,.30)` / `rgba(70,214,200,.18)` / `rgba(170,120,255,.20)` / `rgba(111,134,255,.18)` |
+| 环境光 | `--xm-bloom-1/2/3` / `--xm-glow-color` / `--xm-spot` | `rgba(86,104,255,.30)` / `rgba(70,214,200,.18)` / `rgba(170,120,255,.20)` / `rgba(111,134,255,.18)` / `rgba(147,168,255,.20)`（光标光斑） |
+| 布局 | `--xm-page-w` / `--xm-read-w` / `--xm-read-w-wide` / `--xm-sidebar-w` / `--xm-tocrail-w` | `1220px`（页头 / 页脚壳宽）/ `882px`（文章页阅读舱 · 目录轨展开；带轨总宽 `calc(var(--xm-read-w) + 28px + var(--xm-tocrail-w))` = `1056px`）/ `1080px`（阅读舱 · 目录轨收起后自动加宽）/ `300px`（仅首页 · 列表 · 归档）/ `146px`（宽屏目录轨） |
+| 阅读宽度 | `--xm-read-post-w` / `--xm-read-post-w-wide` | `780px` / `920px`（`#topics .post` 正文上限；目录轨收起后放宽到 920px） |
 | 浮层 | `--xm-selection` / `--xm-shadow-popover` / `--xm-shadow-header` / `--xm-header-blur` | `rgba(124,146,255,.34)` / 内高光 + 柔影 + 1px 环 / 页头压在内容上时的加深投影 / `26px` |
 | 交互影 | `--xm-shadow-nav-active` / `--xm-shadow-avatar` | 导航当前项 / 作者头像 |
 | 代码底（随模式） | `--xm-code-block-bg` / `-fg` / `-border` / `--xm-shadow-code` | 深色 `#0c0f1a` / `#dfe5f2` / `rgba(255,255,255,.10)`；浅色 `#f5f7fb` / `#1c2233` / `rgba(16,24,52,.12)`；各自配内高光 + 悬浮影 |
@@ -105,6 +107,7 @@ box-shadow: var(--xm-shadow-pane);   /* 顶部内高光 + 底部内暗线 + 悬�
 | `--xm-accent-soft` / `-text` / `-line` | `rgba(124,146,255,.16)` / `#aebdff` / `rgba(147,168,255,.5)` | `rgba(79,99,230,.10)` / `#3f52d9` / `rgba(79,99,230,.45)` |
 | `--xm-bloom-1/2/3` | 靛 `.30` / 青 `.18` / 紫 `.20` | 靛 `.34` / 青 `.26` / 紫 `.26` |
 | `--xm-glow-color` | `rgba(111,134,255,.18)` | `rgba(112,132,255,.24)` |
+| `--xm-spot` | `rgba(147,168,255,.20)` | `rgba(79,99,230,.12)` |
 | `--xm-highlight` / `-soft` | `rgba(255,255,255,.25)` / `.08` | `rgba(255,255,255,.95)` / `.9` |
 | `--xm-shadow-nav-active` / `--xm-shadow-avatar` | 黑系轻影 | 靛蓝低饱和淡影 |
 | `--xm-loader-ring-1/2/3` | `#93a8ff` / `#62e3d2` / `#b48cff` | `#4f63e6` / `#0e9c8c` / `#7c3aed` |
@@ -150,7 +153,7 @@ box-shadow: var(--xm-shadow-pane);   /* 顶部内高光 + 底部内暗线 + 悬�
 
 **刻意不被 `XM.accent` 覆盖**（避免实现方误判为遗漏）：
 
-`--xm-accent-2`、`--xm-accent-deep`、`--xm-accent-line`、`--xm-accent-contrast`、`--xm-selection`、`--xm-spectrum`、`--xm-brand-mark`、`--xm-brand-shadow`、`--xm-bloom-*`、`--xm-loader-ring-*`。
+`--xm-accent-2`、`--xm-accent-deep`、`--xm-accent-line`、`--xm-accent-contrast`、`--xm-selection`、`--xm-spectrum`、`--xm-brand-mark`、`--xm-brand-shadow`、`--xm-bloom-*`、`--xm-spot`、`--xm-loader-ring-*`。
 
 理由：深阶是「压白字的底色」，必须自行满足 ≥4.5:1，不能被任意用户色带进不可读区间；光谱与品牌块是固定色带，跟主色走会出现两套色相打架。
 

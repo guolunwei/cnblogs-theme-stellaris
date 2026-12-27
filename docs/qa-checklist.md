@@ -67,6 +67,20 @@ sideBar / postBody 含 h2、h3、被 `<a>` 包裹的 img、裸 img、两个 `pre
 | A34 | E5 | 逐个移除 header/sideBar/navList/blogLogo/postBody 重载：无 uncaught、无空 nav、无 `src=""` img、主题按钮与进度条仍工作 | yes |
 | A35 | E1 | `XM` 未定义 / `theme='bogus'` / `accent='nothex'` / `logo=404` 四种：无异常，DOM 与默认值一致 | yes |
 | A36 | E1 | `XM.features.lightbox=false` → `q('dialog.xm-lightbox')===null` 且点裸 img 不打开；其余组件 DOM 仍在 | yes |
+| A37 | E1 | 文章页每个 `h2 / h3` 各有一个 `.xm-anchor`（`aria-label="复制本节链接"`）；TOC 条目文本不含 `#`；点击后平滑滚到本节（标题顶部落在 `scroll-margin-top` 处）、成功态 `.is-done` + 文案 `✓`（1.6s 后还原 `#`）并更新地址栏 hash；剪贴板被拒时仍滚到本节并更新 hash | yes |
+| A38 | E1/E2 | `width≥1440` 且有标题：`.xm-tocrail` 为 `display:flex`、链接数 = 标题数、滚动后活动项带 `aria-current="location"`、`.xm-fab__btn--toc` 为 `display:none`；`<1440`（含 1280 / 390）下 `.xm-tocrail` 为 `display:none` | yes |
+| A39 | E1 | 文章页滚动后 `--xm-scroll-pct` > 0，`.xm-ring__bar` 的 `stroke-dashoffset` < 100（单位弧长） | yes |
+| A40 | E1 | >22 行代码块带 `xm-foldable.is-folded` 且 `max-height:420px`；点 `.xm-fold` → 去掉 `is-folded`、文案「收起」、`aria-expanded="true"`；再点恢复「展开全部」/ `false` | yes |
+| A41 | E1 | 仅含单图的 `<p>` 才有 `.xm-figure`；`alt` 非空时有 `.xm-figcap` 文本；带 `data-xm-zoom` 的图有 `.xm-figzoom` | yes |
+| A42 | E1 | 文章页存在 `.xm-crumb`（当前项 `aria-current="page"`）、`.xm-copylink`、`.xm-postfoot`（含 `SPATIAL OS`）；相邻文章可解析时 `.xm-postnav` 卡片链接指向真实相邻篇，仅一侧时带 `--next-only` | yes |
+| A43 | E1 | 页面存在可见搜索框时 `keydown{'/'}` 使其聚焦并全选，`Escape` 失焦；无搜索框时不拦截、不抛错 | yes |
+| A44 | E1/E4 | 细指针下 `pointermove` 给 `.day` / `.xm-hero__*` 写入 `--xm-mx/--xm-my`；reduced-motion 下 `.xm-hero__stage` 无 transform、光斑 `::after` `display:none` | yes |
+| A45 | E1 | 文章页 `#sideBar` 为 `display:none`，`#main` 单栏宽 882（≥1440 带目录轨时 1056 = 882 + 28 + 146）；首页 / 归档 `#sideBar` 仍可见且为两栏 | yes |
+| A46 | E1 | 文章页无 `Aa` 按钮 / `.xm-fab__btn--read` / `#xm-readpanel`；≥1440px 目录轨头部有 `.xm-tocrail__close`（`aria-label="收起目录"`），点击后 `html[data-xm-rail="off"]`、`.xm-tocrail` 不显示、`#main` 单栏 1080px（正文 920px）、`.xm-fab__btn--toc` 可见且获得焦点、`localStorage["xm-rail-mode"] === "off"` | yes |
+| A47 | E1 | 收起后点 `.xm-fab__btn--toc` 打开浮层 TOC，其头部 `.xm-toc__pin` 可见且 `aria-label="固定目录到侧边"`；点击后移除 `data-xm-rail`、恢复 1056px 两栏（正文 780px）、浮层关闭、焦点回到 `.xm-tocrail__close`、`localStorage["xm-rail-mode"] === "on"`；首页 / 归档不出现上述控件 | yes |
+| A48 | E1 | 文章页登录态评论框：`.commentbox_main.comment_textarea` 宽度等于玻璃舱内容宽（不再固定 600px），外框单层描边；`#tbCommentBody` 无边框 / 圆角 / 独立聚焦光圈，聚焦时 `.comment_textarea:focus-within` 出 `--xm-accent` 边 + 4px `--xm-accent-soft` 光圈；深色下编辑区底色随令牌、`.comment_svg` 继承 `--xm-text-muted`；≤640px 工具栏两行左对齐且不溢出 | yes |
+| A49 | E1/E3 | 首页 / 文章 / 归档在 360 / 390 / 768 / 1024 / 1280 / 1440px 下 `documentElement.scrollWidth === clientWidth`（Hero 装饰不再撑出横向滚动条）；≤760px 且 `#navigator.scrollWidth > clientWidth` 时带 `.is-overflowing` 且 `mask-image` 生效，滚到最右带 `.is-scroll-end`、渐隐取消 | yes |
+| A50 | E1 | 上下篇：`fetchMonth` 对 404 归档按空月处理，当前月已到首 / 末篇时向对应方向最多扫 6 个月，命中首个有文章的月份取首 / 末篇；两侧均无相邻篇时写入 `{p:null,n:null,empty:true}` 缓存且 30 分钟内不重复请求，不注入空 `<nav>` | yes |
 
 **P0 必跑子集**：A01–A13、A16–A23、A25、A26、A29–A33、A34、A35。其余为 P1 扩展。
 
@@ -83,6 +97,9 @@ sideBar / postBody 含 h2、h3、被 `<a>` 包裹的 img、裸 img、两个 `pre
 | `blogLogo` | `initLogo()` 直接 return，不新建 img、不留空心圈 |
 | `codeBlocks` 空 | 不加复制按钮 / 行号槽 / **不注册 `lnObs`** |
 | `tagList` / `mainContent` | 不注入容器、不插 skip link |
+| 月归档列表为空 / 无 `.entrylistItem` | 不画时间轴（`:has()` 不匹配）；`.postSeparator` 保持平台原样 |
+| 当月归档页取不到 / 无匹配篇目 | `.xm-postnav` 整个不注入，无空 `nav` |
+| 页面无可见搜索框 | `/` 不拦截、不聚焦任何元素 |
 | 组件内部异常 | 独立 try/catch；catch 里**不写 DOM、不 toast**；仅 `XM.debug===true` 时一条 `console.warn` |
 
 全局不变量：`body` 内不得出现空 `<nav>`、`src=""` 的 img、`href=""` 的 a；任一组件失败不得中断 `ready()` 其余初始化。

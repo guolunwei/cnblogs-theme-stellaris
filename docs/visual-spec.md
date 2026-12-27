@@ -2,7 +2,7 @@
 
 > 深空为舱，玻璃为窗，靛蓝为光，等宽为尺。
 
-本规范描述 0.5.0 起的视觉方向，是 `src/tokens.css`、`src/layout.css`、`src/components.css` 的设计依据。
+本规范描述 0.5.0 起的视觉方向（0.6.0 增补 §6.8 阅读交互层），是 `src/tokens.css`、`src/layout.css`、`src/components.css` 的设计依据。
 数值以源码为准，本文只写规则与缘由。
 
 ## 1. 方向声明
@@ -77,7 +77,7 @@
 
 ### 6.1 首页 Hero 舱与信息流 `.day`
 
-- Hero 舱 `.xm-hero`（enhance.js 仅首页注入，`#main` 第一行跨两栏）：左列眉标胶囊（`--xm-surface` + 细边，靛蓝圆点带光晕）→ 渐变大标题站名 + 副标 → 一句简介 → 主按钮 `--xm-cta-bg` 反色胶囊 + 「浏览归档」玻璃胶囊（`--xm-border-strong` 描边）→ 元信息胶囊组；右列 3D 场景（圆球 `--xm-orb-core` + 三色径向、`stellaris.css` 浮窗用 `--xm-pane-deep` + `--xm-shadow-float`、右下站点小卡含最新篇阅读 / 评论 / 推荐实数），悬停 `stage` 轻转 10deg，`reduced-motion` 停掉 bob 动画。
+- Hero 舱 `.xm-hero`（enhance.js 仅首页注入，`#main` 第一行跨两栏）：左列眉标胶囊（`--xm-surface` + 细边，靛蓝圆点带光晕）→ 渐变大标题站名 + 副标 → 一句简介 → 主按钮 `--xm-cta-bg` 反色胶囊 + 「浏览归档」玻璃胶囊（`--xm-border-strong` 描边），止于按钮（不再放最新文章元信息胶囊）；右列 3D 场景（圆球 `--xm-orb-core` + 三色径向、`stellaris.css` 浮窗用 `--xm-pane-deep` + `--xm-shadow-float`、右下站点小卡含最新篇阅读 / 评论 / 推荐实数），悬停 `stage` 轻转 10deg，`reduced-motion` 停掉 bob 动画。
 - 整组文章是浮在舱壁上的一扇大 pane（`#mainContent .forFlow:has(> .day)`，`padding 8px 10px 10px`，圆角 28，顶部高光细线，不挂 `backdrop-filter`）；每篇 `.day` 是一条可悬停的行：`grid: 46px 1fr`，`padding 20px 16px 20px 12px`，圆角 22。
 - 行首序号块：`.dayTitle` 定位在左列，`::before` 用 CSS 计数器 `xm-post` 画 38px 圆角方块（`--xm-surface` 底 + 细边 + 内高光，等宽 12px `--xm-text-secondary`）；日期链接视觉隐藏但保留给读屏。
 - 右列：标题 18.5px（`text-wrap: balance`）、摘要 1 行截断（`.xm-more` 在行内隐藏，标题即入口）、元信息等宽 11.5px（阅读时长由脚本追加到 `.postDesc`）。
@@ -108,6 +108,7 @@
 - 模块标签：14×2 渐变短线 + 等宽大写字；日历标题是 `CALENDAR · 日历` 同样式。
 - 日历：等宽小字、今天靛蓝实心胶囊；搜索：胶囊输入框（`--xm-surface` 底、`border-strong` 边）+ 靛蓝胶囊按钮。
 - 侧栏吸顶偏移与 `h2` 锚点共用 `--xm-header-offset`（运行时由 `enhance.js` 写入，兜底 104px 对应悬浮页头高度 + 缝隙）。
+- **文章页不显示侧栏**：`#home:has(#topics) #sideBar { display: none; }`；侧栏只出现在首页、列表与归档页。文章页阅读区为 `--xm-read-w: 882px` 单栏居中，≥1440px 加目录轨后总宽 1056px = 正文舱 882 + 栏距 28 + 目录轨 146；页头 / 页脚外壳仍按 `--xm-page-w`（1220px）对齐。目录轨可收起：点轨道标题右侧的「»」按钮写 `html[data-xm-rail="off"]`，轨道隐藏、单栏自动加宽一档（`--xm-read-w-wide: 1080px` / 正文 `--xm-read-post-w-wide: 920px`），FAB 目录按钮恢复；不设 `Aa` 阅读设置弹层与额外宽度档位。
 
 ### 6.5 页头与导航
 
@@ -116,7 +117,8 @@
 - 滚动后 `.is-stuck`：每座岛描边提到 `--xm-pane-edge` 并叠 `--xm-shadow-header`。
 - 品牌 `#blogTitle::before`：26px 圆角方块（圆角 9px），`--xm-brand-mark` 为博客园个人头像（`center / cover` 裁切），首页站点卡 `.xm-hero__ava` 复用同一张头像。
 - 导航项胶囊（`13.5px / 500`）；当前项（`.is-current`）用 `--xm-surface-active` 亮面 + `--xm-text` + `--xm-shadow-nav-active`。
-- ≤760px：导航脱离绝对居中改为顺序排布并内部横向滚动；≤640px：品牌岛 44px、导航 44px 横滚、RSS 隐藏、主题圆钮 40px；无博客 logo 时平台占位 `logo.gif` 仍隐藏。
+- ≤760px：导航脱离绝对居中改为顺序排布并内部横向滚动；导航实际溢出时 `#navigator.is-overflowing` 右缘 20px 渐隐作滑动提示，滚到最右加 `.is-scroll-end` 取消渐隐；≤640px：品牌岛 44px、导航 44px 横滚、RSS 隐藏、主题圆钮 40px；无博客 logo 时平台占位 `logo.gif` 仍隐藏。
+- 横向溢出兜底：`#home { overflow-x: clip }` 裁掉 Hero 轨道环 / 浮卡越出右缘的装饰（`clip` 不建滚动容器，sticky 顶栏不受影响），首页 360–1600px 均不产生横向滚动条。
 
 ### 6.6 归档 / 标签 / 分类
 
@@ -127,9 +129,27 @@
 ### 6.7 悬浮层
 
 - 进度条 `.xm-progress`：3px `--xm-spectrum`，右端圆角。
-- FAB `.xm-fab__btn`：44px 圆形，`--xm-bg-elevated` 底 + `border-strong` 边 + `--xm-shadow-popover`，hover 淡靛底。
+- FAB `.xm-fab__btn`：44px 圆形，`--xm-bg-elevated` 底 + `border-strong` 边 + `--xm-shadow-popover`，hover 淡靛底；回顶按钮内嵌 50px 进度环 `.xm-ring`（以按钮中心居中：`top/left: 50%` + `margin: -25px`；轨道 `--xm-border`，弧 `--xm-accent`，进度由 `--xm-scroll-pct` 驱动）。
 - TOC `.xm-toc`：`--xm-pane-deep` + `blur(26px)`，圆角 24，`--xm-shadow-popover`；条目 12px 圆角，选中淡靛底 + `--xm-accent-text`，无左边框。
 - 灯箱：`rgba(4,5,10,.9)` 遮罩 + 6px 毛玻璃；关闭按钮 44px 圆形。
+
+### 6.8 阅读交互层（0.6.0）
+
+全部是「不读字时隐形、需要时才出现」的辅助件，不改变 §3 的玻璃层次与 §5 的强调色纪律：
+
+- **标题锚点 `.xm-anchor`**：`h2 / h3` 末尾 0.72em 的 `#`，默认透明、hover / focus-visible 才显形，触屏 0.6 透明度常显；点击先平滑滚到本节（标题对齐 `scroll-margin-top`，避开吸顶头），复制成功时 1.6s 变实心 `--xm-accent-deep` 底 + `✓`（白字），并把 `#id` 写进地址栏；剪贴板被拒仍滚到本节；`aria-label="复制本节链接"`。
+- **宽屏目录轨 `.xm-tocrail`**：`≥1440px` 出现在文章页的第二栏（文章页侧栏已隐藏，阅读区 = 正文舱 882 + 栏距 28 + 轨 146 = 1056px；轨宽 `--xm-tocrail-w: 146px`），不画玻璃 pane、无外框无投影：只有一条 1px 竖导轨 + 单行截断的小字条目（active 项左侧 2px `--xm-accent` 竖条 + 淡靛渐隐底），吸顶偏移与 h2 锚点共用 `--xm-header-offset`；标题行右侧有 24px 的「»」收起按钮（`.xm-tocrail__close`），点击后 `data-xm-rail="off"` 收起轨道并自动加宽到 1080px（正文 920px）；此宽度下隐藏 FAB 目录按钮，收起或窄屏时回到浮层 TOC。
+- **目录轨收起 / 固定**：不设 `Aa` 阅读设置按钮与宽度档位；收起只在目录轨标题栏右侧放一个 24px 透明底图标按钮（hover 淡靛底），浮层 TOC 头部的 `.xm-toc__pin`（「固定目录到侧边」）仅在 ≥1440px 且已收起时出现，点击恢复两栏；状态写 `localStorage["xm-rail-mode"]`。
+- **光标柔光斑 `.day / .xm-hero__*`**：`::after` 一团 170px 的 `--xm-spot`（深色 20% 靛蓝 / 浅色 12%），只在 `(hover:hover) and (pointer:fine)` 悬停时淡入；**只出现在首页信息流行与 Hero 按钮**，不进入文章正文与归档条目（后者用伪元素画时间轴）。
+- **Hero 视差**：`.xm-hero__stage` 随光标轻转（`rotateY ±8° / rotateX ±5°`），无光标或 reduced-motion 时归零。
+- **代码语言签 `.xm-lang`**：等宽 10.5px 大写 + 5px 强调色圆点；普通代码块上内边距留 40px，mac 三点块放在三点右侧（`left: 88px`）。
+- **超长代码折叠 `.xm-foldable`**：>22 行默认收到 420px + 底部渐隐，`.xm-fold` 胶囊按钮压在折叠块下缘（「展开全部 ⇄ 收起」）。
+- **面包屑 `.xm-crumb`**：标题上方等宽小字 `首页 / YYYY 年 M 月 / 当前标题`，当前项 `aria-current="page"`，窄屏截断为 22ch。
+- **复制链接 `.xm-copylink`**：`.postDesc` 末尾的胶囊小按钮，成功态「已复制」1.6s。
+- **上下篇 `.xm-postnav`**：两列玻璃卡（对齐 pane 圆角 22），方向签等宽大写 + 标题 2 行截断；只有一侧时单卡居右。
+- **归档时间轴**：月归档条目左侧 30px 留出轨道——`::before` 空心靛蓝圆点（4px `--xm-accent-soft` 光环），`::after` 2px 竖线用 `--xm-border-strong` 40% 混色；`.postSeparator` 在月归档隐藏。
+- **图注 `.xm-figcap` / 放大角标 `.xm-figzoom`**：仅「整段一张图」的段落居中并附注；角标是 22px 圆形「+」，与灯箱可放大态一致。
+- **文末署名 `.xm-postfoot`**：`--xm-text-muted` 等宽小字，强调色小圆点 + 「全文完 · SPATIAL OS」。
 
 ## 7. 浅色套「雾白舱」的独立推导
 
@@ -148,6 +168,9 @@
 | pane hover | `translateY(-2px)` + 影子加深 | 240ms |
 | 导航项 / 按钮 / chip | 底色、描边、文字色 | 140ms |
 | 进度条 | 宽度随滚动 | 80ms linear |
+| 回顶进度环 | `stroke-dashoffset` 跟随 `--xm-scroll-pct` | 80ms linear |
+| 光标光斑 / Hero 视差 | 光斑 `opacity` / 舞台 `transform` | `--xm-dur` / `--xm-ease`（rAF 节流） |
+| 折叠 / 图注 / 上下篇卡 hover | 底色、描边、`translateY(-2px)` | 240ms |
 | `#loading` | 3D 三环 `spin3D`（几何与时序不动） | 3s / 2s / 1s |
 
 - 没有常驻的呼吸动画、漂浮球、旋转光斑：主题是阅读场景，动效只在交互与入场时出现。
@@ -155,7 +178,7 @@
 
 ## 9. 这一版明确不做的东西
 
-- 不在阅读区做任何悬浮光斑或渐变文字（会压对比度）。
+- 不在阅读区做任何悬浮光斑或渐变文字（会压对比度）；光标光斑只出现在首页信息流行与 Hero 按钮（§6.8）。
 - 不用纯 CSS 伪造"精选/置顶"标记（「最新」只由计数器首行自动获得）。
 - 不做多层玻璃套娃：pane 内只允许一层浅玻璃。
 - 不给大 pane 加 `backdrop-filter`。
@@ -165,12 +188,15 @@
 
 - [ ] 页头是三座分开的悬浮玻璃岛（品牌 / 居中导航 / RSS + 主题圆钮），滚动后 `.is-stuck` 描边变亮；内容能从岛与岛之间、下方滑过。
 - [ ] 首页有 Hero 舱；文章列表是一扇整 pane，行序号从 `01` 递增，「最新」只出现在首行标题后；悬停整行变亮、序号块反白。
-- [ ] 文章页只有一扇阅读 pane，内部正文居中 780px，无横向滚动。
-- [ ] 侧栏每个模块独立 pane、间距 18px，内层 `.sidebar-block` 没有第二层边框/阴影/毛玻璃。
+- [ ] 文章页只有一扇阅读 pane，内部正文居中 780px，无横向滚动；阅读区 882px 居中（≥1440px 带目录轨 1056px；收起目录轨后自动加宽到 1080px / 正文 920px；没有宽 / 超宽档与 Aa 按钮）。
+- [ ] 侧栏每个模块独立 pane、间距 18px，内层 `.sidebar-block` 没有第二层边框/阴影/毛玻璃；文章页不显示侧栏（仅首页 / 列表 / 归档有）。
 - [ ] 白字只出现在 `--xm-accent-deep`（或 `--xm-bg-elevated` 上的普通文字）上。
 - [ ] 深/浅切换（含 `auto` 与手动 `data-theme`）时，页头、侧栏、TOC、FAB、代码块无残留色。
 - [ ] `≤640px`：页头单行、导航可横滚，`#topics` / `.day` 内边距收紧，互动条 2×2。
-- [ ] `prefers-reduced-motion`：无位移、无过渡。
+- [ ] `prefers-reduced-motion`：无位移、无过渡（Hero 视差归零、光斑不显示）。
+- [ ] `≥1440px` 文章页两栏（正文舱 + 目录轨）：目录轨吸顶且与浮层 TOC 同步高亮，FAB 目录按钮隐藏；`<1440px` 目录轨不占位；首页与归档仍保留侧栏；点目录轨收起按钮后宽屏回到单栏并自动加宽、FAB 目录按钮恢复，浮层里可再固定回侧边。
+- [ ] 文章页有面包屑、复制链接、上下篇（或单侧卡）、「全文完 · SPATIAL OS」；月归档条目左侧圆点与连线连续。
+- [ ] 长代码默认折叠、按钮可展开 / 收起；代码块有语言签（mac 三点块语言签在三点右侧）。
 - [ ] 令牌自检两条通过（见 `tokens.md` §10）。
 
 ## 11. 未核实 / 已知取舍

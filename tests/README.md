@@ -30,19 +30,20 @@ node tests/cdp-verify.js         # 单独运行某个脚本（cdp-verify / cdp-h
 
 - 每个套件输出 `PASS` / `FAIL`（按进程退出码判定，`0` 为 PASS），并附上该脚本 stdout 的最后几行。
 - 末尾 `=== Summary ===` 汇总 `N total, X passed, Y failed`；任一 FAIL 时进程以 `1` 退出。
-- 各脚本会把详细结果写到同目录的 `*-result.json`，已被 `.gitignore` 忽略，请勿提交。
+- **带断言的套件**（`cdp-verify.js`、`cdp-p4-verify.js`、`cdp-p4-fixcheck.js`）逐条打印 `PASS / FAIL` 并在 `SUMMARY` 有失败时以 `1` 退出；`cdp-header.js`、`cdp-p0-verify.js` 是纯诊断探针，只输出数据、不设断言。
+- `cdp-p4-verify.js` 与 `cdp-p4-fixcheck.js` 会把详细结果写到同目录的 `*-result.json`，已被 `.gitignore` 忽略，请勿提交；其余脚本只写 stdout。
 
 ## 套件一览
 
 | 脚本 | 默认目标 | 检查内容 |
 |---|---|---|
-| `cdp-verify.js` | 博客首页（可传 URL 参数） | `#header` sticky 生效、主题 CSS 规则确实被解析并应用 |
-| `cdp-header.js` | 文章页（可传 URL 参数） | 页头 DOM、计算样式、样式规则来源，以及滚动后的 `is-stuck` 状态 |
-| `cdp-p0-verify.js` | 首页 + 文章页 | 设计令牌、文本/边界对比度、导航与头像、侧栏规则核对 |
-| `cdp-p4-verify.js` | 文章页（桌面 + 移动端） | 运行时全量核对：主题三态、TOC、复制、灯箱、进度条、侧栏清理、空模块隐藏等 |
-| `cdp-p4-fixcheck.js` | 本地 `dist/` 产物 + 离线 fixture | 直接注入构建产物做对照检查，不依赖线上缓存 |
+| `cdp-verify.js` | 博客首页（可传 URL 参数） | `#header` sticky 生效；1440px 与 390px 均无横向溢出 |
+| `cdp-header.js` | 文章页（可传 URL 参数） | 诊断：页头 DOM、计算样式、样式规则来源，以及滚动后的 `is-stuck` 状态 |
+| `cdp-p0-verify.js` | 首页 + 文章页 | 诊断：设计令牌、文本/边界对比度、导航与头像、侧栏规则核对 |
+| `cdp-p4-verify.js` | 文章页（桌面 + 移动端） | 运行时核对：代码块 / 阅读时长 / 灯箱（真实 Esc 关闭）/ 进度条 / FAB / 模式令牌 / 390px 无横向溢出 |
+| `cdp-p4-fixcheck.js` | 本地 `dist/` 产物 + 离线 fixture | 直接注入构建产物做对照检查（复制载荷、行号表、hover 规则），不依赖线上缓存 |
 
-> 线上套件默认访问仓库的在线演示博客（`https://www.cnblogs.com/home`）；若演示站点不同，可修改脚本顶部常量，或在命令行传入 URL（`cdp-verify.js`、`cdp-header.js` 支持参数）。
+> 线上套件默认访问仓库的在线演示博客（`https://www.cnblogs.com/home/p/23550137` 等）；若演示文章被删除或演示站点不同，`cdp-p4-verify.js` 会失败——需先把脚本内 URL 改为现有文章，或将页面固化为本地 fixture。
 
 ## 相关文档
 

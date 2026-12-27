@@ -160,5 +160,6 @@ const probe = String.raw`(function(){
   console.log("\nSUMMARY: " + o.summary.passed + "/" + o.summary.total + " passed, " + o.summary.failed + " failed");
   fs.writeFileSync(outFile, JSON.stringify(o, null, 2), "utf8");
   console.log("RESULT -> " + outFile);
-  ws.close(); chrome.kill(); process.exit(0);
+  ws.close(); chrome.kill();
+  process.exit(o.summary && o.summary.failed ? 1 : 0);
 })().catch(e => { console.error("FAIL", e.message); try { chrome.kill(); } catch (_) {} process.exit(1); });

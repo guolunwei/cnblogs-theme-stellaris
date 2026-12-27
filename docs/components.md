@@ -64,17 +64,22 @@
 ### 3.1 两类 DOM 契约
 
 - **(A) 平台容器**：只挂样式、不改结构。见 §5。
-- **(B) 主题注入节点**（`document.body` 直属，契约归我们）：
+- **(B) 主题注入节点**（契约归我们；浮层类 `document.body` 直属，附属信息类就地挂在平台容器内）：
   `.xm-progress`、`.xm-fab`、`.xm-fab__btn`、`.xm-toc*`、`.xm-copy`、`.xm-code-ln`、
   `.xm-lightbox`（原生 `<dialog>`）、`.xm-readmeta`、`.xm-sr-only`、
   `.xm-skip` / `#xm-main`（skip link / landmark）。
   另有 `.xm-more`（首页「阅读全文」，由 `.c_b_p_desc_readmore` 克隆而来）、
-  `.xm-table-wrap`（正文表格横向滚动壳）、`.xm-empty`（空侧栏模块标记），
-  三者都**包裹/标记平台已有节点**，不新建语义内容。
+  `.xm-table-wrap`（正文表格横向滚动壳）、`.xm-empty`（空侧栏模块标记）、
+  `.xm-hero`（首页 Hero，挂 `#main` 首位）——都**包裹 / 标记 / 依附平台已有节点**，不新建语义内容。
+  0.6.0 阅读交互层就地注入：标题内 `.xm-anchor`、代码块内 `.xm-lang` 与块后 `.xm-fold`、
+  列表标题前 `.xm-crumb`、`.postDesc` 末尾 `.xm-copylink`、`.postDesc` 前 `.xm-postnav`、
+  `.postDesc` 后 `.xm-postfoot`、`#main` 末尾 `.xm-tocrail`（头部含 `.xm-tocrail__close`）、浮层 TOC 头部的 `.xm-toc__pin`、单图段落内 `.xm-figcap` / `.xm-figzoom`。
 
 ### 3.2 组合规则
 
-1. 注入节点一律 `document.body` 直属，**不得插入 `#sideBar`**。
+1. 覆盖层 / 悬浮件（progress / fab / toc 浮层 / lightbox / skip link / sr-only live）插入 `document.body`，
+   **不得插入 `#sideBar`**；阅读附属件（锚点、面包屑、上下篇、署名、图注、目录轨）按语义就地挂在
+   平台容器或标题 / 代码块旁，不搬动平台原有节点。
 2. `.xm-fab` 子节点顺序固定 **目录 → 主题 → 回顶**；目录按钮仅在有标题且 `features.toc` 开启时存在。
 3. `pre` 内 `.xm-code-ln` 与原生 `table.hljs-ln` **互斥**：有原生行号表时禁止 flex、隐藏自实现 gutter。
 4. 隐藏态一律 `hidden` 属性 + `[hidden]{display:none}`。
@@ -82,29 +87,39 @@
 
 ### 3.3 配置开关（`window.XM.features.*`）
 
-`toc / copy / lineNumbers / lightbox / readingTime / progress` 六个键，默认全 `true`；
+`toc / copy / lineNumbers / lightbox / readingTime / progress / metaText` 七个键，默认全 `true`；
 显式 `false` 时**组件 DOM 完全不出现（不是 hidden）、专属监听不注册**，其余组件 DOM 不受影响。
+0.6.0 的阅读交互层（锚点、目录轨、折叠、图注、上下篇、署名、光斑、`/` 快捷键）不新增开关，
+缺 DOM / 缺能力时各自静默降级；目录轨与浮层 TOC 同受 `features.toc` 约束。
 共享监听（scroll / Esc 分发器）仍存在但内部判空。缺失 DOM 时的静默降级矩阵见
 `docs/qa-checklist.md` §3.1。配置归一化是纯函数，**不写回 `window.XM`**。
 
 | # | 组件 | DOM | 状态 | 变体 | 无障碍 | 依赖 token |
 |---|---|---|---|---|---|---|
-| 1 | 首页 Hero 舱 `.xm-hero` + 信息流行 `.day` | 脚本注入 `.xm-hero`（站点名 / 副标题 / 最新篇数据拼装，纯文本节点）；平台 `.day` + `.dayTitle/.postTitle/.postCon/.postDesc`；`.xm-more` 行内隐藏 | Hero：眉标胶囊 + 渐变站名 + 主按钮 `--xm-cta-bg` + 3D 浮窗场景（`--xm-orb-core` / `--xm-shadow-float`）；整组文章是一扇 pane（`#mainContent .forFlow:has(> .day)`，顶部高光细线，无 `backdrop-filter`），每篇是 `46px 1fr` 行：左列 38px 序号块（`counter-increment: xm-post`，`--xm-tile-hover-bg` 悬停反白），右列标题 / 1 行摘要 / 元信息；首行标题 `::after` 生成「最新」签；行悬停 `--xm-surface-active` + `--xm-shadow-row` + `translateY(-1px)` | 无（平台容器） | 语义由平台提供；Hero 装饰场景 `aria-hidden`，日期链接视觉隐藏但保留可读；`.xm-more` 在列表隐藏，标题即入口 | `--xm-pane/-pane-blur/-pane-edge/-shadow-pane/-shadow-float/-shadow-row/-orb-core/-orb-shadow/-cta-bg/-cta-fg/-cta-glow/-teal/-tile-hover-bg/-tile-hover-fg/-accent-soft/-highlight/-r-card/-r-chip、`--xm-code-block-bg/-fg/-border`、`--xm-shadow-code`、`--xm-code-keyword/-number/-string` |
+| 1 | 首页 Hero 舱 `.xm-hero` + 信息流行 `.day` | 脚本注入 `.xm-hero`（站点名 / 副标题 / 最新篇标题 / 浮窗场景拼装，纯文本节点）；平台 `.day` + `.dayTitle/.postTitle/.postCon/.postDesc`；`.xm-more` 行内隐藏 | Hero：眉标胶囊 + 渐变站名 + 主按钮 `--xm-cta-bg` + 3D 浮窗场景（`--xm-orb-core` / `--xm-shadow-float`）；整组文章是一扇 pane（`#mainContent .forFlow:has(> .day)`，顶部高光细线，无 `backdrop-filter`），每篇是 `46px 1fr` 行：左列 38px 序号块（`counter-increment: xm-post`，`--xm-tile-hover-bg` 悬停反白），右列标题 / 1 行摘要 / 元信息；首行标题 `::after` 生成「最新」签；行悬停 `--xm-surface-active` + `--xm-shadow-row` + `translateY(-1px)` | 无（平台容器） | 语义由平台提供；Hero 装饰场景 `aria-hidden`，日期链接视觉隐藏但保留可读；`.xm-more` 在列表隐藏，标题即入口 | `--xm-pane/-pane-blur/-pane-edge/-shadow-pane/-shadow-float/-shadow-row/-orb-core/-orb-shadow/-cta-bg/-cta-fg/-cta-glow/-teal/-tile-hover-bg/-tile-hover-fg/-accent-soft/-highlight/-r-card/-r-chip、`--xm-code-block-bg/-fg/-border`、`--xm-shadow-code`、`--xm-code-keyword/-number/-string` |
 | 2 | 正文 `#cnblogs_post_body` | 平台容器 + 注入 `.xm-readmeta`、landmark 锚点；`#topics` 内层拍平 | `#topics` 是整页阅读 pane（`--xm-pane` + `--xm-shadow-pane`，`padding: 36px 38px 38px`，内部 `.post` 居中 780px，深浅一致）；标题上 `ARTICLE · 文章` 眉标、下缘 56×4 `--xm-spectrum` 刻度；`h2` 左 4px `--xm-accent` 竖标、`h3` 行首 7px `--xm-accent-2` 圆点；链接 `:hover` 换色 | 无 | 标题 `scroll-margin-top`；skip link 目标 `#xm-main`（`tabindex=-1`, `role=main`） | 字体 / 字级 / 行高 / 间距 / 全表色值 |
 | 3 | 代码块 `pre + .xm-copy + .xm-code-ln` | 平台 `pre`；注入 `<button class=xm-copy>` 与行号槽；mac 三点走平台 `--mac-style-color-*` | `.is-done`；`:hover`/`:focus-within`/触屏常显显现按钮 | 无 | 按钮固定 `aria-label="复制代码"`；播报走唯一 `#xm-copy-status`；行号槽 `aria-hidden=true` + `user-select:none` 且不进复制文本 | `--xm-code-block-bg/fg/-border`、`--xm-shadow-code`、`--xm-code-copy-*`、`--xm-code-dot-1/2/3`、`--xm-code-ln-fg`、`--xm-code-comment/-keyword/-tag/-literal/-string/-builtin/-number/-func`、`--xm-r-code` |
 | 4 | 引用 `blockquote` | 平台 `blockquote` | 无（静态：`--xm-surface` 底 + `--xm-border` 细边 + 左 3px `--xm-accent` 竖边，圆角 `4px 18px 18px 4px`，**不做 hover 动效**） | 无 | 纯排版，无交互 | `--xm-accent/-surface/-border/-text-secondary/-r-card` |
 | 5 | 表格 `table` | 平台 `table` + 注入 `.xm-table-wrap`（横向滚动壳） | `tbody tr:hover`（`:not(.hljs-ln)`） | 圆角 16 浅玻璃片，只留横线 | 语义表格由平台提供；`≤640px` `min-width:460px` 走壳内滚动 | `--xm-surface(-hover)/-border/-border-strong/-fs-small/-r-input` |
-| 6 | TOC `.xm-toc` | 注入节点：面板 / 头部 / 可滚动 body / 列表 | `[hidden]` 折叠；`[aria-current=location]` 唯一高亮；`.is-active`；按钮 `[aria-expanded]` | 无 | `role=region` + `aria-label`；`[hidden]` 真隐藏移出 Tab 序列；`updateSpy()` 在 `!tocOpen` return（产品决策，保留） | `--xm-pane-deep/-pane-blur/-border/-border-strong/-shadow-popover/-accent-soft/-r-card/-fs-*` |
+| 6 | TOC `.xm-toc` | 注入节点：面板 / 头部（标题 + `.xm-toc__tools`：`.xm-toc__pin` + `.xm-toc__toggle`）/ 可滚动 body / 列表 | `[hidden]` 折叠；`[aria-current=location]` 唯一高亮；`.is-active`；按钮 `[aria-expanded]`；`.xm-toc__pin` 只在 `≥1440px` 且 `html[data-xm-rail="off"]` 时显示，点击固定回侧边目录轨并关闭浮层 | 无 | `role=region` + `aria-label`；`[hidden]` 真隐藏移出 Tab 序列；`updateSpy()` 在 `!tocOpen` return（产品决策，保留） | `--xm-pane-deep/-pane-blur/-border/-border-strong/-shadow-popover/-accent-soft/-r-card/-fs-*` |
 | 7 | FAB `.xm-fab__btn` | 注入 `<button>` ×3（目录 / 主题 / 回顶） | 44px 圆形按钮（`--xm-bg-elevated` + `--xm-shadow-popover`）；`.is-visible` 淡入 + 位移归零；`[hidden]`；`:hover` 换 `--xm-accent-text` + `--xm-accent-soft` 底 | 无 | 隐藏态移出 Tab 序列；`title`/`aria-label` 齐全 | `--xm-bg-elevated/-border-strong/-shadow-popover/-accent-soft/-accent-text/-z-fab/-dur-*` |
 | 8 | 主题切换 `.xm-fab__btn--theme` | 注入按钮；`aria-describedby` 指向 `#xm-theme-desc`；独立 live 节点 | `dataset.mode`（`auto/dark/light`）；无 `aria-pressed`/`role=switch` | 图标按 mode（非 effectiveMode）取 | 动态 accessible name 描述「点下去会变成什么」；auto 态不加小圆点 | `--xm-accent/-text-secondary/-dur-*` |
 | 9 | 灯箱 `.xm-lightbox` | **原生 `<dialog>`** + `showModal()`；内含可见关闭按钮与 `<img>` | `[open]` 配对显示；`close` 事件统一清理并回焦 `lastTrigger` | 无 showModal 时降级并显式 `aria-modal="false"` | `:modal` 焦点陷阱；裸图 `tabindex=0`/`role=button`/`aria-label`；只处理未被 `<a>` 包裹的图，绝不 `preventDefault` 吞链接 | `--xm-lightbox-scrim/-border-strong/-shadow-popover/-r-button/-r-input/-z-toast/-s8` |
 | 10 | 阅读时长 `.xm-readmeta` | 注入 `<div>`（胶囊读数签）；列表页则就地追加进 `.dayTitle`（`.xm-readmeta--inline`） | 无 | 无 | `aria-hidden="true"`（估算值不播报） | `--xm-surface/-border/-accent/-r-chip/-font-mono/-fs-caption/-text-muted` |
-| 11 | 导航 `#navList a.menu` | 平台 `a.menu`，无伪元素装饰 | `.is-current`（JS 按路径匹配） | `#navList` 是分段胶囊（`--xm-surface` 底 + 细边）；项为全圆胶囊；当前项 `--xm-surface-active` 亮面 + `--xm-text` + `--xm-shadow-nav-active` | 导航项为胶囊；**无下划线、无轨道段**，状态只由底 + 字色 + 内高光表达 | `--xm-text(-secondary)/-surface(-hover/-active)/-shadow-nav-active/-r-button/-dur-*` |
-| 12 | 侧栏模块 `.newsItem` | 平台 `.newsItem` + `.catListTitle`；每个模块独立悬浮 pane（`.newsItem / .sidebar-block / #blog-calendar / #sidebar_categories`）；外层 `#leftcontentcontainer / #blog-sidecolumn` 透明 flex 列，`gap: 18px`；`#sidebar_categories` 内嵌的 `.sidebar-block`（如 `#sidebar_postarchive`）拍平为纯排版容器 | `li a:hover` 换色 | 无 | 纯排版；`.catListTitle` 等宽 10.5px / `0.16em` / `uppercase` / muted，`::before` 14×2 渐变短线；空模块由 `.xm-empty` 隐藏 | `--xm-pane/-pane-edge/-shadow-pane/-pane-blur/-accent/-accent-2/-r-card/-fs-caption` |
+| 11 | 导航 `#navList a.menu` | 平台 `a.menu`，无伪元素装饰 | `.is-current`（JS 按路径匹配）；`#navigator` 溢出时 `.is-overflowing`、滚到最右 `.is-scroll-end`（≤760px 右缘渐隐提示） | `#navList` 是分段胶囊（`--xm-surface` 底 + 细边）；项为全圆胶囊；当前项 `--xm-surface-active` 亮面 + `--xm-text` + `--xm-shadow-nav-active` | 导航项为胶囊；**无下划线、无轨道段**，状态只由底 + 字色 + 内高光表达 | `--xm-text(-secondary)/-surface(-hover/-active)/-shadow-nav-active/-r-button/-dur-*` |
+| 12 | 侧栏模块 `.newsItem` | 平台 `.newsItem` + `.catListTitle`；每个模块独立悬浮 pane（`.newsItem / .sidebar-block / #blog-calendar / #sidebar_categories`）；外层 `#leftcontentcontainer / #blog-sidecolumn` 透明 flex 列，`gap: 18px`；`#sidebar_categories` 内嵌的 `.sidebar-block`（如 `#sidebar_postarchive`）拍平为纯排版容器 | `li a:hover` 换色 | 无 | 纯排版；`.catListTitle` 等宽 10.5px / `0.16em` / `uppercase` / muted，`::before` 14×2 渐变短线；空模块由 `.xm-empty` 隐藏；文章页 `#home:has(#topics) #sideBar` 整体不显示，仅首页 / 列表 / 归档出现 | `--xm-pane/-pane-edge/-shadow-pane/-pane-blur/-accent/-accent-2/-r-card/-fs-caption` |
 | 13 | 标签云 `.catListTag a` / `.xm-chip` | 平台 `a`；等权浅玻璃胶囊（`--xm-surface` + `--xm-border`） | `:hover` 换 `--xm-accent-text` / `--xm-accent-soft`，描边 `--xm-accent` | 无（**不做权重分级、不用 `:nth-child` 伪造热门**） | 可聚焦链接，语义由平台提供 | `--xm-border/-accent/-accent-soft/-accent-text/-surface/-r-chip/-fs-small` |
 | 14 | 归档 `.entrylist*` | 平台两套结构并列：月归档 `.entrylistItem`（每篇一扇 pane）/ 日归档·首页 `.day` | `:hover` 换 `--xm-pane-edge`、`translateY(-2px)`、`--xm-shadow-pane-hover`（月归档） | 无 | 标题无装饰节点；`entrylistItemPostDesc` 与首页 `.postDesc` 同字阶 | `--xm-pane/-pane-edge/-shadow-pane(-hover)/-border/-text-muted/-fs-caption/-r-card` |
-| 15 | 按钮 / 表单 / 评论 / 分页 | 平台 `button, input, textarea, .feedbackItem, #comment_form_container, #nav_next_page a` | `:hover/:focus-visible/:active`；主按钮（`.xm-btn / .comment_btn / input[type=submit] / #green_channel_digg`）实心 `--xm-accent-deep` + 白字 + `--xm-highlight` 顶高光、全圆胶囊；ghost 与分页胶囊化 | 无 | 统一 `:focus-visible` 焦点环；表单 `:focus` 换边框色 + 4px `--xm-accent-soft` 光圈 | `--xm-accent-deep/-accent-contrast/-accent-line/-accent-soft/-highlight/-r-button/-r-input/-border-strong/-fs-small` |
+| 15 | 按钮 / 表单 / 评论 / 分页 | 平台 `button, input, textarea, .feedbackItem, #comment_form_container, #nav_next_page a`；评论编辑器 `.comment_textarea / #tbCommentBody / .commentbox_title_right / .comment_icon / .comment_option` 另行铺满与去双边框 | `:hover/:focus-visible/:active`；主按钮（`.xm-btn / .comment_btn / input[type=submit] / #green_channel_digg`）实心 `--xm-accent-deep` + 白字 + `--xm-highlight` 顶高光、全圆胶囊；ghost 与分页胶囊化 | 无 | 统一 `:focus-visible` 焦点环；表单 `:focus` 换边框色 + 4px `--xm-accent-soft` 光圈 | `--xm-accent-deep/-accent-contrast/-accent-line/-accent-soft/-highlight/-r-button/-r-input/-border-strong/-fs-small` |
 | 16 | 进度条 / sr-only / 页头品牌装饰 | `.xm-progress`（注入 3px `--xm-spectrum` 条）、`.xm-sr-only`（注入）、`#blogTitle::before` 个人头像品牌标（`--xm-brand-mark` 为头像图，`--xm-brand-shadow`） | 进度条宽度随滚动；装饰静态、无动效 | 无 | 进度条 `aria-hidden=true`；sr-only 用于 live 播报；装饰不占布局尺寸、不参与 reduced-motion | `--xm-spectrum/-brand-mark/-brand-shadow/-z-toast` |
+| 17 | 标题锚点 `.xm-anchor` | `h2 / h3` 末尾 `<button>`（`#`，`title` / `aria-label="复制本节链接"`） | 默认透明，`:hover / :focus-visible` 显形；触屏常显 0.6；点击即 `scrollIntoView({ block: "start", behavior: smooth, 受 scroll-margin-top 约束 })` 滚到本节；复制成功 `.is-done` + `✓` 1.6s 后还原 `#`，`history.replaceState` 写入 `#id`；失败仍已滚到本节并更新 hash | 无 | 按钮有固定 `aria-label`；复制走 `announce("已复制本节链接")`；不进入 `headingText()` 与 TOC 文本 | `--xm-accent-deep/-accent-contrast/-accent-soft/-r-chip/-fs-small` |
+| 18 | 宽屏目录轨 `.xm-tocrail` | `#main` 末尾 `<aside aria-label="文章目录">` + `.xm-tocrail__head`（标题 + `button.xm-tocrail__close[aria-label="收起目录"]`）+ `ol > li > a.xm-tocrail__link` | `≥1440px` 显示；文章页隐藏侧栏后与正文舱组成两栏（阅读区 `calc(var(--xm-read-w) + 28px + var(--xm-tocrail-w))` = 1056px）；点收起写 `html[data-xm-rail="off"]` → 隐藏轨道、单栏自动加宽到 1080px（正文 920px）、FAB 目录按钮恢复；活动项 `[aria-current="location"]` + `.is-active`；窄屏 `display:none` | 无 | 与浮层 TOC 共用 `updateSpy()`，同一时刻只有一组高亮；无标题时不注入；收起后焦点交给 FAB 目录按钮 | `--xm-read-w/-read-w-wide/-tocrail-w/-border/-bw/-text-muted/-accent/-accent-soft/-accent-text` |
+| 19 | 上下篇 `.xm-postnav` | `.postDesc` 前 `<nav aria-label="相邻文章">`，两张 `a.xm-postnav__card--prev/--next` | 仅一侧时 `.xm-postnav--next-only` 单卡居右；`sessionStorage` 缓存 30 分钟 | 无 | 方向文字「← 上一篇 / 下一篇 →」+ 标题文本；无相邻页时不注入 | `--xm-pane/-pane-edge/-shadow-pane/-r-card/-accent-text/-text-muted` |
+| 20 | 面包屑 `.xm-crumb` + 复制链接 `.xm-copylink` + 署名 `.xm-postfoot` | `.postTitle` 前 `nav.xm-crumb > ol`；`.postDesc` 末尾 `button`；`.postDesc` 后 `div.xm-postfoot` | 复制链接成功「已复制」+ `.is-done` 1.6s | 无 | 当前项 `aria-current="page"`；复制按钮 `aria-label="复制文章链接"`，成功 `announce` | `--xm-text-muted/-accent-text/-accent-soft/-r-chip/-surface` |
+| 21 | 代码语言签 + 折叠 `.xm-lang` / `.xm-fold` | `pre` 内 `span.xm-lang[aria-hidden]`（`pre.xm-has-lang`）；>22 行 `pre.xm-foldable.is-folded` + 后插 `button.xm-fold` | 折叠态 `max-height:420px` + 底部渐隐；按钮「展开全部 ⇄ 收起」，`aria-expanded` 同步 | 无 | 语言签 `aria-hidden`；按钮 `aria-label="展开全部代码 / 收起代码"`；折叠后重开把 `pre` 滚回视口 | `--xm-code-ln-fg/-code-comment/-surface/-border-strong/-accent-text/-r-chip` |
+| 22 | 图片图注 `.xm-figcap` / `.xm-figzoom` | 仅「整段一张图」的 `<p>` 加 `.xm-figure`；追加 `span.xm-figcap` 与 `span.xm-figzoom[aria-hidden]` | 静态；内容观测器回调幂等重扫 | 无 | 图注文本取自 `alt / title`；角标仅装饰 | `--xm-text-muted/-fs-caption/-accent/-bg-elevated` |
+| 24 | 目录轨收起 / 固定 `.xm-tocrail__close` / `.xm-toc__pin` | 目录轨头部 `button.xm-tocrail__close`（`aria-label="收起目录"`）；浮层 TOC 头部 `button.xm-toc__pin`（`aria-label="固定目录到侧边"`） | 收起写 `html[data-xm-rail="off"]`，固定移除该属性；`localStorage["xm-rail-mode"]` 存 `on` / `off` 并在首帧前读入；不含 `Aa` 阅读设置按钮与宽度档位 | 无 | 无目录轨时不注入收起按钮；固定按钮只在 ≥1440px 且已收起时可用；操作后焦点交给 FAB 目录按钮 / 目录轨收起按钮 | `--xm-text-muted/-accent/-accent-soft/-accent-text/-border-strong/-surface/-dur-fast/-ease` |
+| 23 | 光标光斑 / Hero 视差 | 无新增节点；`.day / .xm-hero__win/__cta/__ghost` 的 `::after`；`.xm-hero__stage` 内联 `transform` | `--xm-mx / --xm-my` 由 rAF 节流写入；光斑 hover 淡入；视差 ±8° / ±5° | 无 | 纯装饰，不承载信息；仅 `(hover:hover) and (pointer:fine)` 且非 reduced-motion 生效 | `--xm-spot/-dur/-ease` |
 
 ### 4.1 值得固化的既有裁决
 
@@ -120,6 +135,12 @@
 - 阅读时长 `aria-hidden=true`（估算值不播报）；列表页追加进 `.dayTitle`、文章页独立成胶囊，
   两条路径共用同一个 `readingMinutes()` 估算函数，不重复实现。
 - `.xm-copy` 是 `<button type=button>`；行号槽 `aria-hidden=true` + `user-select:none` 且不进复制文本。
+- 键盘快捷键只有一个：`/` 在非输入状态下聚焦页面上第一个可见搜索框并全选，`Esc` 失焦；页面没有搜索框时
+  不拦截按键、不新建搜索框。
+- 归档时间轴占用 `.entrylistItem::before`（圆点）与 `::after`（连线），因此 `.entrylistItem` **不参与**
+  光标光斑（光斑的 `::after` 列表里没有它）；月归档 `.postSeparator` 在 `:has(> .entrylistItem)` 时隐藏。
+- 上下篇只读平台月归档列表（`.entrylistItemTitle` / `.entrylistposttitle > a`），按列表顺序推断 prev / next，
+  不改平台 DOM、不发起额外渲染；请求失败或无结果时整个 `nav` 不出现。
 - 代码块 mac 三点通过**覆写平台变量** `--mac-style-color-red/orange/green` 换色，而不是覆盖选择器；
   同时必须补 `pre code { padding-top: 34px }`，否则三点压住第 1 行行号（本主题的 `pre code{padding:0}`
   优先级高于平台那条留白规则）。
@@ -132,7 +153,7 @@
 `#cb_post_title_url` · `.newsItem` · `.catListTitle` · `.catListTag` · `#sidebar_postarchive` ·
 `#sidebar_toptags` · `#taglist` · `.entrylistTitle` · `.entrylistItem` · `.entrylistItemTitle` ·
 `.entrylistDescription` · `.entrylistPosttitle` · `.entrylistPostSummary` · `.c_b_p_desc*` ·
-`.feedbackItem` · `.feedbackCon` · `#comment_form_container` · `.topicListFooter` · `#nav_next_page` ·
+`.feedbackItem` · `.feedbackCon` · `#comment_form_container`（含 `.comment_textarea` / `#tbCommentBody` / `.commentbox_title_right` / `.comment_icon`）· `.topicListFooter` · `#nav_next_page` ·
 `#green_channel_*` · `.cnblogs-toc-button` · `#loading`。
 
 > `#blogLogo` 是用户自定义挂载点，主题只做条件隐藏（占位 1×1 gif），不新建 img、不留空心圈。

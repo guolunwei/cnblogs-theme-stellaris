@@ -17,7 +17,7 @@
   ④ 增强主脚本（`adapter.js` + `enhance.js`，整段内联）。
 - **精简版**（`dist/page-end.cdn.paste.html`）：**3 段内联 + 1 个同步外链**——前 3 段同上，
   第 4 段换成 `<script src="https://cdn.jsdelivr.net/gh/guolunwei/cnblogs-theme-stellaris@main/dist/stellaris.js"></script>`。
-  `dist/stellaris.js` 即 `adapter.js` + `enhance.js` 拼接产物（约 65 KB），由 jsDelivr 下发；
+  `dist/stellaris.js` 即 `adapter.js` + `enhance.js` 拼接产物（约 92 KB），由 jsDelivr 下发；
   仓库无 tag，URL 用 `@main`。两种装法的 CSS 都仍整框内联，不能外链。
 
 配置段必须排在最前：两个注入器要先读到 `window.XM`，才能决定要不要加载资源。
@@ -69,6 +69,29 @@ window.XM = {
 其中 `cursorEffects` 默认值仍指向原作者博客 `/home/` 路径（线上体验不变），换博客务必替换或置 `null`。
 需要 `features` / `selectors` / `debug` 时，在 `window.XM` 里自行追加一行即可，主脚本会读取；
 配置归一化是纯函数，**不会写回 `window.XM`**。
+
+## 目录轨收起（0.6.0，无需配置）
+
+宽屏（≥1440px）文章页的目录轨标题栏右侧有一个「收起目录」图标按钮（`.xm-tocrail__close`）；没有 `Aa` 阅读设置按钮，也没有单独的阅读宽度档位。
+
+| 操作 | 结果 |
+|---|---|
+| 点目录轨的「收起目录」 | 写 `html[data-xm-rail="off"]`：≥1440px 隐藏目录轨、网格回到单栏，阅读舱 882 → 1080px（正文 780 → 920px）；右下角 FAB 目录按钮恢复显示，焦点交给它 |
+| 点右下角 FAB 目录按钮 | 打开浮层目录；≥1440px 且目录轨已收起时，浮层头部出现「固定目录到侧边」按钮（`.xm-toc__pin`），点击恢复两栏（1056px / 正文 780px）并关闭浮层 |
+| 刷新页面 | 偏好存在 `localStorage["xm-rail-mode"]`（`on` / `off`），脚本在首帧前读入并写属性，避免首屏跳动 |
+
+- 偏好只存在当前浏览器；`localStorage` 不可用时静默回落默认展开。
+- 自动加宽只在 ≥1440px 且页面确有目录轨时生效；窄屏本来没有目录轨，保持单栏 882px。
+- 相关控件只在文章页注入；首页、列表、归档不出现。
+
+## 键盘快捷键（0.6.0，无需配置）
+
+| 按键 | 行为 |
+|---|---|
+| `/` | 焦点不在输入框 / 文本域 / 可编辑区时，聚焦页面第一个可见搜索框并全选其内容；页面没有搜索框（例如 SimpleMemory 未启用搜索模块）时不拦截 |
+| `Esc` | 关闭灯箱 / 浮层目录；若焦点在 `/` 聚焦的搜索框里则先失焦 |
+
+两个快捷键都不新增配置项，也不新增 `features` 开关。
 
 ## 非法值一律回落默认、不抛错
 

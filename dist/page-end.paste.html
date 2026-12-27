@@ -305,6 +305,7 @@ try { console.warn("[XM] " + msg); } catch (e) {}
 }
 
 var STORE_KEY = "xm-theme-mode";
+var RAIL_KEY = "xm-rail-mode";
 var root = document.documentElement;
 
 /* ---------- 1. 主题三态（立即执行，避免闪白） ---------- */
@@ -345,6 +346,16 @@ root.setAttribute("data-theme", mode);
 /* "auto" is a real stored state: persist it explicitly, never removeItem. */
 if (saved !== mode) {
 try { localStorage.setItem(STORE_KEY, mode); } catch (e) { storageOK = false; }
+}
+
+/* ---------- 1b. 目录轨偏好（收起 / 固定），先写属性避免首屏跳动 ---------- */
+var railOn = true;
+try {
+if (localStorage.getItem(RAIL_KEY) === "off") railOn = false;
+} catch (e) {}
+if (!railOn) root.setAttribute("data-xm-rail", "off");
+function savePref(key, val) {
+try { localStorage.setItem(key, val); return true; } catch (e) { return false; }
 }
 
 /* 自定义主色覆盖（可选）：合法时四项全写，非法时全不写 */
@@ -396,6 +407,14 @@ var ICON_TOC =
 '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 6h16M4 12h11M4 18h7"/><circle cx="20" cy="6" r="1" fill="currentColor" stroke="none"/><circle cx="18" cy="12" r="1" fill="currentColor" stroke="none"/><circle cx="14" cy="18" r="1" fill="currentColor" stroke="none"/></svg>';
 var ICON_CHEVRON =
 '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg>';
+/* Rail collapse (double chevron right) / pin back to the side column. */
+var ICON_RAIL_HIDE =
+'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 6l6 6-6 6M13 6l6 6-6 6"/></svg>';
+var ICON_RAIL_PIN =
+'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M15 4v16"/></svg>';
+/* Reading-progress ring around the back-to-top button; dashoffset driven by --xm-scroll-pct. */
+var ICON_RING =
+'<svg class="xm-ring" viewBox="0 0 52 52" aria-hidden="true" focusable="false"><circle class="xm-ring__track" cx="26" cy="26" r="24"/><circle class="xm-ring__bar" cx="26" cy="26" r="24" pathLength="100"/></svg>';
 
 /* 「点下去会变成什么」：auto→MOON(下一态 dark)、dark→SUN(下一态 light)、light→AUTO(下一态 auto) */
 var ICON_BY_MODE = { auto: ICON_MOON, dark: ICON_SUN, light: ICON_AUTO };
@@ -425,6 +444,9 @@ var bar = null, topBtn = null, fab = null, themeBtn = null;
 var tocBtn = null, tocPanel = null, tocBody = null;
 var tocBuilt = false, tocOpen = false, tocItems = [], currentActive = null, pendingFocus = null;
 var spyScheduled = false;
+/* Wide-screen sticky TOC rail (>=1440): same headings, separate anchors. */
+var rail = null, railBody = null, railItems = [], currentRail = null;
+var searchShortcutInput = null;
 var lbMask = null, lastTrigger = null, HAS_SHOWMODAL = false;
 var copyStatus = null;
 var lnTimer = null, lnObs = null, contentObs = null;
@@ -464,7 +486,7 @@ return;
 }
 if (node.nodeType !== 1) return;
 if (node.getAttribute("aria-hidden") === "true") return;
-if (node.classList && node.classList.contains("cnblogs-toc-button")) return;
+if (node.classList && (node.classList.contains("cnblogs-toc-button") || node.classList.contains("xm-anchor"))) return;
 if (node.tagName === "IMG") {
 parts.push(node.getAttribute("alt") || "");
 return;
@@ -500,7 +522,52 @@ if (!h.hasAttribute("data-xm-toc")) {
 h.setAttribute("data-xm-toc", "1");
 h.setAttribute("tabindex", "-1");
 }
+ensureAnchor(h, id);
 return id;
+}
+
+/* Section anchor: a "#" button revealed on heading hover/focus. It copies a
+permalink and never navigates, so the reading position stays put. */
+function ensureAnchor(h, id) {
+if (!id || h.querySelector(".xm-anchor")) return;
+var btn = el("button", "xm-anchor", "#");
+btn.type = "button";
+btn.title = "复制本节链接";
+btn.setAttribute("aria-label", "复制本节链接");
+btn.addEventListener("click", function () {
+var url = location.href.split("#")[0] + "#" + encodeURIComponent(id);
+var hash = "#" + encodeURIComponent(id);
+/* 锚点点击先滚到本节（scroll-margin-top 让标题落在吸顶头下方），再复制链接 */
+function go() {
+if (typeof h.scrollIntoView !== "function") return;
+try {
+h.scrollIntoView({ block: "start", behavior: scrollBehavior() });
+} catch (e) {
+h.scrollIntoView();
+}
+}
+function ok() {
+btn.classList.add("is-done");
+btn.textContent = "✓";
+announce("已复制本节链接");
+try { history.replaceState(null, "", hash); } catch (e) {}
+setTimeout(function () {
+btn.classList.remove("is-done");
+btn.textContent = "#";
+}, 1600);
+}
+function bad() {
+announce("已跳到本节，链接复制失败");
+try { history.replaceState(null, "", hash); } catch (e) { location.hash = encodeURIComponent(id); }
+}
+go();
+if (navigator.clipboard && navigator.clipboard.writeText) {
+navigator.clipboard.writeText(url).then(ok, function () {
+if (fallbackCopy(url)) ok(); else bad();
+});
+} else if (fallbackCopy(url)) ok(); else bad();
+});
+h.appendChild(btn);
 }
 
 /* ---- TOC 构建 ---- */
@@ -543,26 +610,30 @@ tocBody.appendChild(nav);
 tocBuilt = true;
 }
 
-/* scroll-spy：先全读 rect.top 再全写；唯一 aria-current="location" */
+/* scroll-spy：先全读 rect.top 再全写；唯一 aria-current="location"。
+宽屏目录轨（rail）与浮层目录共用同一组 headings / 同一个 activeIdx。 */
 function updateSpy() {
-if (!tocOpen || !tocBuilt || !tocItems.length) return;
+if (!headings.length) return;
+if (!tocOpen && !railItems.length) return;
 var line = headerOffsetPx + 16;
-var tops = tocItems.map(function (it) {
-return it.heading.getBoundingClientRect().top;
+var tops = headings.map(function (h) {
+return h.getBoundingClientRect().top;
 });
 var doc = document.documentElement;
 var atBottom = doc.scrollHeight - (doc.scrollTop + doc.clientHeight) <= 32;
 var activeIdx = -1;
 if (atBottom) {
-activeIdx = tocItems.length - 1;
+activeIdx = headings.length - 1;
 } else {
 for (var i = 0; i < tops.length; i++) {
 if (tops[i] <= line && (activeIdx === -1 || tops[i] > tops[activeIdx])) activeIdx = i;
 }
 if (doc.scrollTop < 8) activeIdx = -1; /* 文章顶部不高亮任何项 */
 }
-var next = activeIdx >= 0 ? tocItems[activeIdx].a : null;
-if (next === currentActive) return; /* 仅变化时改 DOM */
+
+/* Panel list: only while open, index-aligned with headings (1:1). */
+var next = tocOpen && tocBuilt && activeIdx >= 0 && tocItems[activeIdx] ? tocItems[activeIdx].a : null;
+if (next !== currentActive) {
 if (currentActive) {
 currentActive.removeAttribute("aria-current");
 currentActive.classList.remove("is-active");
@@ -571,6 +642,23 @@ currentActive = next;
 if (currentActive) {
 currentActive.setAttribute("aria-current", "location");
 currentActive.classList.add("is-active");
+}
+}
+
+/* Sticky rail list. */
+if (railItems.length) {
+var rnext = activeIdx >= 0 ? railItems[activeIdx] : null;
+if (rnext !== currentRail) {
+if (currentRail) {
+currentRail.removeAttribute("aria-current");
+currentRail.classList.remove("is-active");
+}
+currentRail = rnext;
+if (currentRail) {
+currentRail.setAttribute("aria-current", "location");
+currentRail.classList.add("is-active");
+}
+}
 }
 }
 
@@ -596,6 +684,10 @@ if (!tocOpen) return;
 tocOpen = false;
 tocBtn.setAttribute("aria-expanded", "false");
 tocPanel.hidden = true; /* 真隐藏：移出 Tab 序列与无障碍树 */
+if (currentActive) {
+currentActive.removeAttribute("aria-current");
+currentActive.classList.remove("is-active");
+}
 currentActive = null;
 if (returnFocus) {
 try { tocBtn.focus(); } catch (e) {}
@@ -654,8 +746,21 @@ toggle.type = "button";
 toggle.setAttribute("aria-label", "关闭目录");
 toggle.innerHTML = ICON_CHEVRON;
 toggle.addEventListener("click", function () { closeToc(true); });
+/* Pin back to the sticky rail: only rendered visibly on >=1440 while collapsed. */
+var pin = el("button", "xm-toc__pin");
+pin.type = "button";
+pin.title = "固定目录到侧边";
+pin.setAttribute("aria-label", "固定目录到侧边");
+pin.innerHTML = ICON_RAIL_PIN;
+pin.addEventListener("click", function () {
+if (!rail) return;
+setRail(true, true);
+});
+var tools = el("div", "xm-toc__tools");
+tools.appendChild(pin);
+tools.appendChild(toggle);
 head.appendChild(title);
-head.appendChild(toggle);
+head.appendChild(tools);
 
 tocBody = el("div", "xm-toc__body");
 tocBody.setAttribute("tabindex", "0");
@@ -724,6 +829,7 @@ if (r.top < headerOffsetPx - 4) window.scrollBy(0, r.top - headerOffsetPx);
 keep existing ids (prepHeading never overwrites them), so hrefs stay put. */
 function refreshToc() {
 headings = collectHeadings(postBody);
+if (railBody) buildRail();
 if (!tocBuilt || !tocPanel || !tocBody) return;
 tocBody.innerHTML = "";
 tocItems = [];
@@ -797,13 +903,26 @@ document.body.removeChild(ta);
 return ok;
 }
 
+/* One polite live region shared by copy / anchor / link feedback. */
+function statusNode() {
+if (!copyStatus) {
+copyStatus = el("div", "xm-sr-only");
+copyStatus.id = "xm-copy-status";
+copyStatus.setAttribute("role", "status");
+copyStatus.setAttribute("aria-live", "polite");
+copyStatus.setAttribute("aria-atomic", "true");
+document.body.appendChild(copyStatus);
+}
+return copyStatus;
+}
+
 /* Synchronous clear + rAF rewrite: two rapid clicks produce two separate
 "" -> text transitions, so the live region announces each one. */
 function announce(msg) {
-if (!copyStatus) return;
-copyStatus.textContent = "";
+var node = statusNode();
+node.textContent = "";
 window.requestAnimationFrame(function () {
-copyStatus.textContent = msg;
+node.textContent = msg;
 });
 }
 
@@ -969,6 +1088,24 @@ else if (href.indexOf("javascript") === 0 && a.getAttribute("data-rss") === here
 a.classList.add("is-current");
 }
 });
+/* 窄屏导航横向溢出时由 CSS 给右缘渐隐提示；滚到最右取消渐隐 */
+var nav = document.getElementById("navigator");
+if (!nav) return;
+function syncNavOverflow() {
+var max = nav.scrollWidth - nav.clientWidth;
+var over = max > 1;
+nav.classList.toggle("is-overflowing", over);
+nav.classList.toggle("is-scroll-end", over && nav.scrollLeft >= max - 1);
+}
+syncNavOverflow();
+/* The action island is injected after this guard, which narrows #navigator;
+observe the element itself so the overflow hint catches that relayout. */
+if (window.ResizeObserver) {
+try { new ResizeObserver(syncNavOverflow).observe(nav); } catch (e) {}
+}
+window.addEventListener("resize", syncNavOverflow, { passive: true });
+window.addEventListener("load", syncNavOverflow);
+nav.addEventListener("scroll", syncNavOverflow, { passive: true });
 }
 
 /* --- 阅读进度条（features.progress） --- */
@@ -1002,7 +1139,7 @@ topBtn = el("button", "xm-fab__btn xm-fab__btn--top");
 topBtn.type = "button";
 topBtn.title = "返回顶部";
 topBtn.setAttribute("aria-label", "返回顶部");
-topBtn.innerHTML = ICON_TOP;
+topBtn.innerHTML = ICON_TOP + ICON_RING;
 topBtn.hidden = true; /* 隐藏态真隐藏，移出 Tab 序列 */
 fab.appendChild(topBtn);
 
@@ -1023,8 +1160,32 @@ a.textContent = "RSS";
 a.setAttribute("aria-label", "RSS 订阅");
 box.appendChild(a);
 }
+/* 文章页：阅读设置入口由目录轨自身的收起按钮承担，顶栏不再放 Aa */
 if (themeBtn) box.appendChild(themeBtn);
 if (box.childNodes.length) header.appendChild(box);
+}
+
+/* --- 目录轨收起 / 固定：收起后 ≥1440 网格回到单栏并自动加宽一档，右下角 FAB 目录按钮恢复 --- */
+function setRail(on, returnFocus) {
+if (on === railOn) return;
+railOn = on;
+if (on) root.removeAttribute("data-xm-rail");
+else root.setAttribute("data-xm-rail", "off");
+savePref(RAIL_KEY, on ? "on" : "off");
+if (on) {
+if (tocOpen) closeToc(false);
+announce("已恢复宽屏固定目录");
+} else {
+announce("已收起目录，正文自动加宽");
+}
+if (!returnFocus) return;
+window.requestAnimationFrame(function () {
+var target = on
+? (rail && rail.querySelector(".xm-tocrail__close"))
+: tocBtn;
+if (!target) return;
+try { target.focus({ preventScroll: true }); } catch (e) {}
+});
 }
 
 /* --- 首页 Hero 舱：用站点自身数据搭出 demo 的主视觉（仅列表首页） --- */
@@ -1052,7 +1213,6 @@ var latestTitle = flat(first.querySelector(".postTitle"));
 var titleLink = first.querySelector(".postTitle a");
 var latestHref = titleLink ? titleLink.getAttribute("href") || "" : "";
 var dateLink = first.querySelector(".dayTitle a");
-var dateText = flat(dateLink);
 /* cnblogs archive exists only at /p/archive/YYYY/MM or /YYYY/MM/DD; /p/archive is 404 */
 var archiveMatch = dateLink && dateLink.href ? /\/p\/archive\/\d{4}\/\d{1,2}/.exec(dateLink.href) : null;
 var archiveHref = archiveMatch ? dateLink.href.slice(0, archiveMatch.index + archiveMatch[0].length) : "";
@@ -1100,15 +1260,6 @@ ghost.textContent = "浏览归档";
 actions.appendChild(ghost);
 }
 copy.appendChild(actions);
-
-var meta = el("div", "xm-hero__meta");
-[dateText, views ? "阅读 " + views : "", "SPATIAL OS"].forEach(function (t) {
-if (!t) return;
-var s = el("span");
-s.textContent = t;
-meta.appendChild(s);
-});
-copy.appendChild(meta);
 
 var scene = el("div", "xm-hero__scene");
 scene.setAttribute("aria-hidden", "true");
@@ -1183,11 +1334,93 @@ hero.appendChild(copy);
 hero.appendChild(scene);
 if (host.id === "main") host.insertBefore(hero, host.firstChild);
 else mc.parentNode.insertBefore(hero, mc);
+
+/* Pointer parallax for the floating window (fine pointers only; the CSS
+:hover tilt remains the no-JS fallback). */
+var fine = false;
+try { fine = window.matchMedia("(hover: hover) and (pointer: fine)").matches; } catch (e) {}
+if (fine) {
+var tiltRaf = 0, tx = 0, ty = 0;
+var paintTilt = function () {
+tiltRaf = 0;
+if (reduceMotion) { stage.style.transform = ""; return; }
+stage.style.transform = "rotateY(" + tx.toFixed(2) + "deg) rotateX(" + ty.toFixed(2) + "deg)";
+};
+scene.addEventListener("pointermove", function (e) {
+if (reduceMotion) return;
+var r = scene.getBoundingClientRect();
+if (!r.width || !r.height) return;
+tx = ((e.clientX - r.left) / r.width - 0.5) * 16;
+ty = -((e.clientY - r.top) / r.height - 0.5) * 10;
+if (!tiltRaf) tiltRaf = window.requestAnimationFrame(paintTilt);
+});
+scene.addEventListener("pointerleave", function () {
+tx = 0;
+ty = 0;
+if (!tiltRaf) tiltRaf = window.requestAnimationFrame(paintTilt);
+});
+}
 }
 
 function initTocPanel() {
 if (!cfg.features.toc || !headings.length) return;
 buildTocPanel();
+}
+
+/* --- 宽屏常驻目录轨（>=1440 三栏布局）；与浮层目录共享 headings / spy --- */
+function buildRail() {
+if (!railBody) return;
+railBody.innerHTML = "";
+railItems = [];
+currentRail = null;
+Array.prototype.forEach.call(headings, function (h) {
+var id = prepHeading(h);
+var li = el("li", "xm-tocrail__item" + (h.tagName === "H3" ? " xm-tocrail__item--l3" : ""));
+var a = el("a", "xm-tocrail__link");
+a.setAttribute("href", "#" + encodeURIComponent(id));
+a.textContent = headingText(h);
+/* Single-line ellipsis in the rail: full title stays available on hover. */
+a.title = a.textContent;
+li.appendChild(a);
+railBody.appendChild(li);
+railItems.push(a);
+});
+}
+
+function initTocRail() {
+if (!cfg.features.toc || !headings.length) return;
+var main = document.getElementById("main");
+if (!main || main.querySelector(".xm-tocrail")) return;
+rail = el("aside", "xm-tocrail");
+rail.setAttribute("aria-label", "文章目录");
+var head = el("div", "xm-tocrail__head");
+var title = el("span", "xm-tocrail__title");
+title.textContent = "目录";
+var close = el("button", "xm-tocrail__close");
+close.type = "button";
+close.title = "收起目录（正文自动加宽）";
+close.setAttribute("aria-label", "收起目录");
+close.innerHTML = ICON_RAIL_HIDE;
+close.addEventListener("click", function () { setRail(false, true); });
+head.appendChild(title);
+head.appendChild(close);
+railBody = el("ol", "xm-tocrail__list");
+railBody.setAttribute("role", "list");
+rail.appendChild(head);
+rail.appendChild(railBody);
+main.appendChild(rail);
+buildRail();
+/* Resizing from narrow (panel open) to wide swaps to the rail; close the
+floating panel so the two TOCs never overlap. */
+window.addEventListener("resize", function () {
+if (tocOpen && window.innerWidth >= 1440) closeToc(false);
+});
+}
+
+function initHeadingAnchors() {
+if (!cfg.features.toc || !postBody) return;
+if (!headings.length) headings = collectHeadings(postBody);
+Array.prototype.forEach.call(headings, function (h) { prepHeading(h); });
 }
 
 /* --- 主题三态：单个循环按钮，动态 accessible name + aria-describedby + live 播报 --- */
@@ -1269,6 +1502,7 @@ if (topBtn) {
 var vis = h.scrollTop > 400;
 topBtn.classList.toggle("is-visible", vis);
 topBtn.hidden = !vis; /* CSS 与 JS 一致：隐藏即 display:none */
+topBtn.style.setProperty("--xm-scroll-pct", pct.toFixed(1));
 }
 updateSpy(); /* 不新增 scroll 监听，复用现有 rAF 节流 */
 ticking = false;
@@ -1286,12 +1520,7 @@ window.scrollTo({ top: 0, behavior: scrollBehavior() });
 /* --- Code block copy --- */
 function initCopy() {
 if (!cfg.features.copy || !blocks.length) return;
-copyStatus = el("div", "xm-sr-only");
-copyStatus.id = "xm-copy-status";
-copyStatus.setAttribute("role", "status");
-copyStatus.setAttribute("aria-live", "polite");
-copyStatus.setAttribute("aria-atomic", "true");
-document.body.appendChild(copyStatus);
+statusNode();
 
 Array.prototype.forEach.call(blocks, function (pre) {
 if (pre.querySelector(".xm-copy")) return;
@@ -1631,6 +1860,370 @@ try { landmark.focus(); } catch (e) {}
 });
 }
 
+/* --- 鼠标聚焦光斑：只在精细指针设备上跟随光标写 --xm-mx/--xm-my --- */
+function initSpotlight() {
+var fine = false;
+try { fine = window.matchMedia("(hover: hover) and (pointer: fine)").matches; } catch (e) {}
+if (!fine || reduceMotion) return;
+var SEL = ".day, .xm-hero__win, .xm-hero__cta, .xm-hero__ghost";
+var lastEvt = null, current = null, raf = 0;
+function apply() {
+raf = 0;
+var e = lastEvt;
+if (!e || !e.target || !e.target.closest) return;
+var target = e.target.closest(SEL);
+if (target !== current) {
+if (current) {
+current.style.removeProperty("--xm-mx");
+current.style.removeProperty("--xm-my");
+}
+current = target;
+}
+if (!current) return;
+var r = current.getBoundingClientRect();
+current.style.setProperty("--xm-mx", (e.clientX - r.left).toFixed(0) + "px");
+current.style.setProperty("--xm-my", (e.clientY - r.top).toFixed(0) + "px");
+}
+document.addEventListener("pointermove", function (e) {
+if (e.pointerType === "touch") return;
+lastEvt = e;
+if (!raf) raf = window.requestAnimationFrame(apply);
+}, { passive: true });
+}
+
+/* --- 代码块增强：语言签 + 超长代码折叠 --- */
+var LANG_NAMES = {
+css: "CSS", scss: "SCSS", less: "Less", html: "HTML", xml: "XML", svg: "SVG",
+js: "JavaScript", javascript: "JavaScript", ts: "TypeScript", typescript: "TypeScript",
+jsx: "JSX", tsx: "TSX", py: "Python", python: "Python", sh: "Shell", bash: "Shell",
+shell: "Shell", zsh: "Shell", powershell: "PowerShell", ps1: "PowerShell",
+json: "JSON", yaml: "YAML", yml: "YAML", toml: "TOML", ini: "INI", sql: "SQL",
+java: "Java", kotlin: "Kotlin", kt: "Kotlin", go: "Go", golang: "Go",
+rust: "Rust", rs: "Rust", c: "C", h: "C", cpp: "C++", "c++": "C++", cc: "C++",
+cs: "C#", csharp: "C#", "c#": "C#", php: "PHP", ruby: "Ruby", rb: "Ruby",
+swift: "Swift", dart: "Dart", lua: "Lua", r: "R", md: "Markdown", markdown: "Markdown",
+diff: "Diff", patch: "Diff", dockerfile: "Dockerfile", docker: "Dockerfile",
+makefile: "Makefile", nginx: "Nginx", graphql: "GraphQL", vue: "Vue", svelte: "Svelte"
+};
+function langOf(pre) {
+var cand = [pre].concat(Array.prototype.slice.call(pre.querySelectorAll("code")));
+for (var i = 0; i < cand.length; i++) {
+var m = /(?:^|\s)(?:language|lang)-([a-z0-9+#._-]+)/i.exec(cand[i].className || "");
+if (m) return m[1].toLowerCase();
+}
+return "";
+}
+function initCodeExtras() {
+if (!blocks.length) return;
+Array.prototype.forEach.call(blocks, function (pre) {
+/* Language label: hidden on mac-style strips and for unknown languages. */
+if (!pre.querySelector(".xm-lang")) {
+var lang = langOf(pre);
+if (lang) {
+pre.classList.add("xm-has-lang");
+var tag = el("span", "xm-lang");
+tag.setAttribute("aria-hidden", "true");
+tag.textContent = LANG_NAMES[lang] || lang.charAt(0).toUpperCase() + lang.slice(1);
+pre.appendChild(tag);
+}
+}
+/* Long code folding (line-count based, so fonts/layout cannot shift it). */
+if (pre.querySelector(".xm-fold")) return;
+var lines = codeTextOf(pre).replace(/\r?\n$/, "").split("\n").length;
+if (lines <= 22) return;
+pre.classList.add("xm-foldable", "is-folded");
+var btn = el("button", "xm-fold", "展开全部");
+btn.type = "button";
+btn.setAttribute("aria-expanded", "false");
+btn.setAttribute("aria-label", "展开全部代码");
+btn.addEventListener("click", function () {
+var folded = pre.classList.toggle("is-folded");
+btn.textContent = folded ? "展开全部" : "收起";
+btn.setAttribute("aria-expanded", folded ? "false" : "true");
+btn.setAttribute("aria-label", folded ? "展开全部代码" : "收起代码");
+if (folded) {
+try { pre.scrollIntoView({ block: "nearest", behavior: scrollBehavior() }); } catch (e) {}
+}
+});
+pre.insertAdjacentElement("afterend", btn);
+});
+}
+
+/* --- 图片图注：只处理“整段只有一张图”的段落，alt/title 去空白后做图注 --- */
+function initFigureCaptions() {
+if (!postBody) return;
+Array.prototype.forEach.call(postBody.querySelectorAll("p"), function (p) {
+if (p.classList.contains("xm-figure")) return;
+var only = null;
+for (var n = p.firstChild; n; n = n.nextSibling) {
+if (n.nodeType === 3) {
+if (n.nodeValue.trim()) return;
+continue;
+}
+if (n.nodeType === 1) {
+if (n.tagName === "BR") continue;
+if (only) return;
+only = n;
+}
+}
+if (!only) return;
+var img = null;
+if (only.tagName === "IMG") img = only;
+else if (only.tagName === "A" && only.children.length === 1 && only.firstElementChild.tagName === "IMG") {
+img = only.firstElementChild;
+}
+if (!img) return;
+p.classList.add("xm-figure");
+var capText = (img.getAttribute("alt") || img.getAttribute("title") || "").replace(/\s+/g, " ").trim();
+if (capText) {
+var cap = el("span", "xm-figcap");
+cap.textContent = capText;
+p.appendChild(cap);
+}
+if (img.getAttribute("data-xm-zoom") === "1" && !p.querySelector(".xm-figzoom")) {
+var zoom = el("span", "xm-figzoom");
+zoom.setAttribute("aria-hidden", "true");
+zoom.textContent = "+";
+p.appendChild(zoom);
+}
+});
+}
+
+/* --- 文章页面包屑：首页 / 月归档 / 当前标题（全部取平台已有链接与日期） --- */
+function initArticleCrumb() {
+if (!postBody) return;
+var post = postBody.closest ? postBody.closest(".post") : null;
+var titleH = document.getElementById("cb_post_title_url");
+if (!post || !titleH || post.querySelector(".xm-crumb")) return;
+var titleWrap = titleH.closest(".postTitle") || titleH;
+var crumb = el("nav", "xm-crumb");
+crumb.setAttribute("aria-label", "面包屑");
+var list = el("ol", "xm-crumb__list");
+function addItem(node, cls) {
+var li = el("li", "xm-crumb__item" + (cls ? " " + cls : ""));
+li.appendChild(node);
+list.appendChild(li);
+}
+var home = document.querySelector("#blogTitle h1 a");
+var homeA = el("a", "xm-crumb__link");
+homeA.href = (home && home.getAttribute("href")) || "/";
+homeA.textContent = "首页";
+addItem(homeA);
+
+var dateEl = document.getElementById("post-date");
+var dm = /(\d{4})-(\d{1,2})/.exec(dateEl ? dateEl.textContent || "" : "");
+var app = (/^\/([^/]+)\/p\//.exec(location.pathname) || [])[1];
+if (dm && app) {
+var arch = el("a", "xm-crumb__link");
+arch.href = location.origin + "/" + app + "/p/archive/" + dm[1] + "/" + (+dm[2]);
+arch.textContent = dm[1] + " 年 " + (+dm[2]) + " 月";
+addItem(arch);
+}
+var cur = el("span", "xm-crumb__current");
+cur.setAttribute("aria-current", "page");
+cur.textContent = (titleH.textContent || "").replace(/\s+/g, " ").trim();
+addItem(cur, "xm-crumb__item--current");
+crumb.appendChild(list);
+titleWrap.parentNode.insertBefore(crumb, titleWrap);
+}
+
+/* --- 文章底部「复制链接」小胶囊 --- */
+function initCopyLink() {
+if (!postBody) return;
+var desc = document.querySelector("#topics .post > .postDesc");
+if (!desc || desc.querySelector(".xm-copylink")) return;
+var btn = el("button", "xm-copylink", "复制链接");
+btn.type = "button";
+btn.setAttribute("aria-label", "复制文章链接");
+var timer = null;
+btn.addEventListener("click", function () {
+var url = location.href.split("#")[0];
+function ok() {
+btn.textContent = "已复制";
+btn.classList.add("is-done");
+announce("已复制文章链接");
+if (timer) clearTimeout(timer);
+timer = setTimeout(function () {
+btn.textContent = "复制链接";
+btn.classList.remove("is-done");
+timer = null;
+}, 1600);
+}
+function bad() { announce("复制失败，请手动复制地址栏链接"); }
+if (navigator.clipboard && navigator.clipboard.writeText) {
+navigator.clipboard.writeText(url).then(ok, function () {
+if (fallbackCopy(url)) ok(); else bad();
+});
+} else if (fallbackCopy(url)) ok(); else bad();
+});
+desc.appendChild(btn);
+}
+
+/* --- 上下篇玻璃卡：平台 #post_next_prev 为空时，读同月归档页取相邻两篇 --- */
+function initPostNav() {
+if (!postBody || !window.fetch || !window.DOMParser) return;
+var post = postBody.closest ? postBody.closest(".post") : null;
+var desc = post ? post.querySelector(".postDesc") : null;
+if (!post || !desc || post.querySelector(".xm-postnav")) return;
+var dateEl = document.getElementById("post-date");
+var dm = /(\d{4})-(\d{1,2})/.exec(dateEl ? dateEl.textContent || "" : "");
+var app = (/^\/([^/]+)\/p\//.exec(location.pathname) || [])[1];
+if (!dm || !app) return;
+var year = +dm[1], month = +dm[2];
+
+function norm(u) {
+return String(u).replace(/[?#].*$/, "").replace(/\/+$/, "").replace(/\.html?$/i, "");
+}
+var me = norm(location.origin + location.pathname);
+var cacheKey = "xm-postnav:v1:" + app + ":" + year + "-" + month + ":" + me;
+try {
+var cached = sessionStorage.getItem(cacheKey);
+if (cached) {
+var c = JSON.parse(cached);
+/* empty:true means the scan found neither neighbour; cache it too so the month walk does not repeat */
+if (c && Date.now() - c.t < 1800000 && (c.p || c.n || c.empty)) {
+if (c.p || c.n) render(c.p || null, c.n || null);
+return;
+}
+}
+} catch (e) {}
+
+function monthUrl(y, mo) {
+y += Math.floor((mo - 1) / 12);
+mo = ((mo - 1) % 12 + 12) % 12 + 1;
+return location.origin + "/" + app + "/p/archive/" + y + "/" + mo;
+}
+function fetchMonth(y, mo) {
+return fetch(monthUrl(y, mo), { credentials: "same-origin" }).then(function (r) {
+if (r.status === 404) return ""; /* empty month: archive page 404s on cnblogs */
+if (!r.ok) throw new Error("http " + r.status);
+return r.text();
+}).then(function (html) {
+if (!html) return [];
+var doc = new DOMParser().parseFromString(html, "text/html");
+var nodes = doc.querySelectorAll(".entrylistItemTitle, .entrylistPosttitle > a");
+var out = [], seen = {};
+Array.prototype.forEach.call(nodes, function (a) {
+var href = a.getAttribute("href") || "";
+var title = (a.textContent || "").replace(/\s+/g, " ").trim();
+if (!/\/p\/\d+/.test(href) || !title || seen[href]) return;
+seen[href] = 1;
+out.push({ href: href, title: title });
+});
+return out;
+});
+}
+/* Sparse blogs leave empty months between posts: walk up to 6 months in each
+direction until a non-empty archive is found; stop quietly on errors. */
+var MONTH_SCAN = 6;
+function scanMonths(y, mo, step) {
+var n = 1;
+function next() {
+if (n > MONTH_SCAN) return Promise.resolve(null);
+var m = mo + step * n;
+n++;
+return fetchMonth(y, m).then(function (list) {
+if (!list.length) return next();
+return step < 0 ? list[list.length - 1] : list[0];
+}, function () { return next(); });
+}
+return next();
+}
+function render(older, newer) {
+if ((!older && !newer) || !desc.parentNode) return;
+var nav = el("nav", "xm-postnav" + (!older && newer ? " xm-postnav--next-only" : ""));
+nav.setAttribute("aria-label", "相邻文章");
+function card(item, dir, isPrev) {
+var a = el("a", "xm-postnav__card xm-postnav__card--" + dir);
+a.href = item.href;
+var label = el("span", "xm-postnav__dir");
+label.textContent = isPrev ? "← 上一篇" : "下一篇 →";
+var t = el("span", "xm-postnav__title");
+t.textContent = item.title;
+a.appendChild(label);
+a.appendChild(t);
+return a;
+}
+if (older) nav.appendChild(card(older, "prev", true));
+if (newer) nav.appendChild(card(newer, "next", false));
+if (desc.parentNode) desc.parentNode.insertBefore(nav, desc);
+}
+
+fetchMonth(year, month).then(function (items) {
+var idx = -1, i;
+for (i = 0; i < items.length; i++) {
+if (norm(items[i].href) === me) { idx = i; break; }
+}
+if (idx === -1) return;
+var older = idx < items.length - 1 ? items[idx + 1] : null;
+var newer = idx > 0 ? items[idx - 1] : null;
+return Promise.all([
+older ? Promise.resolve(older) : scanMonths(year, month, -1),
+newer ? Promise.resolve(newer) : scanMonths(year, month, 1)
+]).then(function (found) {
+older = found[0];
+newer = found[1];
+try {
+sessionStorage.setItem(cacheKey, JSON.stringify({ p: older, n: newer, empty: !older && !newer, t: Date.now() }));
+} catch (e) {}
+render(older, newer);
+});
+}).catch(function () {});
+}
+
+/* --- 文末主题署名胶囊：放在 .postDesc 之后，收束整篇文章 --- */
+function initPostFoot() {
+if (!postBody) return;
+var post = postBody.closest ? postBody.closest(".post") : null;
+if (!post || post.querySelector(".xm-postfoot")) return;
+var foot = el("div", "xm-postfoot");
+var dot = el("span", "xm-postfoot__dot");
+dot.setAttribute("aria-hidden", "true");
+foot.appendChild(dot);
+var t1 = el("span");
+t1.textContent = "全文完";
+foot.appendChild(t1);
+var sep = el("span", "xm-postfoot__sep");
+sep.setAttribute("aria-hidden", "true");
+sep.textContent = "·";
+foot.appendChild(sep);
+var t2 = el("span", "xm-postfoot__brand");
+t2.textContent = "SPATIAL OS";
+foot.appendChild(t2);
+var desc = post.querySelector(".postDesc");
+if (desc && desc.parentNode === post) post.insertBefore(foot, desc.nextSibling);
+else post.appendChild(foot);
+}
+
+/* --- "/" 聚焦搜索框；Esc 失焦（在统一 Esc 分发器里处理） --- */
+function findSearchInput() {
+var sels = [".div_my_zzk .input_my_zzk", ".input_my_zzk", "#q", "#zzk_search_input",
+"#sidebar_search_box input[type='text']", "input[name='q']", "input[type='search']"];
+for (var i = 0; i < sels.length; i++) {
+var nodes = document.querySelectorAll(sels[i]);
+for (var j = 0; j < nodes.length; j++) {
+var n = nodes[j];
+if (n.disabled || n.getAttribute("aria-hidden") === "true") continue;
+if (n.getClientRects().length === 0) continue;
+return n;
+}
+}
+return null;
+}
+function initSearchShortcut() {
+document.addEventListener("keydown", function (e) {
+if (e.key !== "/" || e.ctrlKey || e.metaKey || e.altKey) return;
+var t = e.target;
+if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable)) return;
+var input = findSearchInput();
+if (!input) return;
+e.preventDefault();
+searchShortcutInput = input;
+try { input.scrollIntoView({ block: "center", behavior: scrollBehavior() }); } catch (err) {}
+try { input.focus(); if (input.select) input.select(); } catch (err2) {}
+});
+}
+
 /* --- 统一 Esc 分发器：替代 TOC / 灯箱各自的旧监听 --- */
 function initEscape() {
 document.addEventListener("keydown", function (e) {
@@ -1641,6 +2234,10 @@ if (!HAS_SHOWMODAL) closeLightbox();
 return;
 }
 if (tocOpen) closeToc(true);
+if (searchShortcutInput && document.activeElement === searchShortcutInput) {
+try { searchShortcutInput.blur(); } catch (e) {}
+searchShortcutInput = null;
+}
 });
 }
 
@@ -1657,6 +2254,7 @@ t = setTimeout(function () {
 t = null;
 if (cfg.features.toc) refreshToc();
 if (cfg.features.lightbox) markZoomable();
+initFigureCaptions();
 }, 100);
 });
 contentObs.observe(postBody, { childList: true, subtree: true });
@@ -1686,12 +2284,22 @@ if (cfg.features.toc && postBody) headings = collectHeadings(postBody);
 guard("fab", initFab);
 guard("header-actions", initHeaderActions);
 guard("hero", initHero);
+guard("toc-rail", initTocRail);
 guard("toc-panel", initTocPanel);
+guard("heading-anchors", initHeadingAnchors);
 guard("theme", initTheme);
 guard("scroll", initScroll);
 guard("copy", initCopy);
 guard("line-numbers", initLineNumbers);
+guard("code-extras", initCodeExtras);
 guard("lightbox", initLightbox);
+guard("figure-captions", initFigureCaptions);
+guard("article-crumb", initArticleCrumb);
+guard("copy-link", initCopyLink);
+guard("post-nav", initPostNav);
+guard("post-foot", initPostFoot);
+guard("spotlight", initSpotlight);
+guard("search-shortcut", initSearchShortcut);
 guard("reading-time", initReadingTime);
 guard("meta-text", initMetaText);
 guard("table-scroll", initTableScroll);
