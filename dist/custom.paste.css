@@ -1,5 +1,7 @@
-#ad_t2, #ad_c1, #under_post_news, #ad_c2, #under_post_kb, #cnblogs_c1, #cnblogs_c2, #cnblogs_ch {
-display: none;
+#ad_t2, #ad_c1, #under_post_news, #ad_c2, #under_post_kb, #cnblogs_c1, #cnblogs_c2, #cnblogs_ch,
+#blog_c1, #blog_c2, .below-post-card,
+#ad_text_under_commentbox, .ad_text_commentbox, .adsbygoogle, ins.adsbygoogle, div[id^="ad_text"] {
+display: none !important;
 }
 *{ cursor:var(--xm-cursor, auto);}
 @keyframes spin3D{from{transform:rotate3d(0.5,0.5,0.5,360deg)}to{transform:rotate3d(0deg)}}#loading{height:100%;background-color:var(--xm-bg,#07080d);background-image:radial-gradient(48% 38% at 50% 48%,var(--xm-accent-soft,rgba(124,146,255,.16)) 0%,transparent 72%);display:flex;justify-content:center;align-items:center;position:fixed;top:0;left:0;right:0;overflow:hidden;z-index:99999999}#loading::after{content:"";position:absolute;left:50%;top:calc(50% + 172px);width:96px;height:3px;margin-left:-48px;border-radius:3px;background:var(--xm-spectrum,#93a8ff);opacity:.9}.spinner-box{width:300px;height:300px;display:flex;justify-content:center;align-items:center;background-color:transparent}.leo{position:absolute;display:flex;justify-content:center;align-items:center;border-radius:50%}.blue-orbit{width:165px;height:165px;border:1px solid var(--xm-loader-ring-1,#93a8ff);box-shadow:var(--xm-loader-glow,0 0 18px rgba(124,146,255,.5));animation:spin3D 3s linear .2s infinite}.green-orbit{width:120px;height:120px;border:1px solid var(--xm-loader-ring-2,#62e3d2);animation:spin3D 2s linear 0s infinite}.red-orbit{width:90px;height:90px;border:1px solid var(--xm-loader-ring-3,#b48cff);animation:spin3D 1s linear 0s infinite}.white-orbit{width:60px;height:60px;border:2px solid var(--xm-loader-ring-soft,rgba(241,244,251,.5));animation:spin3D 10s linear 0s infinite}.w1{transform:rotate3D(1,1,1,90deg)}.w2{transform:rotate3D(1,2,0.5,90deg)}.w3{transform:rotate3D(0.5,1,2,90deg)}
@@ -219,7 +221,7 @@ inset 0 0 0 1px rgba(255, 255, 255, 0.6),
 --xm-border-strong: #737b90;
 --xm-text: #0c1020;
 --xm-text-secondary: #454e66;
---xm-text-muted: #5d6780;
+--xm-text-muted: #535c74;
 --xm-accent: #4f63e6;
 --xm-accent-2: #3243c4;
 --xm-accent-deep: #3a49c9;
@@ -315,7 +317,7 @@ inset 0 0 0 1px rgba(255, 255, 255, 0.6),
 --xm-border-strong: #737b90;
 --xm-text: #0c1020;
 --xm-text-secondary: #454e66;
---xm-text-muted: #5d6780;
+--xm-text-muted: #535c74;
 --xm-accent: #4f63e6;
 --xm-accent-2: #3243c4;
 --xm-accent-deep: #3a49c9;
@@ -532,8 +534,25 @@ color var(--xm-dur-fast) var(--xm-ease);
 #header.is-stuck #navList,
 #header.is-stuck .xm-head-rss,
 #header.is-stuck .xm-head-actions .xm-fab__btn {
+background: var(--xm-pane-deep);
 border-color: var(--xm-pane-edge);
 box-shadow: var(--xm-shadow-pane), var(--xm-shadow-header);
+}
+#header::before {
+content: "";
+position: absolute;
+inset: -6px -8px;
+z-index: -1;
+border-radius: var(--xm-r-chip);
+background: var(--xm-pane-deep);
+-webkit-backdrop-filter: blur(var(--xm-header-blur)) saturate(170%);
+backdrop-filter: blur(var(--xm-header-blur)) saturate(170%);
+opacity: 0;
+pointer-events: none;
+transition: opacity var(--xm-dur-fast) var(--xm-ease);
+}
+#header.is-stuck::before {
+opacity: 1;
 }
 #lnkBlogLogo {
 display: inline-block;
@@ -1875,8 +1894,16 @@ width: 15px;
 height: 15px;
 margin-right: var(--xm-s2);
 vertical-align: -2px;
-opacity: 0.55;
+opacity: 0.6;
 filter: grayscale(1);
+}
+#topics #cb_post_title_url .text-front-icon {
+position: absolute;
+top: -21.8px;
+right: 0;
+transform: translateY(-50%);
+margin: 0;
+vertical-align: initial;
 }
 #cnblogs_post_body img {
 display: block;
@@ -1970,7 +1997,11 @@ display: flex;
 justify-content: flex-end;
 align-items: center;
 gap: var(--xm-s2);
-margin-bottom: var(--xm-s2) !important;
+margin-bottom: 0 !important;
+}
+#div_digg > .diggword,
+#div_digg > .buryword {
+display: none !important;
 }
 #div_digg .diggit,
 #div_digg .buryit {
@@ -2093,7 +2124,7 @@ margin: 0;
 }
 #blog_post_info #div_digg {
 order: 2;
-margin-left: auto !important;
+margin-left: var(--xm-s3) !important;
 }
 #author_profile {
 order: 3;
@@ -2212,6 +2243,12 @@ transition: color var(--xm-dur-fast) var(--xm-ease);
 }
 #post_next_prev a:hover {
 color: var(--xm-accent-text);
+}
+#topics .post:has(> .xm-postnav) #post_next_prev {
+display: none !important;
+}
+#topics .post > .postDesc {
+margin-top: 22px;
 }
 #sideBarMain .newsItem,
 #sideBarMain .sidebar-block,
@@ -2377,9 +2414,13 @@ border-collapse: collapse;
 font-family: var(--xm-font-mono);
 }
 #blog-calendar::before {
-content: "CALENDAR · 日历";
-display: block;
-margin-bottom: var(--xm-s3);
+content: "日历";
+display: flex;
+align-items: center;
+gap: 8px;
+margin: 0 0 14px;
+padding-left: 22px;
+background: linear-gradient(90deg, var(--xm-accent), var(--xm-accent-2)) left center / 14px 2px no-repeat;
 font-family: var(--xm-font-mono);
 font-size: 10.5px;
 font-weight: 600;
@@ -2429,7 +2470,7 @@ text-align: center;
 color: var(--xm-text-muted);
 }
 #blogCalendar td.CalOtherMonthDay {
-color: color-mix(in srgb, var(--xm-text-muted) 48%, transparent);
+color: color-mix(in srgb, var(--xm-text-muted) 62%, transparent);
 }
 #blogCalendar td.CalToday,
 #blogCalendar td.CalTodayDay {
@@ -3514,8 +3555,16 @@ justify-content: center;
 }
 #blog_post_info #div_digg {
 flex: 1 0 100%;
+width: 100%;
 margin-top: var(--xm-s2) !important;
+margin-left: 0 !important;
 justify-content: flex-start;
+}
+#blog_post_info #div_digg .diggit,
+#blog_post_info #div_digg .buryit {
+flex: 1 1 0;
+margin: 0;
+justify-content: center;
 }
 .xm-toc {
 left: var(--xm-s3);

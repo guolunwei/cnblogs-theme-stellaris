@@ -32,6 +32,14 @@
 - 回顶进度环按反馈贴齐按钮（2026-12-27）：`.xm-ring` 54 → 50px，圆环描边内缘正好落在 44px 按钮边缘；再改为 `top/left: 50%` + `margin: -25px` 居中（原 `top/left: -3px` 相对 padding box 偏移，被 1px 边框带歪了 1px）。
 - 标题锚点点击反馈（2026-12-27）：点击立即以 `scrollIntoView({ block: "start", behavior: smooth })` 滚到本节（沿用标题 `scroll-margin-top` 避开吸顶头）；复制成功时按钮变实心靛蓝 + `✓` 1.6s，并把 `#id` 写进地址栏（`replaceState`）；复制被浏览器拒绝时同样滚到本节并更新 hash，仅播报复制失败。
 - 目录轨可收起（2026-12-27 反馈「目录可以收起，收起后正文自动变宽，不要 Aa 按钮」）：`src/layout.css` 以 `html[data-xm-rail="off"]` 驱动单双栏切换与阅读舱自动加宽（882 → 1080px），移除 `data-xm-read` 宽 / 超宽档与对应令牌；`src/components.css` 新增 `.xm-tocrail__close` / `.xm-toc__pin` 样式（含 reduced-motion 与焦点环），删除 `.xm-readpanel` / `.xm-switch` / `.xm-seg` 弹层；`src/enhance.js` 删除 `initReadSettings()`、`Aa` 按钮与宽度偏好，新增 `setRail()` 处理收起 / 固定与焦点交接。
+- 文章页细节巡检修复（2026-12-27「都修复一下」）：
+  - 平台 AIGC 标识 `.text-front-icon` 在文章页改为绝对定位放眉标行右端，消除标题首行莫名右缩进 32px 与图标悬在两行间的错位（保留标识不隐藏）。
+  - `.xm-postnav` 移到 `.postDesc`（日期 / 阅读 / 收藏 / 举报 / 复制链接）之后、`.xm-postfoot`（全文完）之前，并移动到文末统一排布；当双卡渲染成功时以 `.post:has(> .xm-postnav) #post_next_prev` 隐藏平台原生上下篇文字链，避免两套并存，双卡未渲染时保留原生兜底；阅读胶囊补充日期（`YYYY-M-D · 约 N 分钟阅读`）。
+  - `initPostNav()` 向后找「下一篇」的月份上界封顶到当前真实年月，不再请求 `YYYY/未来月` 产生 404；缓存 key 升至 `xm-postnav:v2`。
+  - 吸顶顶栏：`.is-stuck` 时各岛背景切 `--xm-pane-deep`，并新增 `#header.is-stuck::before` 毛玻璃托底（`pointer-events: none`），消除正文从三岛缝隙透出叠字。
+  - 底部广告与推广清理：`keep.css` 补藏 `#blog_c1 / #blog_c2 / .below-post-card`（黑底广告图与「编辑推荐」推广列表）、`#ad_text_under_commentbox / .ad_text_commentbox` 等。
+  - 底部互动按钮组：桌面 `#div_digg` 与 `#green_channel` 紧凑排成一组（隐藏空的直属 `.diggword/.buryword` 节点）；≤640px 推荐 / 反对两枚与上方 2×2 网格同宽严格对齐（清除遗留的 `margin-left`）。
+  - 侧栏日历标题统一为「渐变短线 + 日历」；非本月日期混色比例 48% → 62%；浅色 `--xm-text-muted` 由 `#5d6780` 微调到 `#535c74`（小字对比度提升）。
 - 日历「今天」数字看不清（2026-12-27 反馈）：当天有归档时 `td.CalTodayDay` 内是 `<a><u>27</u></a>`，被通用规则 `#blogCalendar td a` 染成 `--xm-accent-text`（浅蓝）叠在 `--xm-accent-deep` 深蓝底上，且带下划线。追加 `td.CalToday / td.CalTodayDay` 下 `a`（含 `:hover`）`color: var(--xm-accent-contrast)`（白字 ≥6.6:1）与 `u { text-decoration: none }`。
 - 评论编辑器外框变柔（2026-12-27 反馈「不用实线，外面更柔和」）：`#comment_form_container .comment_textarea` 的描边由 `--xm-border-strong`（1px 实线深灰）改为 `--xm-border`（与玻璃舱外框同一档 10% 透明细线）+ `inset 0 1px 2px var(--xm-border)` 轻内阴影，聚焦仍换 `--xm-accent` 描边 + 4px `--xm-accent-soft` 光圈。
 - 评论编辑器样式（2026-12-27 反馈「评论框怪怪的」）：平台 `.comment_textarea` 写死 `width: 600px`，在千像素阅读舱里只占左半条，且内层 `textarea` 吃进主题的 16px 圆角与聚焦光圈，叠出双层边。改为 `#comment_form_container .comment_textarea { width: 100%; max-width: none }`，统一用 `--xm-bg-elevated` 底、`--xm-border-strong` 描边与 `--xm-r-input` 圆角；`#tbCommentBody` 去掉边框 / 圆角 / 阴影，聚焦由外框 `:focus-within` 换 `--xm-accent` 边 + 4px `--xm-accent-soft` 光圈表达；`#commentform_title` 去掉平台 gif，改靛蓝圆点 + `--xm-font-sans` 标题与 VIP 小胶囊链；工具栏图标 `.comment_svg` 继承文字色（`--xm-text-muted` → hover `--xm-accent-text`），底部「自动补全」与 `#commentbox_opt` 间距对齐，≤640px 工具栏两行左对齐。

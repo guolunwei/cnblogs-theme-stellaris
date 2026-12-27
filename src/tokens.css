@@ -284,7 +284,7 @@
 
     --xm-text: #0c1020;
     --xm-text-secondary: #454e66;
-    --xm-text-muted: #5d6780;
+    --xm-text-muted: #535c74;
 
     --xm-accent: #4f63e6;
     --xm-accent-2: #3243c4;
@@ -395,7 +395,7 @@ html[data-theme="light"] {
 
   --xm-text: #0c1020;
   --xm-text-secondary: #454e66;
-  --xm-text-muted: #5d6780;
+  --xm-text-muted: #535c74;
 
   --xm-accent: #4f63e6;
   --xm-accent-2: #3243c4;

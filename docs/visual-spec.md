@@ -87,7 +87,7 @@
 ### 6.2 文章页
 
 - `#topics` 是整页唯一的阅读 pane：`padding 36px 38px 38px`，圆角 28，`--xm-pane` + `--xm-shadow-pane`，内部 `.post` 居中最大 780px。
-- 标题上方 `ARTICLE · 文章` 眉标（`--xm-accent-text`）；标题下 1px 分隔线，左端压一条 56×4 渐变刻度；阅读时长是胶囊签（圆点 + `约 N 分钟阅读`）。
+- 标题上方 `ARTICLE · 文章` 眉标（`--xm-accent-text`）；标题下 1px 分隔线，左端压一条 56×4 渐变刻度；阅读时长是胶囊签（圆点 + `YYYY-M-D · 约 N 分钟阅读`，日期取自 #post-date）。
 - `h2`：左侧 4px `--xm-accent` 圆角竖标（`::before`，高 1em），不是下划线也不是整条色带；`h3`：行首 7px 圆点（`--xm-accent-2`）。
 - `blockquote`：浅玻璃底（`--xm-surface`）+ 细边 + 左侧 3px 靛蓝竖边，圆角 `4px 18px 18px 4px`。
 - `hr`：1px 发丝线；`img`：18px 圆角 + 细边。
@@ -105,7 +105,7 @@
 
 - 每个模块（`.newsItem` / `.sidebar-block` / `#blog-calendar` / `#sidebar_categories`）是一扇独立 pane，`padding 20px 22px`，圆角 24，带 26px 毛玻璃；模块之间 `gap: 18px`（`#leftcontentcontainer` 自身也是 18px flex 列）。
 - `#sidebar_categories` 内嵌的 `.sidebar-block` 拍平为零内边距纯排版容器，不叠第二层 pane。
-- 模块标签：14×2 渐变短线 + 等宽大写字；日历标题是 `CALENDAR · 日历` 同样式。
+- 模块标签：14×2 渐变短线 + 等宽大写字；日历标题同为「渐变短线 + 日历」，今日链接强制白字（含 hover）并去 u 下划线。
 - 日历：等宽小字、今天靛蓝实心胶囊；搜索：胶囊输入框（`--xm-surface` 底、`border-strong` 边）+ 靛蓝胶囊按钮。
 - 侧栏吸顶偏移与 `h2` 锚点共用 `--xm-header-offset`（运行时由 `enhance.js` 写入，兜底 104px 对应悬浮页头高度 + 缝隙）。
 - **文章页不显示侧栏**：`#home:has(#topics) #sideBar { display: none; }`；侧栏只出现在首页、列表与归档页。文章页阅读区为 `--xm-read-w: 882px` 单栏居中，≥1440px 加目录轨后总宽 1056px = 正文舱 882 + 栏距 28 + 目录轨 146；页头 / 页脚外壳仍按 `--xm-page-w`（1220px）对齐。目录轨可收起：点轨道标题右侧的「»」按钮写 `html[data-xm-rail="off"]`，轨道隐藏、单栏自动加宽一档（`--xm-read-w-wide: 1080px` / 正文 `--xm-read-post-w-wide: 920px`），FAB 目录按钮恢复；不设 `Aa` 阅读设置弹层与额外宽度档位。
@@ -114,7 +114,7 @@
 
 - `#header`：`position: sticky; top: 12px`，自身透明无框，内含三座彼此分开的玻璃岛：品牌胶囊 `#blogTitle`（左）、绝对居中的导航胶囊 `#navList`（中）、动作岛 `.xm-head-actions`（右，RSS 胶囊 + 主题圆钮）。
 - 三座岛共用同一玻璃配方：`--xm-pane` 底 + 1px `--xm-border` + 圆角 999 + `--xm-shadow-pane` + `blur(var(--xm-header-blur)) saturate(170%)`；品牌岛高 48px、导航岛高 48px 内边距 4px；动作岛里 RSS 高 40px（等宽 11px、`letter-spacing:.14em`），主题圆钮 42px 圆形（从右下角 FAB 迁入）。
-- 滚动后 `.is-stuck`：每座岛描边提到 `--xm-pane-edge` 并叠 `--xm-shadow-header`。
+- 滚动后 `.is-stuck`：每座岛描边提到 `--xm-pane-edge`、背景切 `--xm-pane-deep` 并叠 `--xm-shadow-header`，同时 `#header::before` 在岛间垫一层 `--xm-pane-deep` 毛玻璃托底，避免正文从岛缝透出叠字。
 - 品牌 `#blogTitle::before`：26px 圆角方块（圆角 9px），`--xm-brand-mark` 为博客园个人头像（`center / cover` 裁切），首页站点卡 `.xm-hero__ava` 复用同一张头像。
 - 导航项胶囊（`13.5px / 500`）；当前项（`.is-current`）用 `--xm-surface-active` 亮面 + `--xm-text` + `--xm-shadow-nav-active`。
 - ≤760px：导航脱离绝对居中改为顺序排布并内部横向滚动；导航实际溢出时 `#navigator.is-overflowing` 右缘 20px 渐隐作滑动提示，滚到最右加 `.is-scroll-end` 取消渐隐；≤640px：品牌岛 44px、导航 44px 横滚、RSS 隐藏、主题圆钮 40px；无博客 logo 时平台占位 `logo.gif` 仍隐藏。
@@ -186,7 +186,7 @@
 
 ## 10. 验收清单
 
-- [ ] 页头是三座分开的悬浮玻璃岛（品牌 / 居中导航 / RSS + 主题圆钮），滚动后 `.is-stuck` 描边变亮；内容能从岛与岛之间、下方滑过。
+- [ ] 页头是三座分开的悬浮玻璃岛（品牌 / 居中导航 / RSS + 主题圆钮），滚动后 `.is-stuck` 描边变亮并垫毛玻璃托底，正文不在岛缝间透出叠字。
 - [ ] 首页有 Hero 舱；文章列表是一扇整 pane，行序号从 `01` 递增，「最新」只出现在首行标题后；悬停整行变亮、序号块反白。
 - [ ] 文章页只有一扇阅读 pane，内部正文居中 780px，无横向滚动；阅读区 882px 居中（≥1440px 带目录轨 1056px；收起目录轨后自动加宽到 1080px / 正文 920px；没有宽 / 超宽档与 Aa 按钮）。
 - [ ] 侧栏每个模块独立 pane、间距 18px，内层 `.sidebar-block` 没有第二层边框/阴影/毛玻璃；文章页不显示侧栏（仅首页 / 列表 / 归档有）。

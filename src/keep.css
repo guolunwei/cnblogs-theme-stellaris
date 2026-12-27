@@ -5,8 +5,10 @@
    3) 3D 旋转 loading 动画（与页首 spinner-box 配套；几何/时序不变，
       配色取 tokens 的靛蓝 / 青绿 / 紫三环 + 底部一条冷色光谱丝）
    ========================================================================== */
-#ad_t2, #ad_c1, #under_post_news, #ad_c2, #under_post_kb, #cnblogs_c1, #cnblogs_c2, #cnblogs_ch {
-  display: none;
+#ad_t2, #ad_c1, #under_post_news, #ad_c2, #under_post_kb, #cnblogs_c1, #cnblogs_c2, #cnblogs_ch,
+#blog_c1, #blog_c2, .below-post-card,
+#ad_text_under_commentbox, .ad_text_commentbox, .adsbygoogle, ins.adsbygoogle, div[id^="ad_text"] {
+  display: none !important;
 }
 
 *{ cursor:var(--xm-cursor, auto);}

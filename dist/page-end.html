@@ -1820,7 +1820,9 @@ window.XM = {
       if (!postBody) return;
       var meta = el("div", "xm-readmeta");
       meta.setAttribute("aria-hidden", "true");
-      meta.textContent = "约 " + readingMinutes(postBody.innerText || postBody.textContent || "") + " 分钟阅读";
+      var pd = document.getElementById("post-date");
+      var pdm = pd ? /(\d{4}-\d{1,2}-\d{1,2})/.exec(pd.textContent || "") : null;
+      meta.textContent = (pdm ? pdm[1] + " · " : "") + "约 " + readingMinutes(postBody.innerText || postBody.textContent || "") + " 分钟阅读";
       /* 文章页：放在标题与分隔线之后、正文之前，别让正文第一行变成元信息 */
       var host = postBody.parentNode;
       if (host && host.classList && host.classList.contains("postBody")) {
@@ -2110,7 +2112,9 @@ window.XM = {
         return String(u).replace(/[?#].*$/, "").replace(/\/+$/, "").replace(/\.html?$/i, "");
       }
       var me = norm(location.origin + location.pathname);
-      var cacheKey = "xm-postnav:v1:" + app + ":" + year + "-" + month + ":" + me;
+      var cacheKey = "xm-postnav:v2:" + app + ":" + year + "-" + month + ":" + me;
+      var nowD = new Date();
+      var nowMonthIdx = nowD.getFullYear() * 12 + nowD.getMonth();
       try {
         var cached = sessionStorage.getItem(cacheKey);
         if (cached) {
@@ -2157,6 +2161,11 @@ window.XM = {
           if (n > MONTH_SCAN) return Promise.resolve(null);
           var m = mo + step * n;
           n++;
+          /* Never walk into future months (they always 404) */
+          var targetY = y, targetM = m;
+          targetY += Math.floor((targetM - 1) / 12);
+          targetM = ((targetM - 1) % 12 + 12) % 12 + 1;
+          if (targetY * 12 + (targetM - 1) > nowMonthIdx) return Promise.resolve(null);
           return fetchMonth(y, m).then(function (list) {
             if (!list.length) return next();
             return step < 0 ? list[list.length - 1] : list[0];
@@ -2181,7 +2190,10 @@ window.XM = {
         }
         if (older) nav.appendChild(card(older, "prev", true));
         if (newer) nav.appendChild(card(newer, "next", false));
-        if (desc.parentNode) desc.parentNode.insertBefore(nav, desc);
+        if (desc.parentNode) {
+          var footEl = post.querySelector(".xm-postfoot");
+          desc.parentNode.insertBefore(nav, footEl && footEl.parentNode === desc.parentNode ? footEl : desc.nextSibling);
+        }
       }
 
       fetchMonth(year, month).then(function (items) {
@@ -2225,9 +2237,7 @@ window.XM = {
       var t2 = el("span", "xm-postfoot__brand");
       t2.textContent = "SPATIAL OS";
       foot.appendChild(t2);
-      var desc = post.querySelector(".postDesc");
-      if (desc && desc.parentNode === post) post.insertBefore(foot, desc.nextSibling);
-      else post.appendChild(foot);
+      post.appendChild(foot);
     }
 
     /* --- "/" 聚焦搜索框；Esc 失焦（在统一 Esc 分发器里处理） --- */

@@ -1043,15 +1043,23 @@
   color: var(--xm-text-muted);
 }
 
-/* 平台注入的 AIGC 标识：保留可读性，只压低存在感 */
+/* 平台注入的 AIGC 标识：保留可读性，只压低存在感；文章页挪到眉标行右端避免顶歪首行 */
 #cb_post_title_url .text-front-icon,
 .postTitle .text-front-icon {
   width: 15px;
   height: 15px;
   margin-right: var(--xm-s2);
   vertical-align: -2px;
-  opacity: 0.55;
+  opacity: 0.6;
   filter: grayscale(1);
+}
+#topics #cb_post_title_url .text-front-icon {
+  position: absolute;
+  top: -21.8px;
+  right: 0;
+  transform: translateY(-50%);
+  margin: 0;
+  vertical-align: initial;
 }
 
 #cnblogs_post_body img {
@@ -1167,7 +1175,11 @@
   justify-content: flex-end;
   align-items: center;
   gap: var(--xm-s2);
-  margin-bottom: var(--xm-s2) !important;
+  margin-bottom: 0 !important;
+}
+#div_digg > .diggword,
+#div_digg > .buryword {
+  display: none !important;
 }
 #div_digg .diggit,
 #div_digg .buryit {
@@ -1301,7 +1313,7 @@
 }
 #blog_post_info #div_digg {
   order: 2;
-  margin-left: auto !important;
+  margin-left: var(--xm-s3) !important;
 }
 
 /* ---------- 作者卡：一块内嵌浅玻璃，圆角方形头像 + 昵称 + 数据 + 关注 ---------- */
@@ -1426,6 +1438,13 @@
 }
 #post_next_prev a:hover {
   color: var(--xm-accent-text);
+}
+/* 主题上下篇卡已渲染时收起原生上下篇文字链，避免双份并存；未渲染时原生兜底保留 */
+#topics .post:has(> .xm-postnav) #post_next_prev {
+  display: none !important;
+}
+#topics .post > .postDesc {
+  margin-top: 22px;
 }
 
 /* ==========================================================================
@@ -1617,9 +1636,13 @@
   font-family: var(--xm-font-mono);
 }
 #blog-calendar::before {
-  content: "CALENDAR · 日历";
-  display: block;
-  margin-bottom: var(--xm-s3);
+  content: "日历";
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 14px;
+  padding-left: 22px;
+  background: linear-gradient(90deg, var(--xm-accent), var(--xm-accent-2)) left center / 14px 2px no-repeat;
   font-family: var(--xm-font-mono);
   font-size: 10.5px;
   font-weight: 600;
@@ -1669,7 +1692,7 @@
   color: var(--xm-text-muted);
 }
 #blogCalendar td.CalOtherMonthDay {
-  color: color-mix(in srgb, var(--xm-text-muted) 48%, transparent);
+  color: color-mix(in srgb, var(--xm-text-muted) 62%, transparent);
 }
 #blogCalendar td.CalToday,
 #blogCalendar td.CalTodayDay {
@@ -2866,8 +2889,16 @@ textarea {
   }
   #blog_post_info #div_digg {
     flex: 1 0 100%;
+    width: 100%;
     margin-top: var(--xm-s2) !important;
+    margin-left: 0 !important;
     justify-content: flex-start;
+  }
+  #blog_post_info #div_digg .diggit,
+  #blog_post_info #div_digg .buryit {
+    flex: 1 1 0;
+    margin: 0;
+    justify-content: center;
   }
 
   .xm-toc {
