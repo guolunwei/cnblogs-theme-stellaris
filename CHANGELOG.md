@@ -44,6 +44,7 @@
 - **上下篇跨月探测**：`initPostNav()` 原只探相邻 1 个月，404 即止且空结果不缓存；改为把 404 当空月、向首 / 末篇方向最多扫 6 个月命中最近一篇，并把「两侧都没有」写入 `sessionStorage`（`empty:true`，30 分钟）避免重复请求。
 - **回归套件失真**：`cdp-p4-verify.js` 修正过时的阅读时长断言（改在 `.post` 内查、正文之前）与 Esc 断言（改用 CDP `Input.dispatchKeyEvent` 真实按键，查 `dialog.open === false` 与 body 解锁），新增 390px 无横向溢出断言；`cdp-p4-verify.js` / `cdp-p4-fixcheck.js` 按失败数返回非零退出码，不再恒为 0；`cdp-verify.js` 增加桌面 / 390px 溢出断言与失败退出码。
 - **文档体积校正**：README 精简版 CSS 96 → 99 KB；`configuration.md` / `deployment.md` 的 `stellaris.js` 65 → 92 KB；`deployment.md` 页脚 58 → 80 KB；`tests/README.md` 校准结果文件与断言套件说明。
+- **主按钮顶高光像错位**（2026-12-27 反馈「好文要顶按钮不贴合」）：实心胶囊主按钮的 `inset 0 1px 0 var(--xm-highlight)` 在浅色主题下是 95% 不透明的 1px 白线，沿 999px 全圆胶囊上半弧走，看上去像内层胶囊错位。删除 `#green_channel_digg`、`.xm-hero__cta`（含 hover）与 `.xm-btn / .comment_btn / input[type="submit"] / button.xm-primary` 的内高光，只保留外发光；`--xm-highlight` 仅剩 Hero 轨道球高光点使用。
 
 ### 已知取舍
 

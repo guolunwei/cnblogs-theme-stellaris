@@ -32,7 +32,7 @@
 | 强调派生 | `--xm-accent-soft` / `-text` / `-line` | `rgba(124,146,255,.16)` / `#aebdff` / `rgba(147,168,255,.5)` |
 | 玻璃 pane | `--xm-pane` / `--xm-pane-deep` | `linear-gradient(180deg, rgba(255,255,255,.115), rgba(255,255,255,.045))` / `linear-gradient(180deg, rgba(30,34,52,.90), rgba(15,17,28,.86))` |
 | 玻璃边与影 | `--xm-pane-edge` / `--xm-pane-blur` / `--xm-shadow-pane` / `--xm-shadow-pane-hover` | `rgba(255,255,255,.20)` / `26px` / 顶部内高光 + 底部内暗线 + 悬浮阴影 / hover 提亮并加靛蓝外溢 |
-| 高光 | `--xm-highlight` / `--xm-highlight-soft` | `rgba(255,255,255,.25)` / `.08`（实心钮、浅玻璃片顶边） |
+| 高光 | `--xm-highlight` / `--xm-highlight-soft` | `rgba(255,255,255,.25)` / `.08`（`-highlight` 只用于 Hero 轨道球高光点；浅玻璃片与卡片顶边用 `-soft`） |
 | 品牌 | `--xm-brand-mark` / `--xm-brand-shadow` | 博客园个人头像图（`https://pic.cnblogs.com/face/1672306/20250303075532.png`）+ 落地光晕 |
 | 环境光 | `--xm-bloom-1/2/3` / `--xm-glow-color` / `--xm-spot` | `rgba(86,104,255,.30)` / `rgba(70,214,200,.18)` / `rgba(170,120,255,.20)` / `rgba(111,134,255,.18)` / `rgba(147,168,255,.20)`（光标光斑） |
 | 布局 | `--xm-page-w` / `--xm-read-w` / `--xm-read-w-wide` / `--xm-sidebar-w` / `--xm-tocrail-w` | `1220px`（页头 / 页脚壳宽）/ `882px`（文章页阅读舱 · 目录轨展开；带轨总宽 `calc(var(--xm-read-w) + 28px + var(--xm-tocrail-w))` = `1056px`）/ `1080px`（阅读舱 · 目录轨收起后自动加宽）/ `300px`（仅首页 · 列表 · 归档）/ `146px`（宽屏目录轨） |

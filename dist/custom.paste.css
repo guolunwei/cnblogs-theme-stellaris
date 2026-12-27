@@ -984,9 +984,7 @@ background: var(--xm-cta-bg);
 color: var(--xm-cta-fg);
 font-size: 14.5px;
 font-weight: 600;
-box-shadow:
-inset 0 1px 0 var(--xm-highlight),
-0 18px 44px -14px var(--xm-cta-glow);
+box-shadow: 0 18px 44px -14px var(--xm-cta-glow);
 transition:
 transform var(--xm-dur) var(--xm-ease),
 box-shadow var(--xm-dur) var(--xm-ease);
@@ -997,9 +995,7 @@ font-weight: 500;
 }
 .xm-hero__cta:hover {
 transform: translateY(-2px);
-box-shadow:
-inset 0 1px 0 var(--xm-highlight),
-0 24px 54px -14px var(--xm-cta-glow);
+box-shadow: 0 24px 54px -14px var(--xm-cta-glow);
 }
 .xm-hero__ghost {
 display: inline-flex;
@@ -1957,9 +1953,7 @@ background: var(--xm-accent-deep) !important;
 border-color: transparent !important;
 color: var(--xm-accent-contrast) !important;
 font-weight: 600;
-box-shadow:
-0 16px 34px -16px var(--xm-accent-line),
-inset 0 1px 0 var(--xm-highlight) !important;
+box-shadow: 0 16px 34px -16px var(--xm-accent-line) !important;
 }
 #green_channel #green_channel_digg:hover {
 background: var(--xm-accent-deep) !important;
@@ -2522,9 +2516,7 @@ border: 0;
 border-radius: var(--xm-r-button);
 background: var(--xm-accent-deep);
 color: var(--xm-accent-contrast);
-box-shadow:
-0 16px 34px -16px var(--xm-accent-line),
-inset 0 1px 0 var(--xm-highlight);
+box-shadow: 0 16px 34px -16px var(--xm-accent-line);
 font-family: var(--xm-font-sans);
 font-size: 13.5px;
 font-weight: 600;
