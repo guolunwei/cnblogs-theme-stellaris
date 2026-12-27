@@ -72,7 +72,7 @@
   `.xm-table-wrap`（正文表格横向滚动壳）、`.xm-empty`（空侧栏模块标记）、
   `.xm-hero`（首页 Hero，挂 `#main` 首位）——都**包裹 / 标记 / 依附平台已有节点**，不新建语义内容。
   0.6.0 阅读交互层就地注入：标题内 `.xm-anchor`、代码块内 `.xm-lang` 与块后 `.xm-fold`、
-  列表标题前 `.xm-crumb`、`.postDesc` 末尾 `.xm-copylink`、`.postDesc` 前 `.xm-postnav`、
+  列表标题前 `.xm-crumb`、`.postDesc` 末尾 `.xm-copylink`、`.postDesc` 后且 `.xm-postfoot` 前 `.xm-postnav`、
   `.postDesc` 后 `.xm-postfoot`、`#main` 末尾 `.xm-tocrail`（头部含 `.xm-tocrail__close`）、浮层 TOC 头部的 `.xm-toc__pin`、单图段落内 `.xm-figcap` / `.xm-figzoom`。
 
 ### 3.2 组合规则
@@ -114,7 +114,7 @@
 | 16 | 进度条 / sr-only / 页头品牌装饰 | `.xm-progress`（注入 3px `--xm-spectrum` 条）、`.xm-sr-only`（注入）、`#blogTitle::before` 个人头像品牌标（`--xm-brand-mark` 为头像图，`--xm-brand-shadow`） | 进度条宽度随滚动；装饰静态、无动效 | 无 | 进度条 `aria-hidden=true`；sr-only 用于 live 播报；装饰不占布局尺寸、不参与 reduced-motion | `--xm-spectrum/-brand-mark/-brand-shadow/-z-toast` |
 | 17 | 标题锚点 `.xm-anchor` | `h2 / h3` 末尾 `<button>`（`#`，`title` / `aria-label="复制本节链接"`） | 默认透明，`:hover / :focus-visible` 显形；触屏常显 0.6；点击即 `scrollIntoView({ block: "start", behavior: smooth, 受 scroll-margin-top 约束 })` 滚到本节；复制成功 `.is-done` + `✓` 1.6s 后还原 `#`，`history.replaceState` 写入 `#id`；失败仍已滚到本节并更新 hash | 无 | 按钮有固定 `aria-label`；复制走 `announce("已复制本节链接")`；不进入 `headingText()` 与 TOC 文本 | `--xm-accent-deep/-accent-contrast/-accent-soft/-r-chip/-fs-small` |
 | 18 | 宽屏目录轨 `.xm-tocrail` | `#main` 末尾 `<aside aria-label="文章目录">` + `.xm-tocrail__head`（标题 + `button.xm-tocrail__close[aria-label="收起目录"]`）+ `ol > li > a.xm-tocrail__link` | `≥1440px` 显示；文章页隐藏侧栏后与正文舱组成两栏（阅读区 `calc(var(--xm-read-w) + 28px + var(--xm-tocrail-w))` = 1056px）；点收起写 `html[data-xm-rail="off"]` → 隐藏轨道、单栏自动加宽到 1080px（正文 920px）、FAB 目录按钮恢复；活动项 `[aria-current="location"]` + `.is-active`；窄屏 `display:none` | 无 | 与浮层 TOC 共用 `updateSpy()`，同一时刻只有一组高亮；无标题时不注入；收起后焦点交给 FAB 目录按钮 | `--xm-read-w/-read-w-wide/-tocrail-w/-border/-bw/-text-muted/-accent/-accent-soft/-accent-text` |
-| 19 | 上下篇 `.xm-postnav` | `.postDesc` 前 `<nav aria-label="相邻文章">`，两张 `a.xm-postnav__card--prev/--next` | 仅一侧时 `.xm-postnav--next-only` 单卡居右；`sessionStorage` 缓存 30 分钟 | 无 | 方向文字「← 上一篇 / 下一篇 →」+ 标题文本；无相邻页时不注入 | `--xm-pane/-pane-edge/-shadow-pane/-r-card/-accent-text/-text-muted` |
+| 19 | 上下篇 `.xm-postnav` | `.postDesc` 后、`.xm-postfoot` 前 `<nav aria-label="相邻文章">`（存在时隐藏原生 `#post_next_prev`），两张 `a.xm-postnav__card--prev/--next` | 仅一侧时 `.xm-postnav--next-only` 单卡居右；`sessionStorage` 缓存 30 分钟 | 无 | 方向文字「← 上一篇 / 下一篇 →」+ 标题文本；无相邻页时不注入 | `--xm-pane/-pane-edge/-shadow-pane/-r-card/-accent-text/-text-muted` |
 | 20 | 面包屑 `.xm-crumb` + 复制链接 `.xm-copylink` + 署名 `.xm-postfoot` | `.postTitle` 前 `nav.xm-crumb > ol`；`.postDesc` 末尾 `button`；`.postDesc` 后 `div.xm-postfoot` | 复制链接成功「已复制」+ `.is-done` 1.6s | 无 | 当前项 `aria-current="page"`；复制按钮 `aria-label="复制文章链接"`，成功 `announce` | `--xm-text-muted/-accent-text/-accent-soft/-r-chip/-surface` |
 | 21 | 代码语言签 + 折叠 `.xm-lang` / `.xm-fold` | `pre` 内 `span.xm-lang[aria-hidden]`（`pre.xm-has-lang`）；>22 行 `pre.xm-foldable.is-folded` + 后插 `button.xm-fold` | 折叠态 `max-height:420px` + 底部渐隐；按钮「展开全部 ⇄ 收起」，`aria-expanded` 同步 | 无 | 语言签 `aria-hidden`；按钮 `aria-label="展开全部代码 / 收起代码"`；折叠后重开把 `pre` 滚回视口 | `--xm-code-ln-fg/-code-comment/-surface/-border-strong/-accent-text/-r-chip` |
 | 22 | 图片图注 `.xm-figcap` / `.xm-figzoom` | 仅「整段一张图」的 `<p>` 加 `.xm-figure`；追加 `span.xm-figcap` 与 `span.xm-figzoom[aria-hidden]` | 静态；内容观测器回调幂等重扫 | 无 | 图注文本取自 `alt / title`；角标仅装饰 | `--xm-text-muted/-fs-caption/-accent/-bg-elevated` |
