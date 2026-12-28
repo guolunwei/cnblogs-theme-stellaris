@@ -726,12 +726,14 @@
   color: var(--xm-text);
 }
 
+/* 标题统一 700、零字距：Windows 微软雅黑只有 400/700，600 会把中文顶到 700 而英文停在 600 */
 #cnblogs_post_body h1,
 #cnblogs_post_body h2,
 #cnblogs_post_body h3,
 #cnblogs_post_body h4 {
   margin: var(--xm-s8) 0 var(--xm-s4);
-  font-weight: 600;
+  font-weight: 700;
+  letter-spacing: 0;
   color: var(--xm-text);
   /* 运行时由 enhance.js measureHeader() 写入 --xm-header-offset；
      JS 未执行时兜底 104px，与 #sideBar top 共用同一变量。 */
@@ -742,7 +744,6 @@
 #cnblogs_post_body h1 {
   font-size: var(--xm-fs-h1);
   line-height: var(--xm-lh-h1);
-  font-weight: 600;
 }
 /* 二级标题：左侧一条 4px 圆角靛蓝竖标 */
 #cnblogs_post_body h2 {
@@ -752,7 +753,6 @@
   border: 0;
   font-size: var(--xm-fs-h2);
   line-height: var(--xm-lh-h2);
-  letter-spacing: -0.02em;
 }
 #cnblogs_post_body h2::before {
   content: "";
@@ -768,7 +768,6 @@
   margin: 32px 0 10px;
   font-size: var(--xm-fs-h3);
   line-height: var(--xm-lh-h3);
-  letter-spacing: -0.01em;
 }
 /* 三级标题：行首一颗青绿圆点 */
 #cnblogs_post_body h3::before {
@@ -784,7 +783,6 @@
 #cnblogs_post_body h4 {
   margin: 24px 0 8px;
   font-size: var(--xm-fs-body);
-  font-weight: 600;
   line-height: var(--xm-lh-h3);
   color: var(--xm-text-secondary);
 }
@@ -850,20 +848,22 @@
   background: var(--xm-border);
 }
 
-#cnblogs_post_body strong {
-  font-weight: 650;
+#cnblogs_post_body strong,
+#cnblogs_post_body b {
+  font-weight: 700;
   color: var(--xm-text);
 }
 
-/* 行内代码：圆角小玻璃片 */
+/* 行内代码：中性浅底 + 500 字重，不与加粗正文抢层级 */
 #cnblogs_post_body :not(pre) > code {
-  padding: 2px 7px 3px;
-  background: var(--xm-code-bg);
-  border: var(--xm-bw) solid var(--xm-code-border);
+  padding: 1px 6px 2px;
+  background: color-mix(in srgb, var(--xm-text) 6%, transparent);
+  border: var(--xm-bw) solid color-mix(in srgb, var(--xm-text) 10%, transparent);
   border-radius: var(--xm-r-inline);
   font-family: var(--xm-font-mono);
   font-size: 0.88em;
-  color: var(--xm-accent-text);
+  font-weight: 500;
+  color: var(--xm-text);
 }
 
 /* mac 三点由平台用 box-shadow 画出，颜色走 CSS 变量（深浅两套代码底共用三点色）。 */

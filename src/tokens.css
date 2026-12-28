@@ -125,7 +125,6 @@
   --xm-header-blur: 26px;
 
   /* ---------- 代码：深色底 + One Dark；浅色底 + One Light 在下方浅色块覆写 ---------- */
-  --xm-code-bg: rgba(255, 255, 255, 0.07);
   --xm-code-border: rgba(255, 255, 255, 0.14);
   --xm-code-block-bg: #0c0f1a;
   --xm-code-block-fg: #dfe5f2;
@@ -320,7 +319,6 @@
       0 0 0 1px rgba(16, 24, 52, 0.05);
     --xm-shadow-header: 0 16px 30px -24px rgba(42, 56, 110, 0.45);
 
-    --xm-code-bg: rgba(79, 99, 230, 0.08);
     --xm-code-border: rgba(79, 99, 230, 0.24);
     --xm-code-block-bg: #f5f7fb;
     --xm-code-block-fg: #1c2233;
@@ -431,7 +429,6 @@ html[data-theme="light"] {
     0 0 0 1px rgba(16, 24, 52, 0.05);
   --xm-shadow-header: 0 16px 30px -24px rgba(42, 56, 110, 0.45);
 
-  --xm-code-bg: rgba(79, 99, 230, 0.08);
   --xm-code-border: rgba(79, 99, 230, 0.24);
   --xm-code-block-bg: #f5f7fb;
   --xm-code-block-fg: #1c2233;

@@ -53,8 +53,8 @@
 | 列表标题 `.forFlow > .day > .postTitle` | 18.5px | 600 | 1.35 | -0.022em |
 | 文章标题 `#cb_post_title_url` | `clamp(28px, 3.4vw, 42px)` | 650 | 1.18 | -0.03em |
 | 正文 `#cnblogs_post_body` | 16.5px | 400 | 1.9 | 0 |
-| 正文 `h2` | 25px | 600 | 1.4 | -0.02em |
-| 正文 `h3` | 18px | 600 | 1.5 | -0.01em |
+| 正文 `h1–h4` | 28 / 25 / 18 / 16.5px | 700 | 1.28 / 1.4 / 1.5 / 1.5 | 0 |
+| 正文 `strong` / `b` | 继承正文（16.5px） | 700 | 1.9 | 0 |
 | 摘要 | 13.8px（Hero lede 16px） | 400 | 1.7（Hero 1.8） | 0 |
 | 等宽读数（日期 / 阅读时长 / 序号 / 元信息） | 11–11.5px | 400–600 | 1.5 | 0.04–0.18em |
 
@@ -92,12 +92,13 @@
 - `blockquote`：浅玻璃底（`--xm-surface`）+ 细边 + 左侧 3px 靛蓝竖边，圆角 `4px 18px 18px 4px`。
 - `hr`：1px 发丝线；`img`：18px 圆角 + 细边。
 - 表格：圆角 16 外框放在 `.xm-table-wrap` 上（窄屏横滑不带走描边）；表头用 8% 主色混入 `--xm-bg-elevated` 的柔色底 + 20% 主色细底线（不用 `--xm-border-strong`，避免黑线突兀）；偶数行 3.5% 主色斑马纹，行间 65% `--xm-border` 细横线，hover 高亮到 `td`（盖住斑马色），最后一行去底边；全部表格规则带 `table:not(.hljs-ln)` 排除代码行号表。
-- 互动条：`#green_channel` 四颗胶囊，主按钮「好文要顶」靛蓝实心；`#div_digg` 两枚胶囊（推荐为淡靛底）；`#author_profile` 是 pane 内的一层浅玻璃（圆角 22），头像圆角方形 44px（圆角 15px）。
+- 互动条：`#green_channel` 四颗胶囊，主按钮「好文要顶」靛蓝实心；`#div_digg` 两枚胶囊（未投票同为灰边胶囊，投票后深蓝底白字）；`#author_profile` 是 pane 内的一层浅玻璃（圆角 22），头像圆角方形 44px（圆角 15px）。
 
 ### 6.3 代码块
 
 - 代码块与语法高亮同源随模式切换（`--xm-code-*`）：深色为深底 `#0c0f1a` + Atom One Dark，浅色为浅底 `#f5f7fb` + One Light 调色板，由主题显式覆盖平台的 `prefers-color-scheme` 分支；18px 圆角、1px 细边、`--xm-shadow-code`（顶部内高光 + 悬浮影）。首页 Hero 宣传卡的 `stellaris.css` 代码区 `.xm-hero__code` 复用同一底色、前景与关键字 / 数值 / 字符串三色，深浅各自一致。
-- 行内代码：`--xm-code-bg` 圆角 8px 小玻璃片，文字 `--xm-accent-text`。
+- 加粗与标题字重：正文 `strong / b` 与 `h1–h4` 统一 700、标题 `letter-spacing: 0`。Windows 微软雅黑只有 400 / 700 两档（600 / 650 在中文上顶到 Bold 700，拉丁 Inter 却停在 600 / 650），统一写 700 才能让同一句里的中英文粗度一致，且避免负字距把汉字笔画挤紧。
+- 行内代码：中性小玻璃片（背景 `color-mix(in srgb, var(--xm-text) 6%, transparent)`、描边 10% 混色、圆角 `--xm-r-inline`），文字 `--xm-text`、JetBrains Mono 500、`0.88em`，padding `1px 6px 2px`；不再用蓝字蓝边胶囊，避免在长段落里与加粗正文争抢视觉焦点。
 - 行号槽与复制按钮仍按原契约：复制按钮胶囊，hover 代码块才显形（触屏常显）；mac 三点保留真实红黄绿。
 - 右侧滚动、`tab-size: 2`、13px / 1.7 行高；≤640px 收到 12.5px 并取消负外边距。
 
