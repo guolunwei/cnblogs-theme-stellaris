@@ -1851,11 +1851,11 @@ font-weight: bold;
 }
 .xm-table-wrap {
 margin: 24px 0;
+border: var(--xm-bw) solid var(--xm-border);
+border-radius: 16px;
+background: var(--xm-bg-elevated);
 overflow-x: auto;
 overscroll-behavior-x: contain;
-}
-.xm-table-wrap > table {
-margin: 0;
 }
 #cnblogs_post_body table {
 width: 100%;
@@ -1864,29 +1864,39 @@ border-collapse: separate;
 border-spacing: 0;
 border: var(--xm-bw) solid var(--xm-border);
 border-radius: 16px;
-background: var(--xm-surface);
+background: var(--xm-bg-elevated);
 overflow: hidden;
 font-size: var(--xm-fs-small);
 }
-#cnblogs_post_body th,
-#cnblogs_post_body td {
-padding: 10px 14px;
+#cnblogs_post_body .xm-table-wrap > table {
+margin: 0;
 border: 0;
-border-bottom: var(--xm-bw) solid var(--xm-border);
-text-align: left;
+border-radius: 0;
+background: transparent;
 }
-#cnblogs_post_body tbody tr:last-child td {
+#cnblogs_post_body table:not(.hljs-ln) th,
+#cnblogs_post_body table:not(.hljs-ln) td {
+padding: 12px 16px;
+border: 0;
+border-bottom: var(--xm-bw) solid color-mix(in srgb, var(--xm-border) 65%, transparent);
+text-align: left;
+transition: background-color var(--xm-dur-fast) var(--xm-ease);
+}
+#cnblogs_post_body table:not(.hljs-ln) tbody tr:last-child td {
 border-bottom: 0;
 }
-#cnblogs_post_body thead th {
-background: none;
-border-bottom: var(--xm-bw) solid var(--xm-border-strong);
+#cnblogs_post_body table:not(.hljs-ln) thead th {
+background: color-mix(in srgb, var(--xm-accent) 8%, var(--xm-bg-elevated));
+border-bottom: var(--xm-bw) solid color-mix(in srgb, var(--xm-accent) 20%, transparent);
 font-family: var(--xm-font-mono);
 font-size: 11px;
-font-weight: 500;
+font-weight: 600;
 letter-spacing: 0.1em;
 text-transform: uppercase;
-color: var(--xm-text-muted);
+color: var(--xm-text);
+}
+#cnblogs_post_body table:not(.hljs-ln) tbody tr:nth-child(even) td {
+background: color-mix(in srgb, var(--xm-accent) 3.5%, transparent);
 }
 #cb_post_title_url .text-front-icon,
 .postTitle .text-front-icon {
@@ -3545,6 +3555,10 @@ border-radius: 14px;
 .xm-table-wrap > table {
 min-width: 460px;
 }
+#cnblogs_post_body table:not(.hljs-ln) th,
+#cnblogs_post_body table:not(.hljs-ln) td {
+padding: 10px 12px;
+}
 #blog_post_info #green_channel {
 display: grid;
 grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -3710,8 +3724,8 @@ white-space: pre;
 .postCon pre table.hljs-ln .hljs-ln-n::before {
 color: var(--xm-code-ln-fg);
 }
-#cnblogs_post_body table:not(.hljs-ln) tbody tr:hover {
-background: var(--xm-surface-hover);
+#cnblogs_post_body table:not(.hljs-ln) tbody tr:hover td {
+background: var(--xm-accent-soft);
 }
 #cnblogs_post_body img[data-xm-zoom="1"],
 .postCon img[data-xm-zoom="1"] {

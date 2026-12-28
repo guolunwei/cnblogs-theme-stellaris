@@ -1000,17 +1000,16 @@
   font-weight: bold;
 }
 
-/* 表格：横向滚动容器由 enhance.js 包好，窄屏不挤压列宽 */
+/* 表格：横向滚动容器由 enhance.js 包好，外框放在容器上，窄屏横滑不带走圆角描边 */
 .xm-table-wrap {
   margin: 24px 0;
+  border: var(--xm-bw) solid var(--xm-border);
+  border-radius: 16px;
+  background: var(--xm-bg-elevated);
   overflow-x: auto;
   overscroll-behavior-x: contain;
 }
-.xm-table-wrap > table {
-  margin: 0;
-}
 
-/* 表格：圆角玻璃片，只留横线 */
 #cnblogs_post_body table {
   width: 100%;
   margin: 24px 0;
@@ -1018,29 +1017,39 @@
   border-spacing: 0;
   border: var(--xm-bw) solid var(--xm-border);
   border-radius: 16px;
-  background: var(--xm-surface);
+  background: var(--xm-bg-elevated);
   overflow: hidden;
   font-size: var(--xm-fs-small);
 }
-#cnblogs_post_body th,
-#cnblogs_post_body td {
-  padding: 10px 14px;
+#cnblogs_post_body .xm-table-wrap > table {
+  margin: 0;
   border: 0;
-  border-bottom: var(--xm-bw) solid var(--xm-border);
-  text-align: left;
+  border-radius: 0;
+  background: transparent;
 }
-#cnblogs_post_body tbody tr:last-child td {
+#cnblogs_post_body table:not(.hljs-ln) th,
+#cnblogs_post_body table:not(.hljs-ln) td {
+  padding: 12px 16px;
+  border: 0;
+  border-bottom: var(--xm-bw) solid color-mix(in srgb, var(--xm-border) 65%, transparent);
+  text-align: left;
+  transition: background-color var(--xm-dur-fast) var(--xm-ease);
+}
+#cnblogs_post_body table:not(.hljs-ln) tbody tr:last-child td {
   border-bottom: 0;
 }
-#cnblogs_post_body thead th {
-  background: none;
-  border-bottom: var(--xm-bw) solid var(--xm-border-strong);
+#cnblogs_post_body table:not(.hljs-ln) thead th {
+  background: color-mix(in srgb, var(--xm-accent) 8%, var(--xm-bg-elevated));
+  border-bottom: var(--xm-bw) solid color-mix(in srgb, var(--xm-accent) 20%, transparent);
   font-family: var(--xm-font-mono);
   font-size: 11px;
-  font-weight: 500;
+  font-weight: 600;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--xm-text-muted);
+  color: var(--xm-text);
+}
+#cnblogs_post_body table:not(.hljs-ln) tbody tr:nth-child(even) td {
+  background: color-mix(in srgb, var(--xm-accent) 3.5%, transparent);
 }
 
 /* 平台注入的 AIGC 标识：保留可读性，只压低存在感；文章页挪到眉标行右端避免顶歪首行 */
@@ -2877,6 +2886,10 @@ textarea {
   .xm-table-wrap > table {
     min-width: 460px;
   }
+  #cnblogs_post_body table:not(.hljs-ln) th,
+  #cnblogs_post_body table:not(.hljs-ln) td {
+    padding: 10px 12px;
+  }
 
   /* 互动条：窄屏 4 颗动作按钮改等宽 2×2，推荐/反对独占下一行右对齐 */
   #blog_post_info #green_channel {
@@ -3059,9 +3072,9 @@ pre.has-ln:has(table.hljs-ln) > .xm-code-ln {
 .postCon pre table.hljs-ln .hljs-ln-n::before {
   color: var(--xm-code-ln-fg);
 }
-/* 代码表格的行不参与正文表格的 hover 高亮 */
-#cnblogs_post_body table:not(.hljs-ln) tbody tr:hover {
-  background: var(--xm-surface-hover);
+/* 正文表格 hover 高亮到单元格以盖住斑马底色；代码表格的行不参与 */
+#cnblogs_post_body table:not(.hljs-ln) tbody tr:hover td {
+  background: var(--xm-accent-soft);
 }
 
 /* 可点开灯箱的正文图片给放大镜指针（标记由 enhance.js 的 data-xm-zoom 写入） */

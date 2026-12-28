@@ -40,6 +40,7 @@
   - 底部广告与推广清理：`keep.css` 补藏 `#blog_c1 / #blog_c2 / .below-post-card`（黑底广告图与「编辑推荐」推广列表）、`#ad_text_under_commentbox / .ad_text_commentbox` 等。
   - 底部互动按钮组：桌面 `#div_digg` 与 `#green_channel` 紧凑排成一组（隐藏空的直属 `.diggword/.buryword` 节点）；≤640px 推荐 / 反对两枚与上方 2×2 网格同宽严格对齐（清除遗留的 `margin-left`）。
   - 侧栏日历标题统一为「渐变短线 + 日历」；非本月日期混色比例 48% → 62%；浅色 `--xm-text-muted` 由 `#5d6780` 微调到 `#535c74`（小字对比度提升）。
+- 表格去黑线并重做斑马纹（2026-12-28 反馈「表格里面的黑色线条感觉有些突兀…加上斑马纹理」，选方案 A）：表头底边线由不透明的 `--xm-border-strong`（浅色 `#737b90` 看着像黑线）改为 20% 主色细线 + 8% 主色柔色表头底；偶数行加 3.5% 主色斑马纹，行间横线降为 65% `--xm-border`；单元格 padding 增至 `12px 16px`（≤640px `10px 12px`）；hover 改为高亮到 `td`（`--xm-accent-soft`）以盖住斑马色；外框圆角 16 移到 `.xm-table-wrap` 上，窄屏横滑不带走描边；所有单元格规则限定 `table:not(.hljs-ln)`，不污染代码行号表。
 - 「推荐」按钮不再未点就高亮（2026-12-28 反馈「这个推荐为什么要特别显示」选方案 A）：`#div_digg .diggit` 去掉常驻 `--xm-accent-soft` / `--xm-accent` 蓝边浅蓝底，与 `.buryit` 统一为 `--xm-text-secondary` + `--xm-surface` 灰边胶囊；仅真正投票后（`.diggit_on` / `.buryit_on`，含 hover）显示 `--xm-accent-deep` 深蓝底 + `--xm-accent-contrast` 白字。hover 预览态不变。
 - 日历「今天」数字看不清（2026-12-27 反馈）：当天有归档时 `td.CalTodayDay` 内是 `<a><u>27</u></a>`，被通用规则 `#blogCalendar td a` 染成 `--xm-accent-text`（浅蓝）叠在 `--xm-accent-deep` 深蓝底上，且带下划线。追加 `td.CalToday / td.CalTodayDay` 下 `a`（含 `:hover`）`color: var(--xm-accent-contrast)`（白字 ≥6.6:1）与 `u { text-decoration: none }`。
 - 评论编辑器外框变柔（2026-12-27 反馈「不用实线，外面更柔和」）：`#comment_form_container .comment_textarea` 的描边由 `--xm-border-strong`（1px 实线深灰）改为 `--xm-border`（与玻璃舱外框同一档 10% 透明细线）+ `inset 0 1px 2px var(--xm-border)` 轻内阴影，聚焦仍换 `--xm-accent` 描边 + 4px `--xm-accent-soft` 光圈。

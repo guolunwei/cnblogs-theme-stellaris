@@ -91,7 +91,7 @@
 - `h2`：左侧 4px `--xm-accent` 圆角竖标（`::before`，高 1em），不是下划线也不是整条色带；`h3`：行首 7px 圆点（`--xm-accent-2`）。
 - `blockquote`：浅玻璃底（`--xm-surface`）+ 细边 + 左侧 3px 靛蓝竖边，圆角 `4px 18px 18px 4px`。
 - `hr`：1px 发丝线；`img`：18px 圆角 + 细边。
-- 表格：圆角 16 的浅玻璃片，只留横线，`thead` 等宽大写字，最后一行去掉底边。
+- 表格：圆角 16 外框放在 `.xm-table-wrap` 上（窄屏横滑不带走描边）；表头用 8% 主色混入 `--xm-bg-elevated` 的柔色底 + 20% 主色细底线（不用 `--xm-border-strong`，避免黑线突兀）；偶数行 3.5% 主色斑马纹，行间 65% `--xm-border` 细横线，hover 高亮到 `td`（盖住斑马色），最后一行去底边；全部表格规则带 `table:not(.hljs-ln)` 排除代码行号表。
 - 互动条：`#green_channel` 四颗胶囊，主按钮「好文要顶」靛蓝实心；`#div_digg` 两枚胶囊（推荐为淡靛底）；`#author_profile` 是 pane 内的一层浅玻璃（圆角 22），头像圆角方形 44px（圆角 15px）。
 
 ### 6.3 代码块
