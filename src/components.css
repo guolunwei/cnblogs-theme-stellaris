@@ -1261,18 +1261,22 @@
   line-height: inherit;
   text-indent: 0 !important;
 }
-#div_digg .diggit {
-  color: var(--xm-accent-text);
-  background: var(--xm-accent-soft) !important;
-  border-color: var(--xm-accent) !important;
-}
+#div_digg .diggit,
 #div_digg .buryit {
   color: var(--xm-text-secondary);
   background: var(--xm-surface) !important;
+  border-color: var(--xm-border-strong) !important;
+}
+#div_digg .diggit.diggit_on:hover,
+#div_digg .buryit.buryit_on:hover {
+  background: var(--xm-accent-deep) !important;
+  border-color: transparent !important;
 }
 #div_digg .diggit_on,
+#div_digg .buryit_on,
 #div_digg .diggit_on .diggnum,
-#div_digg .diggit_on .diggword {
+#div_digg .diggit_on .diggword,
+#div_digg .buryit_on .burynum {
   color: var(--xm-accent-contrast) !important;
 }
 #div_digg .clear {
