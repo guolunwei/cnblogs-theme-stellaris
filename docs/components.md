@@ -137,8 +137,8 @@
 - `.xm-copy` 是 `<button type=button>`；行号槽 `aria-hidden=true` + `user-select:none` 且不进复制文本。
 - 键盘快捷键只有一个：`/` 在非输入状态下聚焦页面上第一个可见搜索框并全选，`Esc` 失焦；页面没有搜索框时
   不拦截按键、不新建搜索框。
-- 归档时间轴占用 `.entrylistItem::before`（圆点）与 `::after`（连线），因此 `.entrylistItem` **不参与**
-  光标光斑（光斑的 `::after` 列表里没有它）；月归档 `.postSeparator` 在 `:has(> .entrylistItem)` 时隐藏。
+- `.entrylistItem` **不参与**光标光斑（光斑的 `::after` 列表里没有它）；月归档不画时间轴圆点与连线、不留左缩进，
+  有条目时 `.postSeparator` 在 `:has(> .entrylistItem)` 下隐藏；`.entrylistDescription` 无底线与内距，避免空白 `.post-list-desc` 撑出孤线。
 - 上下篇只读平台月归档列表（`.entrylistItemTitle` / `.entrylistposttitle > a`），按列表顺序推断 prev / next，
   不改平台 DOM、不发起额外渲染；请求失败或无结果时整个 `nav` 不出现。
 - 代码块 mac 三点通过**覆写平台变量** `--mac-style-color-red/orange/green` 换色，而不是覆盖选择器；

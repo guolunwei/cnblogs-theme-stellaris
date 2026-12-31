@@ -99,7 +99,7 @@ CDP 用 `Emulation.setDeviceMetricsOverride`、`Emulation.setTouchEmulationEnabl
 | `blogLogo` | `initLogo()` 直接 return，不新建 img、不留空心圈 |
 | `codeBlocks` 空 | 不加复制按钮 / 行号槽 / **不注册 `lnObs`** |
 | `postBody` 与 `mainContent` 均缺失 | 不注入跳转正文链接（`.xm-skip`）与目标锚点 |
-| 月归档列表为空 / 无 `.entrylistItem` | 不画时间轴（`:has()` 不匹配）；`.postSeparator` 保持平台原样 |
+| 月归档列表为空 / 无 `.entrylistItem` | 月归档均不画时间轴圆点 / 连线；无 `.entrylistItem` 时 `.postSeparator` 保持平台原样 |
 | 当月归档页取不到 / 无匹配篇目 | `.xm-postnav` 整个不注入，无空 `nav` |
 | 页面无可见搜索框 | `/` 不拦截、不聚焦任何元素 |
 | 组件内部异常 | 独立 try/catch；catch 里**不写 DOM、不 toast**；仅 `XM.debug===true` 时一条 `console.warn` |

@@ -864,6 +864,29 @@ mask-image: linear-gradient(to right, var(--xm-text) calc(100% - 20px), transpar
 mask-image: none;
 }
 }
+@media (max-width: 900px) {
+#blogTitle,
+#navList,
+.xm-head-rss,
+.xm-head-actions .xm-fab__btn {
+background: var(--xm-bg-elevated);
+-webkit-backdrop-filter: none;
+backdrop-filter: none;
+box-shadow: var(--xm-shadow-pane);
+transition: none;
+}
+#header.is-stuck #blogTitle,
+#header.is-stuck #navList,
+#header.is-stuck .xm-head-rss,
+#header.is-stuck .xm-head-actions .xm-fab__btn {
+background: var(--xm-bg-elevated);
+border-color: var(--xm-border);
+box-shadow: var(--xm-shadow-pane);
+}
+#header::before {
+display: none;
+}
+}
 @media (max-width: 640px) {
 #home {
 padding: 0 14px var(--xm-s14);
@@ -890,9 +913,6 @@ display: none !important;
 .xm-head-actions {
 order: 2;
 margin-left: auto;
-}
-#header.is-stuck::before {
-border-radius: 28px;
 }
 #navigator {
 order: 3;
@@ -3355,7 +3375,11 @@ border-radius: 2px;
 vertical-align: middle;
 background: linear-gradient(90deg, var(--xm-accent), var(--xm-accent-2));
 }
-#mainContent .forFlow .entrylistDescription,
+#mainContent .forFlow .entrylistDescription {
+margin: 0;
+padding: 0;
+border: 0;
+}
 #mainContent .forFlow .entrylistPosttitle {
 margin: 0 0 var(--xm-s3);
 padding-bottom: var(--xm-s2);
@@ -4247,35 +4271,6 @@ color: var(--xm-text);
 #mainContent .forFlow .entrylist:has(> .entrylistItem) > .postSeparator {
 display: none;
 }
-#mainContent .forFlow .entrylist:has(> .entrylistItem) > .entrylistItem {
-margin-left: 30px;
-}
-#mainContent .forFlow .entrylist:has(> .entrylistItem) > .entrylistItem::before {
-content: "";
-position: absolute;
-left: -27px;
-top: 24px;
-z-index: 1;
-width: 10px;
-height: 10px;
-border: 2px solid var(--xm-accent);
-border-radius: 50%;
-background: var(--xm-bg-elevated);
-box-shadow: 0 0 0 4px var(--xm-accent-soft);
-}
-#mainContent
-.forFlow
-.entrylist:has(> .entrylistItem)
-> .entrylistItem:has(~ .entrylistItem)::after {
-content: "";
-position: absolute;
-left: -23px;
-top: 29px;
-bottom: -41px;
-width: 2px;
-background: color-mix(in srgb, var(--xm-border-strong) 40%, transparent);
-pointer-events: none;
-}
 #cnblogs_post_body p.xm-figure {
 position: relative;
 width: fit-content;
@@ -4482,18 +4477,6 @@ text-align: left;
 }
 .xm-crumb__current {
 max-width: 22ch;
-}
-#mainContent .forFlow .entrylist:has(> .entrylistItem) > .entrylistItem {
-margin-left: 22px;
-}
-#mainContent .forFlow .entrylist:has(> .entrylistItem) > .entrylistItem::before {
-left: -20px;
-}
-#mainContent
-.forFlow
-.entrylist:has(> .entrylistItem)
-> .entrylistItem:has(~ .entrylistItem)::after {
-left: -16px;
 }
 #comment_form_container {
 padding: 16px;

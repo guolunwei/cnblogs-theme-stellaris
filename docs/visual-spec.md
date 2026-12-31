@@ -39,7 +39,7 @@
 
 - 一扇 pane = `background: var(--xm-pane)` + `1px solid var(--xm-border)` + `border-radius: var(--xm-r-card)`（28px）+ `--xm-shadow-pane`。
 - **一屏最多两层玻璃**：页面级的 pane（首页信息流 `#mainContent .forFlow:has(> .day)`、`#topics`、侧栏模块、`.entrylistItem`）里面只允许再嵌一层「浅玻璃」（`--xm-surface`，如作者卡、引用块、表格底、tag chip），不允许再套 pane。三层以上就糊了。
-- `backdrop-filter` 只给页头各岛、侧栏模块、TOC（以及 Hero 里的浮窗 / 小卡）：面积小、位置固定。信息流 pane / `#topics` 这类整屏大的容器不挂，滚动性能优先。
+- `backdrop-filter` 只给桌面页头各岛、侧栏模块、TOC（以及 Hero 里的浮窗 / 小卡）：面积小、位置固定。信息流 pane / `#topics` 这类整屏大的容器不挂，≤900px 页头各岛也不挂（实色不透明底），滚动性能优先。
 - pane 圆角统一 28px；内嵌浅玻璃 22–24px；chip / 按钮是全圆胶囊 `999px`；输入框 16px；代码块 18px；行内代码 8px。
 - 1px 高光细线（`linear-gradient(90deg, transparent, var(--xm-pane-edge), transparent)`）只出现在信息流 pane、`#topics` 与 `.day` 的 `::before`，左右各留 10% 淡出。
 
@@ -116,15 +116,15 @@
 
 - `#header`：`position: sticky; top: 12px`，自身透明无框，内含三座彼此分开的玻璃岛：品牌胶囊 `#blogTitle`（左）、绝对居中的导航胶囊 `#navList`（中）、动作岛 `.xm-head-actions`（右，RSS 胶囊 + 主题圆钮）。
 - 三座岛共用同一玻璃配方：`--xm-pane` 底 + 1px `--xm-border` + 圆角 999 + `--xm-shadow-pane` + `blur(var(--xm-header-blur)) saturate(170%)`；品牌岛高 48px、导航岛高 48px 内边距 4px；动作岛里 RSS 高 40px（等宽 11px、`letter-spacing:.14em`），主题圆钮 42px 圆形（从右下角 FAB 迁入）。
-- 滚动后 `.is-stuck`：每座岛描边提到 `--xm-pane-edge`、背景切 `--xm-pane-deep` 并叠 `--xm-shadow-header`，同时 `#header::before` 在岛间垫一层 `--xm-pane-deep` 纯色托底（不再叠 `backdrop-filter`，避免与子岛毛玻璃嵌套采样导致滚动抖动），避免正文从岛缝透出叠字。
+- 桌面（>900px）滚动后 `.is-stuck`：每座岛描边提到 `--xm-pane-edge`、背景切 `--xm-pane-deep` 并叠 `--xm-shadow-header`，同时 `#header::before` 在岛间垫一层 `--xm-pane-deep` 纯色托底（不再叠 `backdrop-filter`），避免正文从岛缝透出叠字。≤900px 顶栏各岛改实色 `--xm-bg-elevated`、不挂 `backdrop-filter`、托底 `display:none`，且 `.is-stuck` 与普通态样式完全一致——避免 iOS Safari 上 sticky 子级毛玻璃逐帧重采样和阈值处样式过渡引起吸顶抖动。
 - 品牌 `#blogTitle::before`：26px 圆角方块（圆角 9px），`--xm-brand-mark` 为博客园个人头像（`center / cover` 裁切），首页站点卡 `.xm-hero__ava` 复用同一张头像。
 - 导航项胶囊（`13.5px / 500`）；当前项（`.is-current`）用 `--xm-surface-active` 亮面 + `--xm-text` + `--xm-shadow-nav-active`。
-- ≤760px：导航脱离绝对居中改为顺序排布；导航实际溢出时 `#navigator.is-overflowing` 右缘 20px 渐隐作滑动提示，滚到最右加 `.is-scroll-end` 取消渐隐；≤640px：页头改为两行（第一行品牌岛 44px + 右侧主题圆钮 40px，第二行整宽导航胶囊 44px、可见项 `space-evenly` 均分，RSS 隐藏）；吸顶 `#header::before` 圆角收为 28px；无博客 logo 时平台占位 `logo.gif` 仍隐藏。
+- ≤760px：导航脱离绝对居中改为顺序排布；导航实际溢出时 `#navigator.is-overflowing` 右缘 20px 渐隐作滑动提示，滚到最右加 `.is-scroll-end` 取消渐隐；≤640px：页头改为两行（第一行品牌岛 44px + 右侧主题圆钮 40px，第二行整宽导航胶囊 44px、可见项 `space-evenly` 均分，RSS 隐藏）；无博客 logo 时平台占位 `logo.gif` 仍隐藏。
 - 横向溢出兜底：`#home { overflow-x: clip }` 裁掉 Hero 轨道环 / 浮卡越出右缘的装饰（`clip` 不建滚动容器，sticky 顶栏不受影响），首页 360–1600px 均不产生横向滚动条。
 
 ### 6.6 归档 / 标签 / 分类
 
-- 月归档：`entrylistTitle` 是渐变短线 + 等宽大写的分组标签；每篇 `.entrylistItem` 是一扇玻璃 pane（圆角 22，`padding 18px 22px`，hover 同 `.day` 轻抬）。
+- 月归档：`entrylistTitle` 是渐变短线 + 等宽大写的分组标签；每篇 `.entrylistItem` 是一扇玻璃 pane（圆角 22，`padding 18px 22px`，hover 同 `.day` 轻抬），不画时间轴圆点 / 连线、不左移缩进，卡片与页头、侧栏左缘严格对齐；`.entrylistDescription` 内常只有空白字符的 `.post-list-desc`（高度 0 但 `:empty` 不命中），故去掉其底线与内距，避免标题下多一条孤线。
 - 日归档复用 `.day` 结构；两套并存，互不嵌套。
 - 标签云：浅玻璃胶囊（`--xm-surface` + 细边），hover 淡靛底 + 靛蓝边 + `--xm-accent-text`；等权，不做字号加权。
 
@@ -142,14 +142,14 @@
 - **标题锚点 `.xm-anchor`**：`h2 / h3` 末尾 0.72em 的 `#`，默认透明、hover / focus-visible 才显形，触屏 0.6 透明度常显；点击先平滑滚到本节（标题对齐 `scroll-margin-top`，避开吸顶头），复制成功时 1.6s 变实心 `--xm-accent-deep` 底 + `✓`（白字），并把 `#id` 写进地址栏；剪贴板被拒仍滚到本节；`aria-label="复制本节链接"`。
 - **宽屏目录轨 `.xm-tocrail`**：`≥1440px` 出现在文章页的第二栏（文章页侧栏已隐藏，阅读区 = 正文舱 882 + 栏距 28 + 轨 146 = 1056px；轨宽 `--xm-tocrail-w: 146px`），不画玻璃 pane、无外框无投影：只有一条 1px 竖导轨 + 单行截断的小字条目（active 项左侧 2px `--xm-accent` 竖条 + 淡靛渐隐底），吸顶偏移与 h2 锚点共用 `--xm-header-offset`；标题行右侧有 24px 的双箭头收起按钮（`.xm-tocrail__close`，SVG 双 chevron 图标），点击后 `data-xm-rail="off"` 收起轨道并自动加宽到 1080px（正文 920px）；此宽度下隐藏 FAB 目录按钮，收起或窄屏时回到浮层 TOC。
 - **目录轨收起 / 固定**：收起入口只在目录轨标题栏右侧放一个 24px 透明底图标按钮（hover 淡靛底），浮层 TOC 头部的 `.xm-toc__pin`（「固定目录到侧边」）仅在 ≥1440px 且已收起时出现，点击恢复两栏；状态写 `localStorage["xm-rail-mode"]`。
-- **光标柔光斑 `.day / .xm-hero__*`**：`::after` 一团 170px 的 `--xm-spot`（深色 20% 靛蓝 / 浅色 12%），只在 `(hover:hover) and (pointer:fine)` 悬停时淡入；**只出现在首页信息流行与 Hero 按钮**，不进入文章正文与归档条目（后者用伪元素画时间轴）。
+- **光标柔光斑 `.day / .xm-hero__*`**：`::after` 一团 170px 的 `--xm-spot`（深色 20% 靛蓝 / 浅色 12%），只在 `(hover:hover) and (pointer:fine)` 悬停时淡入；**只出现在首页信息流行与 Hero 按钮**，不进入文章正文与归档条目。
 - **Hero 视差**：`.xm-hero__stage` 随光标轻转（`rotateY ±8° / rotateX ±5°`），无光标或 reduced-motion 时归零。
 - **代码语言签 `.xm-lang`**：等宽 10.5px 大写 + 5px 强调色圆点；普通代码块上内边距留 40px，mac 三点块放在三点右侧（`left: 88px`）。
 - **超长代码折叠 `.xm-foldable`**：>22 行默认收到 420px + 底部渐隐，`.xm-fold` 胶囊按钮压在折叠块下缘（「展开全部 ⇄ 收起」）。
 - **面包屑 `.xm-crumb`**：标题上方等宽小字 `首页 / YYYY 年 M 月 / 当前标题`，当前项 `aria-current="page"`，窄屏截断为 22ch。
 - **复制链接 `.xm-copylink`**：`.postDesc` 末尾的胶囊小按钮，成功态「已复制」1.6s。
 - **上下篇 `.xm-postnav`**：两列玻璃卡（对齐 pane 圆角 22），方向签等宽大写 + 标题 2 行截断；只有一侧时单卡居右。
-- **归档时间轴**：月归档条目左侧 30px 留出轨道——`::before` 空心靛蓝圆点（4px `--xm-accent-soft` 光环），`::after` 2px 竖线用 `--xm-border-strong` 40% 混色；`.postSeparator` 在月归档隐藏。
+- **月归档列表**：原时间轴圆点与连线已按反馈移除（单月篇数少时圆环悬空、左缩进破坏对齐）；仅保留 `:has(> .entrylistItem)` 时隐藏平台 `.postSeparator`。
 - **图注 `.xm-figcap` / 放大角标 `.xm-figzoom`**：仅「整段一张图」的段落居中并附注；角标是 22px 圆形「+」，与灯箱可放大态一致。
 - **文末署名 `.xm-postfoot`**：`--xm-text-muted` 等宽小字，强调色小圆点 + 「全文完 · SPATIAL OS」。
 
@@ -188,7 +188,7 @@
 
 ## 10. 验收清单
 
-- [ ] 页头是三座分开的悬浮玻璃岛（品牌 / 居中导航 / RSS + 主题圆钮），滚动后 `.is-stuck` 描边变亮并垫实色托底，正文不在岛缝间透出叠字。
+- [ ] 桌面页头是三座分开的悬浮玻璃岛（品牌 / 居中导航 / RSS + 主题圆钮），滚动后 `.is-stuck` 描边变亮并垫实色托底，正文不在岛缝间透出叠字；≤900px 各岛为实色不透明胶囊、无毛玻璃，吸顶前后外观不变。
 - [ ] 首页有 Hero 舱；文章列表是一扇整 pane，行序号从 `01` 递增，「最新」只出现在首行标题后；悬停整行变亮、序号块反白。
 - [ ] 文章页只有一扇阅读 pane，内部正文居中 780px，无横向滚动；阅读区 882px 居中（≥1440px 带目录轨 1056px；收起目录轨后自动加宽到 1080px / 正文 920px）。
 - [ ] 侧栏每个模块独立 pane、间距 18px，内层 `.sidebar-block` 没有第二层边框/阴影/毛玻璃；文章页不显示侧栏（仅首页 / 列表 / 归档有）。
@@ -197,7 +197,7 @@
 - [ ] `≤640px`：页头两行（品牌+主题钮 / 整宽均分导航，菜单字不裁切），侧栏卡片满宽、日历 7 列等距数字不连字，`#topics` / `.day` 内边距收紧，互动条 2×2。
 - [ ] `prefers-reduced-motion`：无位移、无过渡（Hero 视差归零、光斑不显示）。
 - [ ] `≥1440px` 文章页两栏（正文舱 + 目录轨）：目录轨吸顶且与浮层 TOC 同步高亮，FAB 目录按钮隐藏；`<1440px` 目录轨不占位；首页与归档仍保留侧栏；点目录轨收起按钮后宽屏回到单栏并自动加宽、FAB 目录按钮恢复，浮层里可再固定回侧边。
-- [ ] 文章页有面包屑、复制链接、上下篇（或单侧卡）、「全文完 · SPATIAL OS」；月归档条目左侧圆点与连线连续。
+- [ ] 文章页有面包屑、复制链接、上下篇（或单侧卡）、「全文完 · SPATIAL OS」；月归档条目满宽排列，与页头 / 侧栏左缘对齐、无左侧圆点缩进，分组标题下无空描述孤线。
 - [ ] 长代码默认折叠、按钮可展开 / 收起；代码块有语言签（mac 三点块语言签在三点右侧）。
 - [ ] 令牌自检两条通过（见 `tokens.md` §10）。
 

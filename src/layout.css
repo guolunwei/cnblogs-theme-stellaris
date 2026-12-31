@@ -442,6 +442,32 @@
   }
 }
 
+@media (max-width: 900px) {
+  /* iOS Safari 吸顶防抖：sticky 内的子岛不挂 backdrop-filter（WebKit 逐帧重采样模糊层会与合成器位置错拍抖动），
+     改用实色不透明底；吸顶态与普通态视觉完全一致，滑过阈值切 .is-stuck 时不触发背景/阴影/透明度重绘过渡 */
+  #blogTitle,
+  #navList,
+  .xm-head-rss,
+  .xm-head-actions .xm-fab__btn {
+    background: var(--xm-bg-elevated);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: var(--xm-shadow-pane);
+    transition: none;
+  }
+  #header.is-stuck #blogTitle,
+  #header.is-stuck #navList,
+  #header.is-stuck .xm-head-rss,
+  #header.is-stuck .xm-head-actions .xm-fab__btn {
+    background: var(--xm-bg-elevated);
+    border-color: var(--xm-border);
+    box-shadow: var(--xm-shadow-pane);
+  }
+  #header::before {
+    display: none;
+  }
+}
+
 @media (max-width: 640px) {
   #home {
     padding: 0 14px var(--xm-s14);
@@ -469,9 +495,6 @@
   .xm-head-actions {
     order: 2;
     margin-left: auto;
-  }
-  #header.is-stuck::before {
-    border-radius: 28px;
   }
   #navigator {
     order: 3;
