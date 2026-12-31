@@ -390,7 +390,7 @@ font-size: var(--xm-fs-body);
 line-height: var(--xm-lh-body);
 -webkit-font-smoothing: antialiased;
 text-rendering: optimizeLegibility;
-overflow-x: hidden;
+overflow-x: clip;
 transition: background-color var(--xm-dur-slow) var(--xm-ease), color var(--xm-dur-slow) var(--xm-ease);
 }
 body::before {
@@ -455,10 +455,10 @@ outline-offset: 3px;
 }
 @media (prefers-reduced-motion: no-preference) {
 #header {
-animation: xm-rise var(--xm-dur-slow) var(--xm-ease) both;
+animation: xm-rise var(--xm-dur-slow) var(--xm-ease) backwards;
 }
 #main {
-animation: xm-fade var(--xm-dur-slow) var(--xm-ease) both;
+animation: xm-fade var(--xm-dur-slow) var(--xm-ease) backwards;
 }
 }
 @keyframes xm-rise {
@@ -542,8 +542,6 @@ inset: -6px -8px;
 z-index: -1;
 border-radius: var(--xm-r-chip);
 background: var(--xm-pane-deep);
--webkit-backdrop-filter: blur(var(--xm-header-blur)) saturate(170%);
-backdrop-filter: blur(var(--xm-header-blur)) saturate(170%);
 opacity: 0;
 pointer-events: none;
 transition: opacity var(--xm-dur-fast) var(--xm-ease);

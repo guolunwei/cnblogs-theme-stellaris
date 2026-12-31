@@ -116,7 +116,7 @@
 
 - `#header`：`position: sticky; top: 12px`，自身透明无框，内含三座彼此分开的玻璃岛：品牌胶囊 `#blogTitle`（左）、绝对居中的导航胶囊 `#navList`（中）、动作岛 `.xm-head-actions`（右，RSS 胶囊 + 主题圆钮）。
 - 三座岛共用同一玻璃配方：`--xm-pane` 底 + 1px `--xm-border` + 圆角 999 + `--xm-shadow-pane` + `blur(var(--xm-header-blur)) saturate(170%)`；品牌岛高 48px、导航岛高 48px 内边距 4px；动作岛里 RSS 高 40px（等宽 11px、`letter-spacing:.14em`），主题圆钮 42px 圆形（从右下角 FAB 迁入）。
-- 滚动后 `.is-stuck`：每座岛描边提到 `--xm-pane-edge`、背景切 `--xm-pane-deep` 并叠 `--xm-shadow-header`，同时 `#header::before` 在岛间垫一层 `--xm-pane-deep` 毛玻璃托底，避免正文从岛缝透出叠字。
+- 滚动后 `.is-stuck`：每座岛描边提到 `--xm-pane-edge`、背景切 `--xm-pane-deep` 并叠 `--xm-shadow-header`，同时 `#header::before` 在岛间垫一层 `--xm-pane-deep` 纯色托底（不再叠 `backdrop-filter`，避免与子岛毛玻璃嵌套采样导致滚动抖动），避免正文从岛缝透出叠字。
 - 品牌 `#blogTitle::before`：26px 圆角方块（圆角 9px），`--xm-brand-mark` 为博客园个人头像（`center / cover` 裁切），首页站点卡 `.xm-hero__ava` 复用同一张头像。
 - 导航项胶囊（`13.5px / 500`）；当前项（`.is-current`）用 `--xm-surface-active` 亮面 + `--xm-text` + `--xm-shadow-nav-active`。
 - ≤760px：导航脱离绝对居中改为顺序排布；导航实际溢出时 `#navigator.is-overflowing` 右缘 20px 渐隐作滑动提示，滚到最右加 `.is-scroll-end` 取消渐隐；≤640px：页头改为两行（第一行品牌岛 44px + 右侧主题圆钮 40px，第二行整宽导航胶囊 44px、可见项 `space-evenly` 均分，RSS 隐藏）；吸顶 `#header::before` 圆角收为 28px；无博客 logo 时平台占位 `logo.gif` 仍隐藏。
@@ -165,8 +165,8 @@
 
 | 位置 | 动画 | 时长 / 缓动 |
 |---|---|---|
-| 页头入场 `xm-rise` | 透明度 + 上移 10px 落定 | 480ms / `cubic-bezier(.2,.8,.2,1)` |
-| 主体入场 `xm-fade` | 透明度 | 480ms |
+| 页头入场 `xm-rise` | 透明度 + 上移 10px 落定，`backwards` 填充（结束后 `transform` 恢复 `none`，不留合成层） | 480ms / `cubic-bezier(.2,.8,.2,1)` |
+| 主体入场 `xm-fade` | 透明度，`backwards` 填充 | 480ms |
 | pane hover | `translateY(-2px)` + 影子加深 | 240ms |
 | 导航项 / 按钮 / chip | 底色、描边、文字色 | 140ms |
 | 进度条 | 宽度随滚动 | 80ms linear |
@@ -188,7 +188,7 @@
 
 ## 10. 验收清单
 
-- [ ] 页头是三座分开的悬浮玻璃岛（品牌 / 居中导航 / RSS + 主题圆钮），滚动后 `.is-stuck` 描边变亮并垫毛玻璃托底，正文不在岛缝间透出叠字。
+- [ ] 页头是三座分开的悬浮玻璃岛（品牌 / 居中导航 / RSS + 主题圆钮），滚动后 `.is-stuck` 描边变亮并垫实色托底，正文不在岛缝间透出叠字。
 - [ ] 首页有 Hero 舱；文章列表是一扇整 pane，行序号从 `01` 递增，「最新」只出现在首行标题后；悬停整行变亮、序号块反白。
 - [ ] 文章页只有一扇阅读 pane，内部正文居中 780px，无横向滚动；阅读区 882px 居中（≥1440px 带目录轨 1056px；收起目录轨后自动加宽到 1080px / 正文 920px）。
 - [ ] 侧栏每个模块独立 pane、间距 18px，内层 `.sidebar-block` 没有第二层边框/阴影/毛玻璃；文章页不显示侧栏（仅首页 / 列表 / 归档有）。

@@ -57,7 +57,8 @@
   box-shadow: var(--xm-shadow-pane), var(--xm-shadow-header);
 }
 
-/* 吸顶后三岛下方垫一条雾面托底，避免滚过的文字从岛间缝隙透出 */
+/* 吸顶后三岛下方垫一条托底（高不透明度 --xm-pane-deep，不再叠第二层 backdrop-filter，
+   避免与子岛的毛玻璃形成嵌套采样导致滚动掉帧/闪烁） */
 #header::before {
   content: "";
   position: absolute;
@@ -65,8 +66,6 @@
   z-index: -1;
   border-radius: var(--xm-r-chip);
   background: var(--xm-pane-deep);
-  -webkit-backdrop-filter: blur(var(--xm-header-blur)) saturate(170%);
-  backdrop-filter: blur(var(--xm-header-blur)) saturate(170%);
   opacity: 0;
   pointer-events: none;
   transition: opacity var(--xm-dur-fast) var(--xm-ease);

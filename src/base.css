@@ -23,7 +23,8 @@ body {
   line-height: var(--xm-lh-body);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
-  overflow-x: hidden;
+  /* clip instead of hidden: hidden creates a body scroll container that breaks sticky compositing on mobile */
+  overflow-x: clip;
   transition: background-color var(--xm-dur-slow) var(--xm-ease), color var(--xm-dur-slow) var(--xm-ease);
 }
 
@@ -103,11 +104,13 @@ img {
 
 /* ---------- 入场：玻璃工具栏从上方落定 + 主体淡入 ---------- */
 @media (prefers-reduced-motion: no-preference) {
+  /* backwards (not both): `both` leaves an interpolated identity matrix() on transform after finishing,
+     which traps sticky in a non-composited layer and causes scroll jitter on touch devices */
   #header {
-    animation: xm-rise var(--xm-dur-slow) var(--xm-ease) both;
+    animation: xm-rise var(--xm-dur-slow) var(--xm-ease) backwards;
   }
   #main {
-    animation: xm-fade var(--xm-dur-slow) var(--xm-ease) both;
+    animation: xm-fade var(--xm-dur-slow) var(--xm-ease) backwards;
   }
 }
 
