@@ -313,6 +313,9 @@
   box-shadow:
     inset 0 0 0 1px var(--xm-border),
     0 8px 18px -8px var(--xm-accent-line);
+  /* Own composited layer so iOS scrolling keeps avatar texture cached */
+  transform: translateZ(0);
+  backface-visibility: hidden;
 }
 .xm-hero__who h4 {
   margin: 0 0 2px;

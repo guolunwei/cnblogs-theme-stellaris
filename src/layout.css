@@ -116,6 +116,9 @@
   border-radius: 9px;
   background: var(--xm-brand-mark) center / cover no-repeat;
   box-shadow: var(--xm-brand-shadow);
+  /* Own composited layer so iOS fixed-header scrolling never drops background raster */
+  transform: translateZ(0);
+  backface-visibility: hidden;
 }
 
 #blogTitle h1 {
