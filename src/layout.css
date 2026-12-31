@@ -391,15 +391,26 @@
   #main {
     grid-template-columns: minmax(0, 1fr);
   }
+  /* 平台 mobile-pure.css 在 custom.css 之后加载：.skin-simplememory #main/#sideBarMain
+     带 padding:10px、.forFlow 带 margin:0 10px，这里用双 ID 压回零，对齐 Hero 宽度 */
+  #home #main {
+    padding: 0;
+  }
+  #mainContent .forFlow {
+    margin: 0;
+  }
   #sideBar {
     position: static;
     margin-top: 22px;
   }
-  #sideBarMain {
+  #sideBar #sideBarMain {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     column-gap: 18px;
-    align-items: start;
+    align-items: stretch;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 0;
   }
   #sideBarMain > #leftcontentcontainer {
     grid-column: 1 / -1;
@@ -436,12 +447,15 @@
   #home {
     padding: 0 14px var(--xm-s14);
   }
+  /* 两行顶栏：第一行品牌 + 主题按钮，第二行整宽导航，避免单行挤压裁掉菜单字 */
   #header {
-    gap: var(--xm-s2);
+    flex-wrap: wrap;
+    gap: 8px;
     margin-top: var(--xm-s2);
     top: var(--xm-s2);
   }
   #blogTitle {
+    order: 1;
     height: 44px;
     padding: 0 14px 0 8px;
   }
@@ -453,19 +467,32 @@
   #blogTitle h2 {
     display: none !important;
   }
+  .xm-head-actions {
+    order: 2;
+    margin-left: auto;
+  }
+  #header.is-stuck::before {
+    border-radius: 28px;
+  }
   #navigator {
-    flex: 1 1 auto;
+    order: 3;
+    flex: 1 1 100%;
+    width: 100%;
+    margin-left: 0;
     justify-content: flex-start;
   }
   #navList {
+    width: 100%;
     height: 44px;
     padding: 3px;
+    box-sizing: border-box;
+    justify-content: space-evenly;
   }
   #navList li {
     flex: 0 0 auto;
   }
   #navList a.menu {
-    padding: 6px 11px;
+    padding: 6px 13px;
     font-size: 13px;
     white-space: nowrap;
   }
@@ -479,8 +506,17 @@
   #main {
     margin-top: var(--xm-s4);
   }
-  #sideBarMain {
+  #sideBar #sideBarMain {
     display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 16px;
+    padding: 0;
+  }
+  #sideBarMain > * {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
   }
   :root {
     --xm-fs-display: 15px;

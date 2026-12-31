@@ -1645,6 +1645,7 @@
 /* ---------- 日历 ---------- */
 #blogCalendar.Cal {
   width: 100%;
+  table-layout: fixed;
   border-collapse: collapse;
   font-family: var(--xm-font-mono);
 }
@@ -1663,19 +1664,34 @@
   letter-spacing: 0.16em;
   color: var(--xm-text-muted);
 }
-#blogCalendar .CalTitle td {
+/* 外层首行是 colspan=7 的包装 td；内层 .CalTitle 自己占满整宽并三等分两侧按钮区 */
+#blogCalendar > tbody > tr:first-child > td {
   padding: 0 0 var(--xm-s2);
-  font-size: 11px;
-  letter-spacing: 0.04em;
+}
+#blogCalendar .CalTitle {
+  width: 100%;
+  table-layout: fixed;
+}
+#blogCalendar .CalTitle td {
+  padding: 0;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
   color: var(--xm-text-secondary);
+}
+#blogCalendar .CalTitle td.CalNextPrev {
+  width: 32px;
 }
 #blogCalendar .CalNextPrev a {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 22px;
-  height: 22px;
+  width: 26px;
+  height: 26px;
+  border: var(--xm-bw) solid var(--xm-border);
   border-radius: 50%;
+  background: var(--xm-surface);
   color: var(--xm-text-muted);
   transition:
     color var(--xm-dur-fast) var(--xm-ease),
@@ -1688,16 +1704,19 @@
 #blogCalendar .CalDayHeader {
   padding: var(--xm-s1) 0;
   border: 0;
-  font-size: 10px;
+  font-size: 10.5px;
   font-weight: 400;
-  letter-spacing: 0.06em;
+  letter-spacing: 0;
   color: var(--xm-text-muted);
 }
 #blogCalendar td {
-  padding: 3px 0;
+  height: 32px;
+  padding: 2px 0;
   border: 0;
-  font-size: 11.5px;
-  line-height: 1.6;
+  font-size: 12px;
+  line-height: 1.3;
+  white-space: nowrap;
+  box-sizing: border-box;
   color: var(--xm-text-secondary);
   text-align: center;
 }
@@ -1709,9 +1728,9 @@
 }
 #blogCalendar td.CalToday,
 #blogCalendar td.CalTodayDay {
-  /* 白字必须落在 accent-deep 上（≥7:1） */
-  background: var(--xm-accent-deep);
-  border-radius: var(--xm-r-chip);
+  /* 30px 正圆高亮，避免整格背景在宽列下被拉成椭圆；白字落在 accent-deep 上（≥7:1） */
+  background: radial-gradient(circle closest-side, var(--xm-accent-deep) 0 98%, transparent 100%) center / 30px 30px no-repeat;
+  border-radius: 0;
   color: var(--xm-accent-contrast);
   font-weight: 500;
 }
@@ -2279,6 +2298,10 @@ textarea {
 .topicListFooter {
   margin-top: var(--xm-s8);
   text-align: center;
+}
+/* 没有下一页链接时不要让空分页容器在信息流 pane 底部撑出空白槽 */
+.topicListFooter:not(:has(a)) {
+  display: none;
 }
 
 #nav_next_page a {
@@ -2855,6 +2878,56 @@ textarea {
     font-size: 17px;
   }
   .forFlow > .day > .postCon {
+    font-size: 13px;
+  }
+
+  /* 侧栏卡片满宽（配合 layout.css 的 align-items:stretch 与零内边距） */
+  #sideBarMain .newsItem,
+  #sideBarMain .sidebar-block,
+  #sideBarMain #blog-calendar {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 18px;
+    border-radius: 20px;
+  }
+  #sideBarMain #sidebar_categories > .sidebar-block,
+  #sideBarMain .sidebar-block .sidebar-block {
+    padding: 0;
+  }
+  .catListTitle,
+  .newsItem .catListTitle,
+  #blog-calendar::before {
+    margin-bottom: 12px;
+    font-size: 12px;
+    letter-spacing: 0.08em;
+  }
+  #blog-calendar::before {
+    padding-left: 20px;
+  }
+  #sideBarMain .sidebar-news,
+  #sideBarMain #profile_block {
+    font-size: 14px;
+    line-height: 1.85;
+  }
+  #blogCalendar > tbody > tr:first-child > td {
+    padding-bottom: 10px;
+  }
+  #blogCalendar .CalTitle td {
+    font-size: 13px;
+    letter-spacing: 0;
+  }
+  #blogCalendar .CalNextPrev a {
+    width: 28px;
+    height: 28px;
+    font-size: 13px;
+  }
+  #blogCalendar .CalDayHeader {
+    height: 30px;
+    padding: 4px 0;
+    font-size: 11.5px;
+  }
+  #blogCalendar td {
+    height: 34px;
     font-size: 13px;
   }
 

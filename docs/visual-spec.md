@@ -107,7 +107,8 @@
 - 每个模块（`.newsItem` / `.sidebar-block` / `#blog-calendar` / `#sidebar_categories`）是一扇独立 pane，`padding 20px 22px`，圆角 24，带 26px 毛玻璃；模块之间 `gap: 18px`（`#leftcontentcontainer` 自身也是 18px flex 列）。
 - `#sidebar_categories` 内嵌的 `.sidebar-block` 拍平为零内边距纯排版容器，不叠第二层 pane。
 - 模块标签：14×2 渐变短线 + 等宽大写字；日历标题同为「渐变短线 + 日历」，今日链接强制白字（含 hover）并去 u 下划线。
-- 日历：等宽小字、今天靛蓝实心胶囊；搜索：胶囊输入框（`--xm-surface` 底、`border-strong` 边）+ 靛蓝胶囊按钮。
+- 日历：`table-layout: fixed` 七列等宽、`white-space: nowrap` 防两位数挤连；内嵌 `.CalTitle` 满宽居中，左右翻页为小圆片按钮；今天为 30px `--xm-accent-deep` 正圆高亮 + 白字；搜索：胶囊输入框（`--xm-surface` 底、`border-strong` 边）+ 靛蓝胶囊按钮。
+- 移动端（≤900px）：双 ID 选择器压掉平台后置 `mobile-pure.css` 的 `#main` / `#sideBarMain` 内边距与 `.forFlow` 横向 margin，侧栏与信息流外框对齐 Hero 宽度；`#sideBarMain` `align-items: stretch`（641–900px 双列等高、≤640px 单列满宽 `width:100%; box-sizing:border-box`）；无分页链接的 `.topicListFooter` 直接隐藏，不在信息流底部留空白槽。
 - 侧栏吸顶偏移与 `h2` 锚点共用 `--xm-header-offset`（运行时由 `enhance.js` 写入，兜底 104px 对应悬浮页头高度 + 缝隙）。
 - **文章页不显示侧栏**：`#home:has(#topics) #sideBar { display: none; }`；侧栏只出现在首页、列表与归档页。文章页阅读区为 `--xm-read-w: 882px` 单栏居中，≥1440px 加目录轨后总宽 1056px = 正文舱 882 + 栏距 28 + 目录轨 146；页头 / 页脚外壳仍按 `--xm-page-w`（1220px）对齐。目录轨可收起：点轨道标题右侧的双箭头收起按钮写 `html[data-xm-rail="off"]`，轨道隐藏、单栏自动加宽一档（`--xm-read-w-wide: 1080px` / 正文 `--xm-read-post-w-wide: 920px`），FAB 目录按钮恢复。
 
@@ -118,7 +119,7 @@
 - 滚动后 `.is-stuck`：每座岛描边提到 `--xm-pane-edge`、背景切 `--xm-pane-deep` 并叠 `--xm-shadow-header`，同时 `#header::before` 在岛间垫一层 `--xm-pane-deep` 毛玻璃托底，避免正文从岛缝透出叠字。
 - 品牌 `#blogTitle::before`：26px 圆角方块（圆角 9px），`--xm-brand-mark` 为博客园个人头像（`center / cover` 裁切），首页站点卡 `.xm-hero__ava` 复用同一张头像。
 - 导航项胶囊（`13.5px / 500`）；当前项（`.is-current`）用 `--xm-surface-active` 亮面 + `--xm-text` + `--xm-shadow-nav-active`。
-- ≤760px：导航脱离绝对居中改为顺序排布并内部横向滚动；导航实际溢出时 `#navigator.is-overflowing` 右缘 20px 渐隐作滑动提示，滚到最右加 `.is-scroll-end` 取消渐隐；≤640px：品牌岛 44px、导航 44px 横滚、RSS 隐藏、主题圆钮 40px；无博客 logo 时平台占位 `logo.gif` 仍隐藏。
+- ≤760px：导航脱离绝对居中改为顺序排布；导航实际溢出时 `#navigator.is-overflowing` 右缘 20px 渐隐作滑动提示，滚到最右加 `.is-scroll-end` 取消渐隐；≤640px：页头改为两行（第一行品牌岛 44px + 右侧主题圆钮 40px，第二行整宽导航胶囊 44px、可见项 `space-evenly` 均分，RSS 隐藏）；吸顶 `#header::before` 圆角收为 28px；无博客 logo 时平台占位 `logo.gif` 仍隐藏。
 - 横向溢出兜底：`#home { overflow-x: clip }` 裁掉 Hero 轨道环 / 浮卡越出右缘的装饰（`clip` 不建滚动容器，sticky 顶栏不受影响），首页 360–1600px 均不产生横向滚动条。
 
 ### 6.6 归档 / 标签 / 分类
@@ -193,7 +194,7 @@
 - [ ] 侧栏每个模块独立 pane、间距 18px，内层 `.sidebar-block` 没有第二层边框/阴影/毛玻璃；文章页不显示侧栏（仅首页 / 列表 / 归档有）。
 - [ ] 白字只出现在 `--xm-accent-deep`（或 `--xm-bg-elevated` 上的普通文字）上。
 - [ ] 深/浅切换（含 `auto` 与手动 `data-theme`）时，页头、侧栏、TOC、FAB、代码块无残留色。
-- [ ] `≤640px`：页头单行、导航可横滚，`#topics` / `.day` 内边距收紧，互动条 2×2。
+- [ ] `≤640px`：页头两行（品牌+主题钮 / 整宽均分导航，菜单字不裁切），侧栏卡片满宽、日历 7 列等距数字不连字，`#topics` / `.day` 内边距收紧，互动条 2×2。
 - [ ] `prefers-reduced-motion`：无位移、无过渡（Hero 视差归零、光斑不显示）。
 - [ ] `≥1440px` 文章页两栏（正文舱 + 目录轨）：目录轨吸顶且与浮层 TOC 同步高亮，FAB 目录按钮隐藏；`<1440px` 目录轨不占位；首页与归档仍保留侧栏；点目录轨收起按钮后宽屏回到单栏并自动加宽、FAB 目录按钮恢复，浮层里可再固定回侧边。
 - [ ] 文章页有面包屑、复制链接、上下篇（或单侧卡）、「全文完 · SPATIAL OS」；月归档条目左侧圆点与连线连续。
