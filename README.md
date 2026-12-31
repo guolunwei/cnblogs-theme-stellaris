@@ -140,7 +140,7 @@ window.XM = {
 |---|---|---|---|
 | `theme` | `"auto" \| "dark" \| "light"` | `"auto"` | 三态主题；优先级 `localStorage > XM.theme > auto` |
 | `accent` | 十六进制字符串 / `null` | `null` | 覆盖主强调色（同步 `--xm-accent` 等令牌） |
-| `logo` | URL 字符串 / `null` | `null` | 头像；加载失败静默回退平台默认 |
+| `logo` | URL 字符串 / `null` | `null` | 页头 `<img>` 头像；留 `null` 用 `--xm-brand-mark` 头像图，加载失败保留原 `::before` 兜底 |
 | `analyticsId` | 32 位十六进制字符串 / `null` | `null` | 百度统计 ID；**默认关闭**，不合法则完全不发请求 |
 | `cursorEffects` | `https?://` URL / `null` | 作者博客路径 | 光标特效脚本；**换博客请替换为自有 URL 或置 `null`** |
 | `cursorUrl` | `http(s)://` 或 `data:image/` URL / `null` | `null` | 运行时覆盖 `--xm-cursor`；留 `null` 用 CSS 默认值 |

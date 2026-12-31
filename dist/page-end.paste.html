@@ -3,7 +3,7 @@
 window.XM = {
 theme: "auto",   // "auto" 跟随系统 | "dark" 常驻深色 | "light" 常驻浅色
 accent: null,    // 例："#38bdf8"，留 null 用默认舱内靛蓝（深色 #93a8ff / 浅色 #4f63e6）
-logo: null,      // 例："https://.../avatar.png"，留 null 用平台默认（占位图隐藏）
+logo: null,      // 例："https://.../avatar.png"，留 null 用 --xm-brand-mark 头像图（无则隐藏占位图）
 analyticsId: null,   // Baidu Tongji ID; null disables the request entirely
 cursorEffects: "https://blog-static.cnblogs.com/files/home/cursor-effects.js", // null disables; replace with your own URL
 cursorUrl: null      // override --xm-cursor at runtime; null keeps the CSS default
@@ -33,6 +33,8 @@ var url = window.XM && window.XM.cursorEffects;
 /* Only absolute http(s) URLs are injectable; anything else fails open to no load.
 Keep this check backslash-free: this whole block lives in a template literal. */
 if (typeof url !== "string") return;
+/* Mouse-only click effect: skip on touch devices so no full-screen fixed canvas covers the header */
+if (window.matchMedia && window.matchMedia("(hover: none), (pointer: coarse)").matches) return;
 var scheme = url.toLowerCase();
 if (scheme.indexOf("http://") !== 0 && scheme.indexOf("https://") !== 0) return;
 var s = document.createElement("script");
@@ -422,6 +424,7 @@ function onReduceChange(e) { reduceMotion = !!(e && e.matches); }
 function scrollBehavior() { return reduceMotion ? "auto" : "smooth"; }
 
 var headerOffsetPx = 56; /* JS 未执行时的兜底，与 --xm-s14 一致 */
+var lastHeaderOffsetCss = "";
 var header = null, postBody = null, blocks = [];
 var headings = [];
 var bar = null, topBtn = null, fab = null, themeBtn = null;
@@ -1027,7 +1030,11 @@ function measureHeader() {
 if (!header) return;
 var bottom = header.getBoundingClientRect().bottom + 16; /* 呼吸余量 16px = --xm-s4 */
 headerOffsetPx = Math.round(bottom);
-try { root.style.setProperty("--xm-header-offset", headerOffsetPx + "px"); } catch (e) {}
+var nextCss = headerOffsetPx + "px";
+if (nextCss !== lastHeaderOffsetCss) {
+lastHeaderOffsetCss = nextCss;
+try { root.style.setProperty("--xm-header-offset", nextCss); } catch (e) {}
+}
 }
 
 function initHeader() {
@@ -1816,10 +1823,17 @@ postBody.insertBefore(meta, postBody.firstChild);
 }
 }
 
-/* --- window.XM.logo：内存预加载，成功才改 DOM；失败完全不干预、静默回退 --- */
+/* --- window.XM.logo / --xm-brand-mark：内存预加载，成功才切真 <img>；失败保留 CSS ::before 兜底 --- */
 function initLogo() {
 var v = cfg.logo;
-if (typeof v !== "string" || !v) return; /* 缺失 / 空串 / 非字符串 → 零干预 */
+if (typeof v !== "string" || !v) {
+/* iOS fixed 顶栏里伪元素 background-image 会在滑动中闪空，优先换成真 img 渲染 */
+var raw = "";
+try { raw = window.getComputedStyle(root).getPropertyValue("--xm-brand-mark") || ""; } catch (e) {}
+var m = raw.match(/url\(\s*(?:"([^"]*)"|'([^']*)'|([^)]*?))\s*\)/);
+v = m ? (m[1] || m[2] || m[3] || "").trim() : "";
+}
+if (!v) return;
 var url;
 try { url = new URL(v, location.href); } catch (e) { return; }
 if (url.protocol !== "http:" && url.protocol !== "https:" && url.protocol !== "data:") return;
@@ -1848,7 +1862,9 @@ try {
 img.setAttribute("width", "64");
 img.setAttribute("height", "64");
 img.setAttribute("alt", "");
-img.setAttribute("src", v); /* 不加 loading="lazy" */
+img.setAttribute("src", url.href); /* 不加 loading="lazy" */
+var host = document.getElementById("blogTitle") || img.parentNode;
+if (host && host.classList) host.classList.add("xm-logo-ready");
 var lnk = pick("blogLogoLink");
 if (lnk && lnk.tagName === "A") lnk.setAttribute("aria-label", "返回主页");
 measureHeader();

@@ -72,7 +72,7 @@ const CONFIG_BLOCK = `<!-- ===== 星轨 Stellaris · 配置（改这里就能调
 window.XM = {
   theme: "auto",   // "auto" 跟随系统 | "dark" 常驻深色 | "light" 常驻浅色
   accent: null,    // 例："#38bdf8"，留 null 用默认舱内靛蓝（深色 #93a8ff / 浅色 #4f63e6）
-  logo: null,      // 例："https://.../avatar.png"，留 null 用平台默认（占位图隐藏）
+  logo: null,      // 例："https://.../avatar.png"，留 null 用 --xm-brand-mark 头像图（无则隐藏占位图）
   analyticsId: null,   // Baidu Tongji ID; null disables the request entirely
   cursorEffects: "https://blog-static.cnblogs.com/files/home/cursor-effects.js", // null disables; replace with your own URL
   cursorUrl: null      // override --xm-cursor at runtime; null keeps the CSS default
@@ -104,6 +104,8 @@ const pageEnd = `${CONFIG_BLOCK}
   /* Only absolute http(s) URLs are injectable; anything else fails open to no load.
      Keep this check backslash-free: this whole block lives in a template literal. */
   if (typeof url !== "string") return;
+  /* Mouse-only click effect: skip on touch devices so no full-screen fixed canvas covers the header */
+  if (window.matchMedia && window.matchMedia("(hover: none), (pointer: coarse)").matches) return;
   var scheme = url.toLowerCase();
   if (scheme.indexOf("http://") !== 0 && scheme.indexOf("https://") !== 0) return;
   var s = document.createElement("script");

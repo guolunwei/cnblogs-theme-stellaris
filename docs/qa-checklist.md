@@ -112,7 +112,7 @@ CDP 用 `Emulation.setDeviceMetricsOverride`、`Emulation.setTouchEmulationEnabl
 
 - `XM.theme`：`auto|dark|light`；非法值回落 `auto`；`auto` 必须显式写 `localStorage`，**绝不 `removeItem`**。
 - `XM.accent`：`#RGB` / `#RRGGBB`；合法时 `--xm-accent` / `--xm-accent-text` / `--xm-accent-soft` / `--xm-glow-color` 四项**全部**写入；非法时**全不写**。
-- `XM.logo`：预加载 `onload && naturalWidth>1` 才写 `width/height/alt/src`；失败时与「未配置」呈现完全一致。
+- `XM.logo`（为空时取 `--xm-brand-mark`）：预加载 `onload && naturalWidth>1` 才写 `width/height/alt/src` 并给 `#blogTitle` 加 `.xm-logo-ready` 隐藏 `::before`；失败时保留 `::before` 原样呈现。
 - `XM.features.*`（`toc/copy/lineNumbers/lightbox/readingTime/progress/metaText`）：`false` 时组件 **DOM 完全不出现**（不是 hidden），监听不注册。
 - `XM.selectors`：合法覆盖**合并**进映射表（非替换），非法选择器被 try/catch 吞掉回落默认。
 - `window.XM` 非对象（字符串 / 数组 / 未定义）→ 一律 `{}`。

@@ -219,6 +219,7 @@
     function scrollBehavior() { return reduceMotion ? "auto" : "smooth"; }
 
     var headerOffsetPx = 56; /* JS 未执行时的兜底，与 --xm-s14 一致 */
+    var lastHeaderOffsetCss = "";
     var header = null, postBody = null, blocks = [];
     var headings = [];
     var bar = null, topBtn = null, fab = null, themeBtn = null;
@@ -824,7 +825,11 @@
       if (!header) return;
       var bottom = header.getBoundingClientRect().bottom + 16; /* 呼吸余量 16px = --xm-s4 */
       headerOffsetPx = Math.round(bottom);
-      try { root.style.setProperty("--xm-header-offset", headerOffsetPx + "px"); } catch (e) {}
+      var nextCss = headerOffsetPx + "px";
+      if (nextCss !== lastHeaderOffsetCss) {
+        lastHeaderOffsetCss = nextCss;
+        try { root.style.setProperty("--xm-header-offset", nextCss); } catch (e) {}
+      }
     }
 
     function initHeader() {
@@ -1613,10 +1618,17 @@
       }
     }
 
-    /* --- window.XM.logo：内存预加载，成功才改 DOM；失败完全不干预、静默回退 --- */
+    /* --- window.XM.logo / --xm-brand-mark：内存预加载，成功才切真 <img>；失败保留 CSS ::before 兜底 --- */
     function initLogo() {
       var v = cfg.logo;
-      if (typeof v !== "string" || !v) return; /* 缺失 / 空串 / 非字符串 → 零干预 */
+      if (typeof v !== "string" || !v) {
+        /* iOS fixed 顶栏里伪元素 background-image 会在滑动中闪空，优先换成真 img 渲染 */
+        var raw = "";
+        try { raw = window.getComputedStyle(root).getPropertyValue("--xm-brand-mark") || ""; } catch (e) {}
+        var m = raw.match(/url\(\s*(?:"([^"]*)"|'([^']*)'|([^)]*?))\s*\)/);
+        v = m ? (m[1] || m[2] || m[3] || "").trim() : "";
+      }
+      if (!v) return;
       var url;
       try { url = new URL(v, location.href); } catch (e) { return; }
       if (url.protocol !== "http:" && url.protocol !== "https:" && url.protocol !== "data:") return;
@@ -1645,7 +1657,9 @@
           img.setAttribute("width", "64");
           img.setAttribute("height", "64");
           img.setAttribute("alt", "");
-          img.setAttribute("src", v); /* 不加 loading="lazy" */
+          img.setAttribute("src", url.href); /* 不加 loading="lazy" */
+          var host = document.getElementById("blogTitle") || img.parentNode;
+          if (host && host.classList) host.classList.add("xm-logo-ready");
           var lnk = pick("blogLogoLink");
           if (lnk && lnk.tagName === "A") lnk.setAttribute("aria-label", "返回主页");
           measureHeader();

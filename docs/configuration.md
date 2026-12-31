@@ -33,7 +33,7 @@
 window.XM = {
   theme: "auto",   // "auto" 跟随系统 | "dark" 常驻深色 | "light" 常驻浅色
   accent: null,    // 例："#38bdf8"，留 null 用默认舱内靛蓝（深色 #93a8ff / 浅色 #4f63e6）
-  logo: null,      // 例："https://.../avatar.png"，留 null 用平台默认（占位图隐藏）
+  logo: null,      // 例："https://.../avatar.png"，留 null 用 --xm-brand-mark 头像图（无则隐藏占位图）
   analyticsId: null,   // 百度统计 ID；留 null 完全不加载
   cursorEffects: "https://blog-static.cnblogs.com/files/home/cursor-effects.js", // 换博客请替换或置 null
   cursorUrl: null      // 覆盖 --xm-cursor；留 null 用 CSS 默认
@@ -54,7 +54,7 @@ window.XM = {
 |---|---|---|---|
 | `theme` | `"auto" \| "dark" \| "light"` | `"auto"` | 三态主题；优先级 `localStorage > XM.theme > auto` |
 | `accent` | 十六进制字符串 / `null` | `null` | 覆盖主强调色，同步写 `--xm-accent` 等令牌 |
-| `logo` | URL 字符串 / `null` | `null` | 头像；内存预加载成功才改 DOM，失败静默回退平台默认 |
+| `logo` | URL 字符串 / `null` | `null` | 页头 `<img>` 头像；留 `null` 时取 `--xm-brand-mark` URL，内存预加载成功才写入 `#blogLogo` 并隐藏 `::before`，失败保留 `::before` 兜底 |
 | `analyticsId` | 32 位十六进制字符串 / `null` | `null` | 百度统计 ID；**默认关闭**，注入器只接受合法 ID，否则不创建脚本、不发请求 |
 | `cursorEffects` | `http(s)://` URL 字符串 / `null` | 作者博客路径 | 光标特效脚本；**换博客请替换为自有 URL 或置 `null` 关闭**，只接受 `^https?://` |
 | `cursorUrl` | `http(s)://` 或 `data:image/` URL / `null` | `null` | 运行时写 `--xm-cursor`；留 `null` 用 CSS 默认，见 [tokens.md](tokens.md) |
@@ -105,7 +105,8 @@ window.XM = {
 - `analyticsId`：只接受 `/^[a-f0-9]{32}$/i`（32 位十六进制）。`null` / 空串 / 非法值一律
   **不创建 `<script>`、不发任何请求**；这是 fail-open 到「不加载」，不是回落某个默认 ID。
 - `cursorEffects`：只接受以 `^https?://` 开头的字符串。`null` / 空串 / 相对路径 / 其它协议
-  一律不注入脚本。`window.XM` 缺失时注入器同样静默 return。
+  一律不注入脚本。触屏设备（`matchMedia("(hover: none), (pointer: coarse)")` 命中）也不注入，
+  避免全屏 `position: fixed` 画布盖在固定顶栏上方增加 iOS 合成负担。`window.XM` 缺失时注入器同样静默 return。
 - `cursorUrl`：只接受 `http(s)://` 或 `data:image/` 开头的字符串，且值里禁止出现
   `"` / `;` / `}`（防 CSS 注入，因为值会拼进 `url("...")`）。非法 / `null` 则什么都不做，
   沿用 `tokens.css` 的 `--xm-cursor` 默认值。

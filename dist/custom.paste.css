@@ -550,15 +550,23 @@ transition: opacity var(--xm-dur-fast) var(--xm-ease);
 opacity: 1;
 }
 #lnkBlogLogo {
-display: inline-block;
+display: inline-flex;
+align-items: center;
+line-height: 0;
 margin-bottom: 0;
 }
 #blogLogo {
-width: 30px;
-height: 30px;
+width: 26px;
+height: 26px;
 border: 0;
-border-radius: 10px;
+border-radius: 9px;
 object-fit: cover;
+box-shadow: none;
+transform: translateZ(0);
+backface-visibility: hidden;
+}
+#blogTitle.xm-logo-ready::before {
+display: none;
 }
 #blogLogo[src*="/skins/custom/images/logo.gif"] {
 display: none;
@@ -916,7 +924,8 @@ order: 1;
 height: 44px;
 padding: 0 14px 0 8px;
 }
-#blogTitle::before {
+#blogTitle::before,
+#blogLogo {
 width: 24px;
 height: 24px;
 border-radius: 8px;
