@@ -114,9 +114,9 @@
 
 ### 6.5 页头与导航
 
-- `#header`：`position: sticky; top: 12px`，自身透明无框，内含三座彼此分开的玻璃岛：品牌胶囊 `#blogTitle`（左）、绝对居中的导航胶囊 `#navList`（中）、动作岛 `.xm-head-actions`（右，RSS 胶囊 + 主题圆钮）。
+- `#header`：桌面 `position: sticky; top: 12px`；≤900px 改 `position: fixed`（`top:16px; left/right:32px`；≤640px `top:8px; left/right:14px`），由 `#home` 顶部 `padding-top`（66px / 106px）等额补偿原位，加载与滚动位置零跳变。自身透明无框，内含三座彼此分开的玻璃岛：品牌胶囊 `#blogTitle`（左）、绝对居中的导航胶囊 `#navList`（中，≤900px 顺序排布）、动作岛 `.xm-head-actions`（右，RSS 胶囊 + 主题圆钮）。
 - 三座岛共用同一玻璃配方：`--xm-pane` 底 + 1px `--xm-border` + 圆角 999 + `--xm-shadow-pane` + `blur(var(--xm-header-blur)) saturate(170%)`；品牌岛高 48px、导航岛高 48px 内边距 4px；动作岛里 RSS 高 40px（等宽 11px、`letter-spacing:.14em`），主题圆钮 42px 圆形（从右下角 FAB 迁入）。
-- 桌面（>900px）滚动后 `.is-stuck`：每座岛描边提到 `--xm-pane-edge`、背景切 `--xm-pane-deep` 并叠 `--xm-shadow-header`，同时 `#header::before` 在岛间垫一层 `--xm-pane-deep` 纯色托底（不再叠 `backdrop-filter`），避免正文从岛缝透出叠字。≤900px 顶栏各岛改实色 `--xm-bg-elevated`、不挂 `backdrop-filter`、托底 `display:none`，且 `.is-stuck` 与普通态样式完全一致——避免 iOS Safari 上 sticky 子级毛玻璃逐帧重采样和阈值处样式过渡引起吸顶抖动。
+- 桌面（>900px）滚动后 `.is-stuck`：每座岛描边提到 `--xm-pane-edge`、背景切 `--xm-pane-deep` 并叠 `--xm-shadow-header`，同时 `#header::before` 在岛间垫一层 `--xm-pane-deep` 纯色托底（不再叠 `backdrop-filter`），避免正文从岛缝透出叠字。≤900px 顶栏用 `position: fixed`（直接锚定视口，绕开 iOS WebKit sticky 在 `overflow:clip` 祖先与层叠上下文里的滚动重算抖动），各岛实色 `--xm-bg-elevated`、不挂 `backdrop-filter`、托底 `display:none`，且 `.is-stuck` 与普通态样式完全一致。
 - 品牌 `#blogTitle::before`：26px 圆角方块（圆角 9px），`--xm-brand-mark` 为博客园个人头像（`center / cover` 裁切），首页站点卡 `.xm-hero__ava` 复用同一张头像。
 - 导航项胶囊（`13.5px / 500`）；当前项（`.is-current`）用 `--xm-surface-active` 亮面 + `--xm-text` + `--xm-shadow-nav-active`。
 - ≤760px：导航脱离绝对居中改为顺序排布；导航实际溢出时 `#navigator.is-overflowing` 右缘 20px 渐隐作滑动提示，滚到最右加 `.is-scroll-end` 取消渐隐；≤640px：页头改为两行（第一行品牌岛 44px + 右侧主题圆钮 40px，第二行整宽导航胶囊 44px、可见项 `space-evenly` 均分，RSS 隐藏）；无博客 logo 时平台占位 `logo.gif` 仍隐藏。
@@ -188,7 +188,7 @@
 
 ## 10. 验收清单
 
-- [ ] 桌面页头是三座分开的悬浮玻璃岛（品牌 / 居中导航 / RSS + 主题圆钮），滚动后 `.is-stuck` 描边变亮并垫实色托底，正文不在岛缝间透出叠字；≤900px 各岛为实色不透明胶囊、无毛玻璃，吸顶前后外观不变。
+- [ ] 桌面页头是三座分开的悬浮玻璃岛（品牌 / 居中导航 / RSS + 主题圆钮），滚动后 `.is-stuck` 描边变亮并垫实色托底，正文不在岛缝间透出叠字；≤900px 页头为 `position: fixed` 实色胶囊（无毛玻璃、吸顶前后外观不变），初始位置与原流式位置逐像素一致。
 - [ ] 首页有 Hero 舱；文章列表是一扇整 pane，行序号从 `01` 递增，「最新」只出现在首行标题后；悬停整行变亮、序号块反白。
 - [ ] 文章页只有一扇阅读 pane，内部正文居中 780px，无横向滚动；阅读区 882px 居中（≥1440px 带目录轨 1056px；收起目录轨后自动加宽到 1080px / 正文 920px）。
 - [ ] 侧栏每个模块独立 pane、间距 18px，内层 `.sidebar-block` 没有第二层边框/阴影/毛玻璃；文章页不显示侧栏（仅首页 / 列表 / 归档有）。

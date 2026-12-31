@@ -443,8 +443,19 @@
 }
 
 @media (max-width: 900px) {
-  /* iOS Safari 吸顶防抖：sticky 内的子岛不挂 backdrop-filter（WebKit 逐帧重采样模糊层会与合成器位置错拍抖动），
-     改用实色不透明底；吸顶态与普通态视觉完全一致，滑过阈值切 .is-stuck 时不触发背景/阴影/透明度重绘过渡 */
+  /* iOS Safari 滚动中 sticky 顶栏持续抖动（滑停即恢复）：改用 position: fixed 直接锚定视口，
+     绕开 WebKit sticky 在祖先 overflow:clip / 层叠上下文中的滚动重算；#home 顶部补等额空间保持原位不跳版 */
+  #header {
+    position: fixed;
+    top: 16px; /* 原 margin-top 16px，固定后顶部视觉间距一致 */
+    left: var(--xm-s8);
+    right: var(--xm-s8);
+    margin-top: 0;
+  }
+  #home {
+    padding-top: 66px; /* 原上外边距 16 + 单行顶栏高 50 */
+  }
+  /* 子岛实色不透明、不挂毛玻璃；吸顶态与普通态完全一致，不触发任何过渡 */
   #blogTitle,
   #navList,
   .xm-head-rss,
@@ -470,13 +481,15 @@
 
 @media (max-width: 640px) {
   #home {
-    padding: 0 14px var(--xm-s14);
+    padding: 106px 14px var(--xm-s14); /* 顶部补 fixed 顶栏原位 8 + 98 = 106px */
   }
   /* 两行顶栏：第一行品牌 + 主题按钮，第二行整宽导航，避免单行挤压裁掉菜单字 */
   #header {
     flex-wrap: wrap;
     gap: 8px;
-    margin-top: var(--xm-s2);
+    left: 14px;
+    right: 14px;
+    margin-top: 0;
     top: var(--xm-s2);
   }
   #blogTitle {

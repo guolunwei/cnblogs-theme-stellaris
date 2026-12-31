@@ -865,6 +865,16 @@ mask-image: none;
 }
 }
 @media (max-width: 900px) {
+#header {
+position: fixed;
+top: 16px;
+left: var(--xm-s8);
+right: var(--xm-s8);
+margin-top: 0;
+}
+#home {
+padding-top: 66px;
+}
 #blogTitle,
 #navList,
 .xm-head-rss,
@@ -889,12 +899,14 @@ display: none;
 }
 @media (max-width: 640px) {
 #home {
-padding: 0 14px var(--xm-s14);
+padding: 106px 14px var(--xm-s14);
 }
 #header {
 flex-wrap: wrap;
 gap: 8px;
-margin-top: var(--xm-s2);
+left: 14px;
+right: 14px;
+margin-top: 0;
 top: var(--xm-s2);
 }
 #blogTitle {
