@@ -2085,20 +2085,21 @@ input[type="submit"]:active {
 /* ---------- 编辑推荐 ----------
    headlines 字段注入 #under_post_card1（header + ul/li）；#opt_under_post
    与 #under_post_card2（aggTopPosts/historyToday）无数据时是空 div。
-   注意不能用 display:none 折叠空容器——平台 showHeadlines 等注入前会
-   is(":visible") 探测，display:none 会导致内容永远不注入；
-   只能用中性化样式把空容器的边框/内边距抹掉。 */
-#opt_under_post:empty,
-#under_post_card1:empty,
-#under_post_card2:empty {
+   注意不能用 display:none 折叠外层容器——平台 showHeadlines 等注入前会
+   is(":visible") 探测，display:none 会导致内容永远不注入。
+   外层只剩被隐藏的广告 / 推广子项（.below-post-card、.c_ad_block）时同样
+   按空容器处理，抹掉边框与内外边距，不留下上下双线的空壳。 */
+#opt_under_post:not(:has(> :not(.below-post-card):not(.c_ad_block))),
+#under_post_card1:not(:has(> :not(.below-post-card):not(.c_ad_block))),
+#under_post_card2:not(:has(> :not(.below-post-card):not(.c_ad_block))) {
   margin: 0;
   padding: 0;
   border: 0;
   background: none;
 }
-#opt_under_post:not(:empty),
-#under_post_card1:not(:empty),
-#under_post_card2:not(:empty) {
+#opt_under_post:has(> :not(.below-post-card):not(.c_ad_block)),
+#under_post_card1:has(> :not(.below-post-card):not(.c_ad_block)),
+#under_post_card2:has(> :not(.below-post-card):not(.c_ad_block)) {
   margin: var(--xm-s4) 0;
   padding: var(--xm-s4) 0;
   background: none;

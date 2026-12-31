@@ -2822,17 +2822,17 @@ height: auto !important;
 margin: 0;
 line-height: 1.5;
 }
-#opt_under_post:empty,
-#under_post_card1:empty,
-#under_post_card2:empty {
+#opt_under_post:not(:has(> :not(.below-post-card):not(.c_ad_block))),
+#under_post_card1:not(:has(> :not(.below-post-card):not(.c_ad_block))),
+#under_post_card2:not(:has(> :not(.below-post-card):not(.c_ad_block))) {
 margin: 0;
 padding: 0;
 border: 0;
 background: none;
 }
-#opt_under_post:not(:empty),
-#under_post_card1:not(:empty),
-#under_post_card2:not(:empty) {
+#opt_under_post:has(> :not(.below-post-card):not(.c_ad_block)),
+#under_post_card1:has(> :not(.below-post-card):not(.c_ad_block)),
+#under_post_card2:has(> :not(.below-post-card):not(.c_ad_block)) {
 margin: var(--xm-s4) 0;
 padding: var(--xm-s4) 0;
 background: none;
